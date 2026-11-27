@@ -1,0 +1,9 @@
+/target/
+/coverage/
+/target/agent-logs/
+.env
+*.env.local
+.DS_Store
+*.swp
+/restclient-lsp
+/restclient

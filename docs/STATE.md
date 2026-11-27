@@ -1,8 +1,8 @@
 # STATE (keep under 60 lines; overwrite fields, don't append history)
 Last updated: 2026-11-27T16:05:00Z by OpenCode Agent
 Current milestone: M0 - Scaffold & verified facts
-Current task: M0-T5 - deny.toml, licenses, README skeleton, .gitignore
-Last green commit: abbaa8e (M0-T3; M0-T4 changes are uncommitted)
+Current task: M0-T6 - CI skeleton
+Last green commit: 56fc3b8 (M0-T4; M0-T5 changes are uncommitted)
 Baseline: green for available checks (cargo check/test); fmt/clippy unavailable locally
 
 ## Current task plan
@@ -10,8 +10,8 @@ Baseline: green for available checks (cargo check/test); fmt/clippy unavailable 
 - M0-T2: workspace manifest, toolchain, rustfmt/clippy configs, shared lints and pinned deps. [done, uncommitted]
 - M0-T3: create the five library/binary crate stubs and verify. [done, uncommitted]
 - M0-T4: create extension.toml and WASM extension stub implementing zed::Extension. [done, uncommitted]
-- M0-T5: deny.toml, licenses, README skeleton, .gitignore. [in progress]
-- M0-T6: CI skeleton.
+- M0-T5: deny.toml, licenses, README skeleton, .gitignore. [done, uncommitted]
+- M0-T6: CI skeleton. [in progress]
 - M0-T7: record verified Zed API facts (research already done; write-up pending).
 - M0-GATE: tick with evidence.
 
@@ -29,7 +29,8 @@ Baseline: green for available checks (cargo check/test); fmt/clippy unavailable 
 
 ## Unverified
 - No Zed installation available; manual dev-extension install check deferred to the user.
-- cargo-deny, cargo-audit, cargo-fuzz, gh not installed locally.
+- cargo-deny, cargo-audit, cargo-fuzz, gh not installed locally; `cargo deny --version` → `no such command: deny`.
+- Cargo.lock was updated in M0-T3 but not staged in that commit; it is included with M0-T5 to restore a clean tree.
 
 ## Verified facts collected for M0-T7
 - zed_extension_api 0.7.0 (docs.rs, Apache-2.0) with `Extension` trait signature and `register_extension!`.

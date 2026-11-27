@@ -417,11 +417,31 @@ dependencies = [
 ]
 
 [[package]]
+name = "restclient-cli"
+version = "0.1.0"
+
+[[package]]
+name = "restclient-core"
+version = "0.1.0"
+
+[[package]]
 name = "restclient-ext"
 version = "0.1.0"
 dependencies = [
  "zed_extension_api",
 ]
+
+[[package]]
+name = "restclient-http"
+version = "0.1.0"
+
+[[package]]
+name = "restclient-lsp"
+version = "0.1.0"
+
+[[package]]
+name = "restclient-syntax"
+version = "0.1.0"
 
 [[package]]
 name = "semver"
