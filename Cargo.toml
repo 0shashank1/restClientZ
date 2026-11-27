@@ -1,0 +1,69 @@
+[workspace]
+resolver = "2"
+# Members are added in M0-T3 together with their crate stubs so that every
+# commit keeps `cargo check --workspace --all-targets` green.
+members = []
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.88"
+license = "MIT OR Apache-2.0"
+authors = ["REST Client contributors"]
+repository = "https://github.com/example/restclientzed"
+
+[workspace.dependencies]
+zed_extension_api = "=0.7.0"
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = "=1.0.154"
+thiserror = "=2.0.21"
+anyhow = "=1.0.105"
+tokio = { version = "=1.54.1", features = ["macros", "rt-multi-thread", "sync", "time"] }
+tokio-util = { version = "=0.7.20", features = ["rt"] }
+tracing = "=0.1.44"
+tracing-subscriber = { version = "=0.3.23", features = ["env-filter"] }
+tower-lsp-server = "=0.23.0"
+
+# Shared dependency versions are pinned ahead of the crates that use them
+# (M2-M8); cargo's "unused workspace dependency" warning is not useful here.
+[workspace.lints.cargo]
+unused_workspace_dependencies = "allow"
+unused_dependencies = "allow"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+rust_2018_idioms = "warn"
+unreachable_pub = "warn"
+
+[workspace.lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+todo = "deny"
+unimplemented = "deny"
+missing_panics_doc = "warn"
+doc_markdown = "warn"
+
+# The root package is the WASM extension. It stays tiny: Zed requires
+# extension.toml at the repository root and a cdylib built from src/lib.rs.
+[package]
+name = "restclient-ext"
+description = "REST Client language support for Zed"
+publish = false
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+zed_extension_api.workspace = true
+
+[lints]
+workspace = true

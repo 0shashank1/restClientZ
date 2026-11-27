@@ -1,30 +1,39 @@
 # STATE (keep under 60 lines; overwrite fields, don't append history)
-Last updated: 2026-11-27T15:23:12Z by OpenCode Agent
+Last updated: 2026-11-27T16:05:00Z by OpenCode Agent
 Current milestone: M0 - Scaffold & verified facts
-Current task: M0-T2 - Cargo workspace + toolchain + lints
-Last green commit: none (repository just initialized)
-Baseline: red (no Cargo workspace yet; see Blockers)
+Current task: M0-T3 - Crate stubs
+Last green commit: a1c475a (M0-T1; M0-T2 changes are uncommitted)
+Baseline: green for available checks (cargo check/test); fmt/clippy unavailable locally
 
 ## Current task plan
-- M0-T1: create docs state files and CLI mirror pointers. [done]
-- M0-T2: create workspace Cargo.toml, toolchain, rustfmt/clippy configs, then verify.
-- M0-T3: create the five library/binary crate stubs and verify.
-- M0-T4: create extension.toml and WASM extension stub and verify.
-- M0-T5: create deny.toml, licenses, README skeleton, .gitignore and verify.
-- M0-T6: create CI skeleton and verify locally where possible.
-- M0-T7: verify the six Zed API questions and record findings.
-- M0-GATE: tick gate with evidence.
+- M0-T1: create docs state files and CLI mirror pointers. [done, committed a1c475a]
+- M0-T2: workspace manifest, toolchain, rustfmt/clippy configs, shared lints and pinned deps. [done, uncommitted]
+- M0-T3: create the five library/binary crate stubs and verify. [in progress]
+- M0-T4: create extension.toml and WASM extension stub implementing zed::Extension.
+- M0-T5: deny.toml, licenses, README skeleton, .gitignore.
+- M0-T6: CI skeleton.
+- M0-T7: record verified Zed API facts (research already done; write-up pending).
+- M0-GATE: tick with evidence.
 
 ## Last verification
-- `git init -b main` → initialized on `main`.
-- `rustc --version` → rustc 1.100.0; `cargo --version` → cargo 1.100.0.
-- `rustup` → not installed; `wasm32-wasip2` target not installed (sysroot has only x86_64-unknown-linux-gnu). WASM build cannot be verified in this environment.
-- `curl https://docs.rs/zed_extension_api/latest/...` → HTTP 200; `curl https://zed.dev/docs/extensions/` → HTTP 308 redirect (docs reachable).
+- `cargo check --workspace --all-targets` → Finished clean (no warnings after lint config).
+- `cargo test --workspace` → 0 tests, 0 failed.
+- `cargo fmt --all -- --check` → NOT RUN: `cargo fmt` is unavailable (`no such command: fmt`; rustfmt component absent).
+- `cargo clippy --workspace --all-targets -- -D warnings` → NOT RUN: cargo-clippy absent.
+- WASM build → NOT RUN: rustup and wasm32-wasip2 target absent.
 
 ## Blockers
-- rustup and the wasm32-wasip2 target are unavailable locally; M0-T4/M0-GATE WASM build must be marked unverified or installed if possible.
-- cargo-deny, cargo-audit, cargo-fuzz, cargo-nextest and gh are not installed locally.
+- rustfmt and clippy are not installed in this environment; cannot run required lint commands locally. CI will run them.
+- rustup / wasm32-wasip2 target unavailable; WASM build cannot be verified locally.
 
 ## Unverified
-- All Zed platform facts in prompt.md §1 and §13 are still to be checked against current docs (M0-T7).
-- No crate versions have been pinned yet.
+- No Zed installation available; manual dev-extension install check deferred to the user.
+- cargo-deny, cargo-audit, cargo-fuzz, gh not installed locally.
+
+## Verified facts collected for M0-T7
+- zed_extension_api 0.7.0 (docs.rs, Apache-2.0) with `Extension` trait signature and `register_extension!`.
+- `code_lens` setting accepts "off" | "on" | "menu" (default "off"), not a boolean.
+- Zed advertises and handles `window/showDocument`, including `takeFocus` and `selection`.
+- LSP code lens commands execute via `workspace/executeCommand` only if listed in capabilities; arguments are forwarded.
+- `window/showMessageRequest` renders action buttons only (no text input), so `@prompt` needs an env/CLI fallback.
+- Existing published Zed extension `http` uses language name "http"; choose "HTTP (REST Client)" for ours.
