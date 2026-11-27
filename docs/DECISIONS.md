@@ -215,3 +215,11 @@ Decision: `RequestBlock.body` is `Option<Spanned<Body>>` so diagnostics can poin
 Alternatives: follow the sketch literally (rejected: loses body spans; Clippy fails); parse variable expressions into a richer tree here (rejected: belongs to core, not syntax).
 Consequences: parser code in M2-T3…T7 must construct the boxed variant and attach body spans; `Document::requests()` dereferences the box internally.
 Status: accepted.
+
+## D-028 Line lexing and block boundaries (2026-11-27, by OpenCode Agent)
+Context: M2-T3 needed a structural view of `.http` documents that both the future Rust parser and the cross-parser boundary test (M1-T7b) can use.
+Decision: `lex_lines` classifies lines without allocating (`Separator`, `Comment`, `FileVariable`, `Blank`, `Text`), keeps leading whitespace in content spans (indentation is meaningful for URL continuations and verbatim bodies), and excludes CRLF/trailing whitespace. `###` is recognised after optional leading whitespace; a separator title requires whitespace after the hashes. `# @directive` and `// @directive` lines produce `Directive` values with an argument span. `split_blocks` starts a new block at each separator; an empty source produces one block containing the synthetic blank line.
+Alternatives: regex splitting (rejected: no byte spans); using tree-sitter from the parser (rejected: architecture invariant 7 keeps tree-sitter editor-only).
+Consequences: M2-T4…T7 consume `Block::lines`; M1-T7b can compare `Block::span` with grammar regions. Unknown directive names stay ordinary comments until diagnostics arrive in M2-T7.
+Verified (2026-11-27): 20 `restclient-syntax` unit tests pass, covering LF/CRLF, emoji separator titles, directive spans, contiguous block spans and empty input; clippy `-D warnings` clean.
+Status: accepted.

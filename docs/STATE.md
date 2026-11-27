@@ -1,8 +1,8 @@
 # STATE (keep under 60 lines; overwrite fields, don't append history)
 Last updated: 2026-11-27T18:10:00Z by OpenCode Agent
 Current milestone: M2 - Parser (M0 tag `m0-done`, M1 tag `m1-done`; DOC-1 complete)
-Current task: M2-T3 - block splitter on `###` + comment/directive lexing (next; not started)
-Last green commit: 2da798f (M2-T1); M2-T2 changes verified and committed in this task
+Current task: M2-T4 - request line + multi-line URL continuation (next; not started)
+Last green commit: 18079ee (M2-T2); M2-T3 changes verified and committed in this task
 Baseline: green for all locally runnable checks; wasm + cargo audit unverified locally
 
 ## Current task plan
@@ -19,7 +19,8 @@ Baseline: green for all locally runnable checks; wasm + cargo audit unverified l
 - M1-GATE: closed with query-level evidence; UI verification still pending a Zed install. [done]
 - M2-T1: byte↔UTF-16 `Span`/`Position`/`LineIndex` with emoji/CRLF tests (D-026). [done, uncommitted]
 - M2-T2: AST types with spans and documented representation details (D-027). [done, uncommitted]
-- M2-T3: split documents on `###`; lex `#`/`//` comments and `@directives`. [next]
+- M2-T3: line lexer + `split_blocks` on `###`, names/titles/directives (D-028). [done, uncommitted]
+- M2-T4: request line parsing with `?`/`&`/whitespace URL continuations. [next]
 
 ## Last verification (actual results, 2026-11-27)
 - `cargo check --workspace --all-targets` → clean.

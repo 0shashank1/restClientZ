@@ -39,6 +39,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added (M2 - parser)
 - `restclient-syntax` now exposes byte `Span`, LSP `Position` and `LineIndex` for UTF-16 conversion, with emoji/CRLF-safe clamping (D-026).
 - AST types for documents, file variables, requests, headers, templates and bodies, each carrying byte spans (D-027).
+- Internal line lexer and `###` block splitter recognising comments, directives and separator titles with byte spans (D-028).
 
 ### Verified in M1
 - All eight query files compile and match their fixtures with `tree-sitter-cli 0.25.10` (counts in `docs/QA.md` §7; D-021/D-023/D-024).

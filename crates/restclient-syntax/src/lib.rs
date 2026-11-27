@@ -8,10 +8,14 @@
 #![forbid(unsafe_code)]
 
 mod ast;
+mod block;
+mod lexer;
 mod position;
 
 pub use ast::{
     Body, Directive, DirectiveKind, Document, Field, FileVar, Header, Item, Method, Part,
     RequestBlock, Spanned, Template, TemplatePart, VarRef,
 };
+pub use block::{split_blocks, Block};
+pub use lexer::{lex_lines, line_text, separator_title, Line, LineKind};
 pub use position::{LineIndex, Position, Span};

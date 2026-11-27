@@ -106,6 +106,8 @@ pub struct Directive {
     pub kind: DirectiveKind,
     /// Raw argument text, for directives that take one.
     pub argument: Option<String>,
+    /// Span of the argument within the directive line.
+    pub argument_span: Option<Span>,
 }
 
 /// Known request directives.
@@ -286,6 +288,7 @@ mod tests {
                 span: Span::new(0, 20),
                 kind: DirectiveKind::NoRedirect,
                 argument: None,
+                argument_span: None,
             }],
             method: Spanned::new(Method::Post, Span::new(11, 15)),
             target: Spanned::new(Template::default(), Span::new(16, 20)),
