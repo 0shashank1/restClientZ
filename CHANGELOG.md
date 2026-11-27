@@ -69,6 +69,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Request preparation from parsed requests: resolved URLs/headers/bodies, Basic and Bearer auth, form/multipart bodies, canonicalized file includes with workspace-escape and symlink rejection, and typed unresolved-variable diagnostics (M4-T5, D-050).
 - Response formatting with `pretty`/`raw`/`json` modes, redacted headers, binary/image summaries and `.httpresp` serialization; snapshot-covered by 4 `insta` fixtures (M4-T6, D-051).
 - Deterministic copy-as-cURL generation with redacted headers, URL credentials/query fields and JSON/form fields; 4 snapshot fixtures (M4-T7, D-052).
+- CLI with `send`, `curl`, `check` and `envs`; environment loading from Zed settings/JSON/`.env`, documented exit codes (0/1/2/3/4), `--output`, `--no-color` and `--fail-on-http-error` (M4-T8, D-053).
 
 ### Verified in M3
 - Clean clone of `078018c` passed check, fmt, clippy `-D warnings`, workspace tests (58 core), doc-tests, docs, root + fuzz `deny check` and `cargo audit`.

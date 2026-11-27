@@ -121,8 +121,9 @@ Gate: integration tests vs local server pass; CLI works from tasks.json.
 - [x] M4-T7 Copy-as-cURL generation.
   - Acceptance: deterministic cURL string from a `PreparedRequest` with secret redaction; snapshot tests; library function shared by CLI and future LSP.
   - Evidence: `restclient_http::to_curl` renders explicit method/URL, source-order redacted headers and `--data-binary` bodies with shell-safe quoting. URL passwords/query fields, JSON fields and form fields are masked by core sensitivity rules; binary bytes use `$'...'` escapes. 1 unit + 3 integration tests and 4 insta snapshots cover GET/JSON/form/binary cases and determinism; full check/fmt/clippy/tests/doc-tests/docs/deny(root+fuzz)/audit green; D-052 records the design.
-- [ ] M4-T8 CLI command structure (`clap`) and core commands.
+- [x] M4-T8 CLI command structure (`clap`) and core commands.
   - Acceptance: `send`, `curl`, `check`, `envs` with flags from `prompt.md` §5.5; documented exit codes; environment loading from settings/JSON/`.env`; `--output`, `--no-color`, `--fail-on-http-error`; argument-parsing unit tests.
+  - Evidence: `restclient-cli` implements all four commands with `clap`; `cli.rs` owns flags/exit codes, `settings.rs` merges Zed settings → env JSON → `.env`, `runtime.rs` supplies system variables, `commands.rs` handles selection and dispatch. 19 unit tests cover argv, conflicts, formats, settings shapes, dotenv, merge precedence and selection. Exit codes 0/1/2/3/4 documented in SETTINGS §8 and README; manual smoke against a local server verified all commands and codes 3/4. Full check/fmt/clippy/tests/doc-tests/docs/deny(root+fuzz)/audit green; D-053 records the design.
 - [ ] M4-T9 CLI end-to-end integration tests vs local server.
   - Acceptance: `send --line`, `--name`, `--all`, `--format`, `--env`, `--output`; tasks.json-style invocation (`send "$ZED_FILE" --line "$ZED_ROW"`) works; `check` exits nonzero on diagnostics; integration tests pass.
 - [ ] M4-GATE

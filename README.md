@@ -150,7 +150,7 @@ restclient check demo.http                  # CI-friendly: nonzero exit on error
 restclient envs                             # list environments
 ```
 
-`check` is suitable for CI; `send --fail-on-http-error` exits nonzero on 4xx/5xx. Full option list in `docs/SETTINGS.md` §8.
+`check` is suitable for CI; `send --fail-on-http-error` exits nonzero on 4xx/5xx. Exit codes are `0` success, `1` runtime error, `2` bad arguments, `3` diagnostics, `4` HTTP error. `--line` is 1-based so Zed's `$ZED_ROW` can be passed through unchanged. Full option list in `docs/SETTINGS.md` §8.
 
 ---
 

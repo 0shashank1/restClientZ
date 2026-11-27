@@ -212,3 +212,17 @@ The CLI mirrors the LSP settings where relevant. Full command reference is in `R
 | `restclient curl <file>` | `--line N` — print the request as cURL |
 | `restclient check <file>` | Parse and report diagnostics; nonzero exit on errors (CI-friendly) |
 | `restclient envs` | List available environments |
+
+`send` and `curl` accept `--settings PATH` to load a `settings.json` explicitly; otherwise the nearest ancestor `.zed/settings.json` of the request file is used (or the current workspace for `envs`). Environments are loaded in the precedence order from §1: Zed settings, then `.zed/restclient.env.json`, then workspace `.env`. `--env` overrides `activeEnvironment`. `.env` values are exposed to `$dotenv` and are shared by every environment.
+
+`--line N` is **1-based** so Zed's `$ZED_ROW` can be passed through unchanged (`["send", "$ZED_FILE", "--line", "$ZED_ROW"]`); `--name` selects a `# @name`, and `--all` sends every request in document order. With `--output PATH`, a single response is written to that file and `--all` treats `PATH` as a directory, writing zero-padded `<index>-<name>.httpresp` files. `--no-color` is accepted for parity with editor tasks: CLI output is plain text, so colour is never emitted. Error diagnostics go to stderr; response output goes to stdout or `--output`.
+
+Exit codes (stable, also used by CI):
+
+| Code | Meaning |
+|---|---|
+| 0 | Success |
+| 1 | Runtime error (unreadable file, invalid selection, unresolved variable, preparation or transport failure) |
+| 2 | Invalid command line arguments (clap) |
+| 3 | `check` (or `send`) found error-severity diagnostics |
+| 4 | `--fail-on-http-error` matched a 4xx/5xx response |
