@@ -1,7 +1,7 @@
 # ARCHITECTURE (living document)
 
 Derived from `prompt.md`. This file tracks the code as it exists, not only as planned.
-Last updated: 2026-11-27T15:23:12Z (M0-T1: no code yet).
+Last updated: 2026-11-27T16:11:07Z (M0-GATE: scaffold complete).
 
 ## Planned crate graph
 
@@ -26,8 +26,13 @@ root package src/lib.rs   (WASM cdylib: language registration + LSP binary looku
 5. LSP positions are UTF-16 code units; internal spans are byte offsets.
 6. The hand-written Rust parser is the semantic source of truth; tree-sitter is for editor syntax only.
 
-## Current implementation status
-- M0-T1: repository initialised; this document and the other `docs/*` state files created. No Rust code yet.
+## Current implementation status (M0 complete)
+- Root package `restclient-ext` is a `cdylib`; `src/lib.rs` implements `zed::Extension::new` and `language_server_command`.
+- `language_server_command` resolves `LspSettings::for_worktree(...).binary.path` → `worktree.which("restclient-lsp")` → error. Automatic download is M7.
+- `extension.toml`: id `rest-client`, language server `restclient-lsp` bound to language `HTTP (REST Client)`. Grammar declaration is M1-T1.
+- Five workspace crates exist as documented library/binary stubs; no parser/resolver/HTTP code yet.
+- CI has jobs for lint, tests (3 OS), MSRV, wasm, docs, fuzz smoke and coverage; audit/deny run in a separate scheduled workflow.
+- `deny.toml` allow-list covers the pinned dependency graph; `cargo deny check` passes locally.
 
 ## Response presentation (planned, prompt.md §4)
 `document` (`.httpresp` + `window/showDocument`) → `message` → `terminal` (CLI via runnables). No webview is possible in Zed extensions.

@@ -7,8 +7,8 @@
 // `zed::register_extension!` generates undocumented WASM export functions.
 #![allow(missing_docs)]
 
-use zed_extension_api as zed;
 use zed::settings::LspSettings;
+use zed_extension_api as zed;
 
 /// Zed extension implementation for REST Client.
 struct RestClientExtension;

@@ -1,0 +1,25 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added (M0 - scaffold & verified facts)
+
+- Cargo workspace with five crates (`restclient-syntax`, `-core`, `-http`, `-lsp`, `-cli`) and a WASM extension root package.
+- Pinned Rust toolchain (1.100.0 + `wasm32-wasip2`), MSRV 1.88, shared lints, rustfmt/clippy configuration.
+- Zed extension manifest and a minimal `zed::Extension` implementation that locates `restclient-lsp`.
+- MIT/Apache-2.0 licenses, `deny.toml`, README skeleton and `.gitignore`.
+- CI workflows: fmt/clippy, cross-OS tests, MSRV, wasm build, docs, fuzz smoke, coverage, scheduled audit/deny.
+- `docs/DECISIONS.md` answers to all six Zed API questions from `prompt.md` §13.
+
+### Verified in M0
+
+- `cargo check --workspace --all-targets`, `cargo test --workspace`, `cargo doc --workspace --no-deps` clean.
+- `cargo fmt --all -- --check` and `cargo clippy --workspace --all-targets -- -D warnings` clean.
+- `cargo deny check`: `advisories ok, bans ok, licenses ok, sources ok` (two duplicate-version warnings).
+- WASM build not verified locally: `wasm32-wasip2` target is not installed; CI job added.
+
+[Unreleased]: https://github.com/example/restclientzed/compare/v0.1.0...HEAD

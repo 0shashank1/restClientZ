@@ -105,3 +105,11 @@ Verified (2026-11-27):
 - Extension repositories must carry an MIT/Apache/etc. license; MIT OR Apache-2.0 satisfies this (`https://zed.dev/docs/extensions/publishing/license-requirements.md`).
 - No command-palette contribution API or webview is documented for extensions; response presentation must use documents/messages/tasks.
 Status: accepted.
+
+## D-014 extension.toml has no `license` key (2026-11-27, by OpenCode Agent)
+Context: prompt.md §8 asks for `extension.toml` metadata including `license`. Zed's current "Developing Extensions" document lists the manifest fields as `id`, `name`, `version`, `schema_version`, `authors`, `description`, `repository`; no `license` field is documented. Licensing is enforced from the LICENSE file at publishing time.
+Decision: Keep `extension.toml` without a `license` key; the repository carries `LICENSE-MIT` and `LICENSE-APACHE`. Reality wins over the spec on this point.
+Alternatives: add an undocumented `license = "MIT OR Apache-2.0"` key (rejected: could fail manifest validation).
+Consequences: none for M0; publishing prerequisites are satisfied by the license files.
+Verified (2026-11-27): `https://zed.dev/docs/extensions/developing-extensions.md` ("Directory Structure of a Zed Extension") and `https://zed.dev/docs/extensions/publishing/license-requirements.md`.
+Status: accepted.

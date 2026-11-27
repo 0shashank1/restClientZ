@@ -18,7 +18,8 @@ Gate: CI skeleton present; all crates compile; wasm target builds (or is explici
   - Evidence: `.github/workflows/ci.yml` has 7 jobs (lint, test×3 OS, MSRV, wasm, docs, fuzz smoke, coverage); `audit.yml` runs audit+deny. YAML parsed locally; workflows not executed locally.
 - [x] M0-T7 Spikes + verification of prompt.md §13 questions (1-6); record results in DECISIONS.md
   - Evidence: DECISIONS.md#D-003 through D-013 cover all six questions with source URLs; no spike needed because official docs/Zed source were accessible.
-- [ ] M0-GATE Confirm gate, tick with evidence
+- [x] M0-GATE Confirm gate, tick with evidence
+  - Evidence: all M0 tasks ticked; local `check`, `fmt --check`, `clippy -D warnings`, `test`, `doc`, `doc-test`, `deny check` green on 2026-11-27; wasm build and `cargo audit` explicitly unverified with reasons (D-006, STATE.md); CHANGELOG/ARCHITECTURE/HANDOFF refreshed; local tag `m0-done`.
 
 ## M1 - Language support (grammar + queries + snippets)
 Gate: dev extension shows highlighting, outline, and a runnable ▶ per request.
