@@ -115,8 +115,9 @@ Gate: integration tests vs local server pass; CLI works from tasks.json.
 - [x] M4-T5 Request preparation: parsed request + `Resolver` → `PreparedRequest`.
   - Acceptance: URL/header/body templates resolved; Basic (`user:pass` and `user pass`) and Bearer auth; form and multipart bodies; file includes canonicalized with workspace-escape and symlink rejection; unresolved variables become typed diagnostics; unit tests.
   - Evidence: `crates/restclient-http/src/prepare.rs` exposes `RequestPreparer`/`PreparedSend`/`PrepareError` and an injectable `FileReader`. 13 unit tests cover interpolation, Basic/Bearer, percent-encoded forms, CRLF multipart, directive overrides, typed unresolved spans, warn policy, raw/`<@`/`<@latin1` includes, workspace escape, symlinks and unsupported encodings. Full check/fmt/clippy/tests/doc-tests/docs/deny(root+fuzz)/audit suite green; D-050 records the design.
-- [ ] M4-T6 Response formatting and `.httpresp` serialization.
+- [x] M4-T6 Response formatting and `.httpresp` serialization.
   - Acceptance: `pretty`/`raw`/`json` formats, sensitive header redaction, binary/image summary instead of dumping bytes, `.httpresp` layout from `prompt.md` §4; insta snapshots.
+  - Evidence: `restclient_http::ResponseFormat` plus `format_response`, `format_response_with_name` and `format_httpresp` render the status/duration/header/body layout with redacted headers; JSON bodies are pretty-printed, binary/image bodies are summarized, and truncation is marked. `RawResponse` gains constructors/builders. 3 unit + 5 integration tests and 4 insta snapshots cover JSON/pretty/raw/httpresp output and redaction; full check/fmt/clippy/tests/doc-tests/docs/deny(root+fuzz)/audit green; D-051 records the design.
 - [ ] M4-T7 Copy-as-cURL generation.
   - Acceptance: deterministic cURL string from a `PreparedRequest` with secret redaction; snapshot tests; library function shared by CLI and future LSP.
 - [ ] M4-T8 CLI command structure (`clap`) and core commands.

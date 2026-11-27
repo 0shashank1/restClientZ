@@ -1,0 +1,15 @@
+---
+source: crates/restclient-http/tests/response_format.rs
+expression: text
+---
+HTTP/1.1 200 OK
+# duration: 123ms  size: 25B  request: login
+Content-Type: application/json; charset=utf-8
+Authorization: ***
+Set-Cookie: ***
+X-Trace: trace-123
+
+{
+  "name": "widget",
+  "qty": 2
+}

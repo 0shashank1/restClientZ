@@ -353,6 +353,54 @@ pub struct RawResponse {
 }
 
 impl RawResponse {
+    /// Creates a response with no headers, timing measurements or URL.
+    #[must_use]
+    pub fn new(
+        status: u16,
+        status_text: impl Into<String>,
+        version: impl Into<String>,
+        body: impl Into<Vec<u8>>,
+    ) -> Self {
+        Self {
+            status,
+            status_text: status_text.into(),
+            version: version.into(),
+            headers: Vec::new(),
+            body: body.into(),
+            timing: Timing::default(),
+            truncated: false,
+            url: String::new(),
+        }
+    }
+
+    /// Appends a response header.
+    #[must_use]
+    pub fn with_header(mut self, name: impl Into<String>, value: impl Into<String>) -> Self {
+        self.headers.push(Header::new(name, value));
+        self
+    }
+
+    /// Sets the final URL after redirects.
+    #[must_use]
+    pub fn with_url(mut self, url: impl Into<String>) -> Self {
+        self.url = url.into();
+        self
+    }
+
+    /// Sets the timing measurements.
+    #[must_use]
+    pub fn with_timing(mut self, timing: Timing) -> Self {
+        self.timing = timing;
+        self
+    }
+
+    /// Marks the body as truncated by the configured body-size limit.
+    #[must_use]
+    pub const fn with_truncated(mut self, truncated: bool) -> Self {
+        self.truncated = truncated;
+        self
+    }
+
     /// Finds a header by name, case-insensitively.
     #[must_use]
     pub fn header(&self, name: &str) -> Option<&str> {

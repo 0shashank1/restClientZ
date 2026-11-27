@@ -13,6 +13,7 @@ mod error;
 mod model;
 mod prepare;
 mod reqwest_transport;
+mod response_format;
 mod transport;
 
 pub use cookie::CookieJar;
@@ -20,4 +21,8 @@ pub use error::{SendError, SendErrorKind};
 pub use model::{Header, PreparedRequest, ProxyConfig, RawResponse, SendOptions, Timing};
 pub use prepare::{FileReader, FsFileReader, PrepareError, PreparedSend, RequestPreparer};
 pub use reqwest_transport::ReqwestTransport;
+pub use response_format::{
+    body_summary, format_httpresp, format_response, format_response_with_name, human_size,
+    InvalidResponseFormat, ResponseFormat,
+};
 pub use transport::{cancelled, enforce_body_limit, MockTransport, SharedTransport, Transport};

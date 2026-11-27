@@ -1,0 +1,11 @@
+---
+source: crates/restclient-http/tests/response_format.rs
+expression: text
+---
+HTTP/1.1 200 OK
+# duration: 0ms  size: 12B  request: avatar
+# truncated: body exceeded the configured limit
+Content-Type: image/png
+Cookie: ***
+
+[binary body: image/png, 12B; content not displayed; truncated]

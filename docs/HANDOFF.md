@@ -1,32 +1,32 @@
 # HANDOFF
-Updated: 2026-11-27T20:59:16Z  |  By: OpenCode Agent (OpenCode CLI)  |  Commit: current HEAD (M4-T5)
+Updated: 2026-11-27T21:10:31Z  |  By: OpenCode Agent (OpenCode CLI)  |  Commit: current HEAD (M4-T6)
 
 ## Where we are
-Milestone: M4 - HTTP executor + CLI send   Task: M4-T5 - Request preparation   Status: done
-M0-M3 gates are closed with local tags; M4 tasks T0-T5 are ticked. Next step is M4-T6.
+Milestone: M4 - HTTP executor + CLI send   Task: M4-T6 - Response formatting   Status: done
+M0-M3 gates are closed with local tags; M4 tasks T0-T6 are ticked. Next step is M4-T7.
 
 ## What I just did (facts only)
-- Added `crates/restclient-http/src/prepare.rs` with `RequestPreparer`, `PreparedSend`, `PrepareError`, `FileReader`/`FsFileReader` and 13 unit tests; re-exported them from `lib.rs`.
-- Templates in URL/headers/body resolve through `restclient_core::Resolver`; unresolved names produce typed errors with byte spans and warn-policy substitution is covered.
-- Basic auth encodes `user:pass` and `user pass`; Bearer is unchanged; form bodies are percent-encoded and multipart bodies use CRLF and resolve part templates/headers.
-- File includes are canonicalized against the injected workspace root, reject escapes and symlinks, and support raw bytes, `<@` UTF-8 and `<@latin1` variable processing.
-- `# @no-redirect` / `# @no-cookie-jar` now adjust `SendOptions`; request names are preserved. Added `PreparedRequest::body_text()` and dependency edges to `restclient-syntax`, `base64` and `percent-encoding`.
-- Recorded D-050 and updated TASKS/STATE/ARCHITECTURE/CHANGELOG/SECURITY/SYNTAX/SETTINGS; full local verification is green.
+- Added `crates/restclient-http/src/response_format.rs` with `ResponseFormat`, `format_response`, `format_response_with_name`, `format_httpresp`, `body_summary` and `human_size`; re-exported from `lib.rs`.
+- Added `RawResponse::new`, `with_header`, `with_url`, `with_timing` and `with_truncated` so callers outside the crate can build fixtures and CLI responses.
+- Pretty/httpresp output follows `prompt.md` §4: status line, duration/size/request comment, redacted headers, blank line and pretty JSON body where applicable.
+- JSON format is a structured pretty-printed document; raw format returns text bytes and substitutes a summary for binary/image bodies. NUL bytes, excessive control bytes and invalid UTF-8 are treated as binary; PNG/JPEG/GIF/WebP/BMP magic bytes produce a MIME-specific summary.
+- Added 3 unit tests, 5 integration tests and 4 insta snapshots under `crates/restclient-http/tests/snapshots/`; recorded D-051 and updated TASKS/STATE/ARCHITECTURE/CHANGELOG.
+- Full local verification is green (check, fmt, clippy, tests, docs, doc-tests, root + fuzz deny, audit).
 
 ## Half-finished / uncommitted
-- None after the M4-T5 commit; the tree is clean.
+- None after the M4-T6 commit; the tree is clean.
 
 ## Next 3 steps (concrete, in order)
-1. M4-T6: add response formatting (`pretty`/`raw`/`json`), sensitive header redaction, binary/image summaries and `.httpresp` serialization with insta snapshots.
-2. M4-T7: generate deterministic copy-as-cURL strings from `PreparedRequest` with secret redaction; share the library function with the CLI.
-3. M4-T8: build the clap CLI (`send`/`curl`/`check`/`envs`) and loading of settings/environments.
+1. M4-T7: add deterministic copy-as-cURL generation from `PreparedRequest` with secret redaction and snapshot tests; share the function with CLI and future LSP.
+2. M4-T8: build the clap CLI (`send`/`curl`/`check`/`envs`), environment loading, formatter wiring and documented exit codes.
+3. M4-T9: add CLI end-to-end tests against a local server, including tasks.json-style invocation.
 
 ## Gotchas learned this session
-- `restclient_syntax::Body` is `#[non_exhaustive]`; a wildcard match arm is required in downstream crates.
-- `Resolver::resolve_template` returns `ResolvedValue`; call `.text()` to obtain the interpolatable string.
-- Test helpers cannot return a `RequestBlock` borrowed from a local `Document`; clone the block first.
-- Multipart raw parts need CRLF normalization and trailing-CRLF trimming, otherwise the final boundary is duplicated by a blank line.
-- Empty `Authorization: Basic ` is trimmed by the parser, so the invalid-credentials fixture uses a variable resolving to `""`.
+- `usize as f64` trips `clippy::cast_precision_loss`; integer arithmetic gives stable one-decimal human sizes.
+- `output.push_str(&format!(...))` trips `clippy::format_push_string`; append literals and values separately instead.
+- `#[non_exhaustive]` `RawResponse` needs a public constructor/builders for integration tests and CLI callers.
+- `insta` snapshots were accepted with `INSTA_UPDATE=always cargo test -p restclient-http --test response_format`.
+- Redact before formatting: `Header::redacted()` masks sensitive values using the core exact-name matcher.
 
 ## Unverified / assumptions
 - `allowExternalFiles` is documented but not wired yet; the preparer rejects all workspace escapes.
@@ -38,4 +38,4 @@ M0-M3 gates are closed with local tags; M4 tasks T0-T5 are ticked. Next step is 
 - OQ-007: optional dedicated security contact for `docs/SECURITY.md`.
 
 ## State of the build
-cargo check: pass  clippy: pass  fmt: pass  tests: workspace suite green (54 core unit + 4 core proptest + 31 http unit + 11 http integration + 64 syntax + 3 snapshot + 2 syntax proptest + 1 boundary)  wasm build: fail locally (target missing)  deny: pass (root + fuzz)  audit: pass (271 locked crates)  fuzz smoke: CI only
+cargo check: pass  clippy: pass  fmt: pass  tests: workspace suite green (54 core unit + 4 core proptest + 34 http unit + 11 transport integration + 5 format integration + 64 syntax + 3 snapshot + 2 syntax proptest + 1 boundary)  wasm build: fail locally (target missing)  deny: pass (root + fuzz)  audit: pass (271 locked crates)  fuzz smoke: CI only

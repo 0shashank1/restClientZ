@@ -1,0 +1,5 @@
+---
+source: crates/restclient-http/tests/response_format.rs
+expression: "String::from_utf8(bytes).expect(\"raw output is UTF-8\")"
+---
+{"name":"widget","qty":2}
