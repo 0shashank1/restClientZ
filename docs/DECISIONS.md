@@ -279,3 +279,11 @@ Alternatives: re-sorting all diagnostics before returning (rejected: extra work 
 Consequences: LSP/CLI should sort by span before presenting diagnostics. No behaviour or API signature changes.
 Verified (2026-11-27): `fixture_snapshots__diagnostics_http.snap` records the actual spans and order; the syntax test suite passes with the updated rustdoc.
 Status: accepted.
+
+## D-036 Add proptest for parser invariants (2026-11-27, by OpenCode Agent)
+Context: M2-T8b needed generated-input coverage beyond the deterministic smoke test in M2-T7, specifically that parsing never panics and every emitted byte span is ordered, within the document and on a UTF-8 boundary.
+Decision: Add `proptest = "=1.12.0"` as a dev-dependency of `restclient-syntax` with `default-features = false, features = ["std"]`. A targeted strategy builds strings from syntax-significant atoms (`#`, `###`, `@`, `=`, `:`, `{`, `}`, `\\`, newline, CRLF, whitespace, emoji and NUL), then checks `ParseResult`, structural lines and every AST span recursively.
+Alternatives: expanding only the hand-written M2-T7 smoke test (rejected: poor shrinking and coverage); adding proptest to the workspace dependency list (rejected: only one crate uses it); enabling default fork/timeout features (rejected: unnecessary subprocesses and temp files for a pure parser).
+Consequences: failing cases shrink to small inputs that can be added to unit tests. `proptest` 1.12.0 declares rust-version 1.88, matching the workspace MSRV.
+Verified (2026-11-27): `cargo info proptest` reports 1.12.0, license `MIT OR Apache-2.0`, rust-version 1.88; GitHub API shows `proptest-rs/proptest` is not archived and was pushed 2026-10-10. Two 256-case properties pass; `cargo deny check` and `cargo audit` (1571 advisories, 117 locked crates) are green after the addition.
+Status: accepted.

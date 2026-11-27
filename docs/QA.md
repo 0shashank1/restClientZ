@@ -147,6 +147,10 @@ INSTA_UPDATE=always cargo test -p restclient-syntax --test fixture_snapshots
 
 Review the resulting `.snap` files before committing. Diagnostic output is grouped by check rather than strictly sorted by span, so callers should sort by `Diagnostic::span` if source order matters (D-035).
 
+### Parser properties (M2-T8b)
+
+`cargo test -p restclient-syntax --test parser_properties` runs 256 cases each of syntax-like and arbitrary Unicode strings. It recursively checks that all AST, line and diagnostic spans are ordered, inside the source and on UTF-8 boundaries (D-036). Failures shrink to minimal inputs suitable for a unit regression test.
+
 Saved response documents use a second grammar. From a checkout of `x-amz/tree-sitter-http` at `277c2b10257f06f272e5d647acfb19f5b3ef4f4e`, in its `http_message/` directory (D-024):
 
 ```sh

@@ -1,8 +1,8 @@
 # STATE (keep under 60 lines; overwrite fields, don't append history)
-Last updated: 2026-11-27T21:10:00Z by OpenCode Agent
+Last updated: 2026-11-27T21:40:00Z by OpenCode Agent
 Current milestone: M2 - Parser (M0 tag `m0-done`, M1 tag `m1-done`; DOC-1 complete)
-Current task: M2-T8b - proptest invariants (next; not started)
-Last green commit: a334b2b (M2-T8a); workspace checks green after commit
+Current task: M2-T8c - cargo-fuzz target and 60-second smoke run (next; not started)
+Last green commit: 8b2ee5e (M2-T8a handoff); M2-T8b changes verified and committed in this task
 Baseline: green for all locally runnable checks; wasm + Zed UI unverified locally
 
 ## Current task plan
@@ -26,23 +26,24 @@ Baseline: green for all locally runnable checks; wasm + Zed UI unverified locall
 - M2-T7: byte-span syntax diagnostics, `ParseResult` and no-panic smoke test (D-032). [done, commit 186cd1e]
 - M1-T7b: tree-sitter/Rust `###` boundary agreement over fixtures, golden rows + regression test (D-033). [done, commit 61977e6]
 - M2-T8 split into M2-T8a snapshots, M2-T8b proptest, M2-T8c cargo-fuzz (AGENTS.md §3).
-- M2-T8a: insta snapshots for fixture ASTs/diagnostics and diagnostic order clarification (D-034/D-035). [done, uncommitted]
-- M2-T8b: proptest invariants for no panic and in-bounds UTF-8 spans. [next]
+- M2-T8a: insta snapshots for fixture ASTs/diagnostics and diagnostic order clarification (D-034/D-035). [done, commit a334b2b]
+- M2-T8b: proptest invariants for no panic and in-bounds UTF-8 spans (D-036). [done, uncommitted]
+- M2-T8c: cargo-fuzz target and 60-second smoke run. [next]
 
 ## Last verification (actual results, 2026-11-27)
 - `cargo check --workspace --all-targets` → clean.
 - `cargo fmt --all -- --check` → clean (rustfmt 1.11.0, extracted from local RPM).
 - `cargo clippy --workspace --all-targets -- -D warnings` → clean (clippy 0.1.100).
-- `cargo test --workspace` → 0 failed across all targets (64 unit + 3 snapshot + 1 boundary tests); `cargo test --workspace --doc` → 0 failed.
+- `cargo test --workspace` → 0 failed across all targets (64 unit + 3 snapshot + 2 proptest + 1 boundary tests); `cargo test --workspace --doc` → 0 failed.
 - `cargo doc --workspace --no-deps` → clean (benign cdylib doc-test warning).
 - `cargo deny check` → `advisories ok, bans ok, licenses ok, sources ok`; 2 duplicate-version warnings.
-- `cargo audit` → pass: 1571 advisories loaded, 106 locked crates scanned, exit 0.
+- `cargo audit` → pass: 1571 advisories loaded, 117 locked crates scanned, exit 0.
 - `cargo build --release --target wasm32-wasip2 -p restclient-ext` → FAILED locally: E0463, target not installed (D-006); CI job added.
 - Markdown link check: all `docs/*.md` and `README.md` relative links resolve to existing files.
 - `tree-sitter query` (v0.25.10, pinned grammar): highlights 38, outline 10, runnables 10, injections 12, indents 10 captures; brackets 6 on variables fixture; all exited 0 (D-021/D-023).
 - `extension.toml` + both language configs parse as TOML; snippet file parses as JSON with 7 entries.
 - `http_message` grammar (D-024): highlights/injections exit 0 on both response fixtures; 12/2 captures on `response.httpresp`, 6/2 on `response-sniffed.httpresp`.
-- `cargo test -p restclient-syntax` → 64 unit, 3 snapshot and 1 boundary tests pass; no `.snap.new`; clippy `-D warnings` clean.
+- `cargo test -p restclient-syntax` → 64 unit, 3 snapshot, 2 proptest and 1 boundary tests pass; no `.snap.new`; clippy `-D warnings` clean.
 
 ## Blockers
 - None for local Rust checks.

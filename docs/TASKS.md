@@ -64,7 +64,8 @@ Gate: all P0 syntax parsed; proptest + fuzz smoke clean; snapshot corpus committ
   - Evidence: tree-sitter-cli 0.25.10 `@run` rows from the pinned grammar are committed in `tests/fixtures/http/parser-boundaries.txt`; `tests/request_boundaries.rs` compares them with both `split_blocks` and `parse_document_with_diagnostics` request spans (D-033). Golden rows diffed against live query output; 1/1 integration test passes. Moved here from M1 by D-025; task ID is permanent.
 - [x] M2-T8a insta snapshots for fixture ASTs and diagnostics
   - Evidence: `insta = "=1.49.0"` dev-dependency (D-034); `fixture_snapshots.rs` snapshots `ParseResult` for `queries.http`, `variables.http` and a new invalid `diagnostics.http`; 3/3 snapshot tests pass, no `.snap.new`; diagnostic ordering clarified in D-035.
-- [ ] M2-T8b proptest invariants (no panics, in-bounds UTF-8 spans)
+- [x] M2-T8b proptest invariants (no panics, in-bounds UTF-8 spans)
+  - Evidence: `proptest = "=1.12.0"` dev-dependency (D-036); `parser_properties.rs` runs two 256-case properties over syntax-like atoms and arbitrary Unicode strings, recursively checking all AST/line/diagnostic spans. Workspace tests, clippy, deny and audit green.
 - [ ] M2-T8c cargo-fuzz target and 60-second smoke run
   - Split from M2-T8 by AGENTS.md §3: snapshots, properties and fuzzing are three independently verifiable commits.
 - [ ] M2-T9 criterion benchmark (10k lines)
