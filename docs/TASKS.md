@@ -82,7 +82,8 @@ Gate: resolver fully tested, cycle detection, masking; pure crate verified.
   - Evidence: `Environment`, `merge_layers` (first-wins by priority) and `EnvironmentSet` with active/`$shared` lookup (D-040); 6 new unit tests, 15 core tests total.
 - [x] M3-T3 File-variable resolver: nesting, forward references, cycle detection
   - Evidence: `Resolver` resolves parsed `Template`s on demand with a visited-name stack, cycle chains and a 64-level limit (`RecursionLimit`); 9 new tests, 24 core tests total (D-041).
-- [ ] M3-T4 System variables with injectable clock/RNG/env providers
+- [x] M3-T4 System variables with injectable clock/RNG/env providers
+  - Evidence: `SystemProvider` trait and pure `resolve_system` for all seven P0 system variables; 9 new tests, 33 core tests total (D-042).
 - [ ] M3-T5 ResponseStore and request-variable paths (JSONPath, XPath, whole body)
 - [ ] M3-T6 Resolver integration: precedence, unresolved-variable policy, masking
 - [ ] M3-T7 Variable-interpolation fuzz target and resolver proptest invariants
