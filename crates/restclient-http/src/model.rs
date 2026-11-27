@@ -89,6 +89,12 @@ impl PreparedRequest {
         self
     }
 
+    /// Decodes the body as UTF-8, replacing invalid sequences.
+    #[must_use]
+    pub fn body_text(&self) -> String {
+        String::from_utf8_lossy(&self.body).into_owned()
+    }
+
     /// Appends a header.
     #[must_use]
     pub fn with_header(mut self, name: impl Into<String>, value: impl Into<String>) -> Self {

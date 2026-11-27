@@ -93,7 +93,7 @@ Core exposes this as `UnresolvedPolicy`: `block` returns a typed `Unresolved` er
 
 | Setting | Type | Default | Status | Description |
 |---|---|---|---|---|
-| `allowExternalFiles` | boolean | `false` | P0 | Allow `< ./file` includes to reference paths outside the workspace. Symlink escapes are rejected unless this is enabled. |
+| `allowExternalFiles` | boolean | `false` | P0 (planned) | Allow `< ./file` includes to reference paths outside the workspace. Not wired yet: preparation currently rejects all escapes and symlinks. |
 | `confirmHosts` | boolean | `false` | P1 | Prompt before first-time contact with a host (SSRF-like protection for untrusted `.http` files). |
 | Unredacted history opt-in | boolean | off | P1 | Explicit opt-in to storing unredacted secrets in history. The exact key will be fixed when history lands in M9; keep the default off. |
 

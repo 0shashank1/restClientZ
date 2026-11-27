@@ -55,13 +55,13 @@ Never write secrets to logs, request history, response files, crash output or di
 
 For `< ./file`, `<@ ./file` and `<@latin1 ./file`:
 
-1. Resolve the path relative to the directory of the containing `.http` file.
+1. Resolve the path against the injected workspace root (callers pass the containing `.http` file's directory).
 2. Canonicalize the path (resolving `..` and symlinks).
-3. Reject paths that escape the workspace root unless `allowExternalFiles` is `true`.
-4. Detect and reject symlink escapes even when the textual path stays inside the workspace.
+3. Reject paths that escape the canonicalized workspace root.
+4. Reject every symlink component, even when the textual path stays inside the workspace.
 5. Never treat included file contents as code — they are body bytes only.
 
-Default: `allowExternalFiles = false`. See `SETTINGS.md` §3.5.
+The documented `allowExternalFiles` opt-in is not wired yet: the current preparer rejects all escapes. See `SETTINGS.md` §3.5.
 
 ---
 

@@ -120,7 +120,7 @@ Content-Type: application/json
 | `<@ ./file` | Insert file contents **with variable processing**. |
 | `<@latin1 ./file` | As above, decoding with the `latin1` encoding. |
 
-Paths are resolved relative to the directory of the `.http` file, canonicalized, and rejected if they escape the workspace unless `allowExternalFiles` is enabled. Symlink escapes are detected (`SECURITY.md`).
+Paths are resolved against the injected workspace root (callers pass the containing `.http` file's directory), canonicalized, and rejected if they escape it. Symlink components are rejected. The documented `allowExternalFiles` opt-in is not wired yet (`SECURITY.md`).
 
 ---
 

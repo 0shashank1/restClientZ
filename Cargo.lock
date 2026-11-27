@@ -1375,13 +1375,16 @@ name = "restclient-http"
 version = "0.1.0"
 dependencies = [
  "async-trait",
+ "base64 0.23.1",
  "bytes",
  "cookie_store",
  "flate2",
  "futures-util",
  "insta",
+ "percent-encoding",
  "reqwest",
  "restclient-core",
+ "restclient-syntax",
  "rustls",
  "thiserror",
  "tokio",
