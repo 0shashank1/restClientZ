@@ -1,8 +1,8 @@
 # STATE (keep under 60 lines; overwrite fields, don't append history)
 Last updated: 2026-11-27T17:05:00Z by OpenCode Agent
 Current milestone: M1 - Language support (M0 complete, tag `m0-done`; DOC-1 complete)
-Current task: M1-T4 - runnables.scm + tasks.json documentation (next; not started)
-Last green commit: 8c9a1b0 (M1-T2); M1-T3 changes verified and committed in this task
+Current task: M1-T5 - injections.scm (JSON/XML/GraphQL by Content-Type) (next; not started)
+Last green commit: 25f4b75 (M1-T3); M1-T4 changes verified and committed in this task
 Baseline: green for all locally runnable checks; wasm + cargo audit unverified locally
 
 ## Current task plan
@@ -10,8 +10,9 @@ Baseline: green for all locally runnable checks; wasm + cargo audit unverified l
 - DOC-1: complete user documentation (SYNTAX, SETTINGS, SECURITY, QA, README). [done]
 - M1-T1: pin tree-sitter HTTP grammar in extension.toml. [done]
 - M1-T2: create languages/http/config.toml + highlights.scm. [done]
-- M1-T3: outline.scm anchored on `###` comment nodes plus `@name` captures (D-017). [done, uncommitted]
-- M1-T4: runnables.scm with tag `http-request`; document tasks.json override (D-015). [in progress]
+- M1-T3: outline.scm anchored on `###` comment nodes plus `@name` captures (D-017). [done]
+- M1-T4: runnables.scm with tag `http-request`; document tasks.json override (D-015/D-019). [done, uncommitted]
+- M1-T5: injections.scm for JSON/XML/GraphQL bodies based on Content-Type (D-017). [in progress]
 
 ## Last verification (actual results, 2026-11-27)
 - `cargo check --workspace --all-targets` → clean.

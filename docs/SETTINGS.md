@@ -154,7 +154,7 @@ Do not put real production secrets in `settings.json` — use `$processEnv`, `$d
 
 ## 6. Tasks and keybindings (fallback)
 
-Zed runnables give a gutter ▶ per request without code lenses. To customise the command behind the `http-request` tag, add `.zed/tasks.json` to your workspace:
+`languages/http/runnables.scm` emits a gutter ▶ on every `###` separator with the tag `http-request`, so a runnable works without code lenses or a running language server. Zed binds that tag to a task template; a workspace task with `tags: ["http-request"]` overrides the extension-provided binding (`DECISIONS.md#D-015`). To customise the command, add `.zed/tasks.json` to your workspace:
 
 ```json
 [

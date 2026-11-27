@@ -33,7 +33,8 @@ Gate: dev extension shows highlighting, outline, and a runnable ▶ per request.
   - Evidence: config declares name `HTTP (REST Client)`, grammar `http`, suffixes http/rest; highlights.scm uses only node names/fields read from pinned grammar.js (D-017); TOML parses; host checks green. Query compilation not verified locally (no tree-sitter/Zed).
 - [x] M1-T3 outline.scm (requests, @name)
   - Evidence: outline items anchor on `###` comment nodes with `@name` + `@item` captures; `#match?` predicate verified in D-017/D-018 and capture semantics verified against Zed language docs; host checks green. Query compilation unverified locally (no tree-sitter CLI/Zed)."
-- [ ] M1-T4 runnables.scm emitting tag `http-request`; document tasks.json
+- [x] M1-T4 runnables.scm emitting tag `http-request`; document tasks.json
+  - Evidence: `runnables.scm` has `@run` on `###` separators with `(#set! tag http-request)`; `docs/SETTINGS.md` §6 documents the tasks.json override and keybinding (D-015/D-019); host checks green. Query compilation unverified locally (tree-sitter CLI being installed)."
 - [ ] M1-T5 injections.scm (JSON/XML/GraphQL by Content-Type)
 - [ ] M1-T6 brackets/indents/folds + snippets/http.json
 - [ ] M1-T7 languages/http-response (config + highlights + injections)

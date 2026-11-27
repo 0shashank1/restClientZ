@@ -145,3 +145,11 @@ Alternatives: capture all comments (rejected: directives and notes would pollute
 Consequences: M1-T4 can use the same predicate to anchor ▶ on `###` separators.
 Verified (2026-11-27): Zed's language-extension docs use `#eq?` in their `runnables.scm` example; tree-sitter's predicate documentation defines `#match?`; published Zed extensions (e.g. `zig`) use `#match?` in `highlights.scm`.
 Status: accepted.
+
+## D-019 Runnable tag and task override (2026-11-27, by OpenCode Agent)
+Context: M1-T4 needed a stable tag for the gutter ▶ and a documented way for users to customise the underlying command.
+Decision: `runnables.scm` uses `(#set! tag http-request)` on `###` separators with `@run` at the separator. `docs/SETTINGS.md` §6 documents a workspace `.zed/tasks.json` template carrying `tags: ["http-request"]`; it overrides the extension's default binding. Helper captures are underscore-prefixed so they are not exposed as `ZED_CUSTOM_*` variables.
+Alternatives: a code-lens-only run button (rejected: unusable with `code_lens: "off"`); capturing request nodes (rejected: D-017).
+Consequences: the ▶ appears beside the separator, not the request line. Request line numbers still come from `$ZED_ROW` at send time.
+Verified (2026-11-27): `https://zed.dev/docs/extensions/languages.md`, "Runnable code detection" (`@run`, `#set! tag`) and `https://zed.dev/docs/tasks.md`, "Binding runnable tags to task templates".
+Status: accepted.
