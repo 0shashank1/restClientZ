@@ -11,3 +11,6 @@ repository.workspace = true
 
 [lints]
 workspace = true
+
+[dev-dependencies]
+insta = { version = "=1.49.0", default-features = false }

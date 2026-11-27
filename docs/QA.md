@@ -137,6 +137,16 @@ cargo test -p restclient-syntax --test request_boundaries
 
 That test compares the tree-sitter-derived rows with both `split_blocks` and `parse_document_with_diagnostics` request spans (M1-T7b; D-033). It needs no tree-sitter binary at runtime.
 
+### Parser snapshots (M2-T8a)
+
+`insta` snapshots cover the full `ParseResult` for `queries.http`, `variables.http` and `tests/fixtures/http/diagnostics.http`. Normal `cargo test --workspace` verifies them; regenerate intentionally with:
+
+```sh
+INSTA_UPDATE=always cargo test -p restclient-syntax --test fixture_snapshots
+```
+
+Review the resulting `.snap` files before committing. Diagnostic output is grouped by check rather than strictly sorted by span, so callers should sort by `Diagnostic::span` if source order matters (D-035).
+
 Saved response documents use a second grammar. From a checkout of `x-amz/tree-sitter-http` at `277c2b10257f06f272e5d647acfb19f5b3ef4f4e`, in its `http_message/` directory (D-024):
 
 ```sh

@@ -105,8 +105,9 @@ impl Diagnostic {
 
 /// Computes syntax diagnostics for a parsed document.
 ///
-/// This function never panics and never modifies the AST. Its output order is
-/// source order within each block, followed by document-wide checks.
+/// This function never panics and never modifies the AST. Diagnostics are
+/// grouped by check (block structure, templates, then request-wide checks);
+/// callers that need source order should sort by [`Diagnostic::span`].
 #[must_use = "diagnose_document returns the syntax diagnostics"]
 pub fn diagnose_document(source: &str, document: &Document) -> Vec<Diagnostic> {
     let mut diagnostics = Vec::new();

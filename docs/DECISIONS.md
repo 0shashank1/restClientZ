@@ -263,3 +263,19 @@ Alternatives: invoking tree-sitter from Rust tests (rejected: requires an extern
 Consequences: The golden file must be regenerated when the pinned grammar or `runnables.scm` changes. This verifies boundary agreement, not highlighting parity; the Rust parser remains the semantic source of truth.
 Verified (2026-11-27): live `tree-sitter query` output was diffed against the golden rows (`queries.http 0 8 17 25 28`; `variables.http 0`) and `cargo test -p restclient-syntax --test request_boundaries` passed 1/1; clippy `-D warnings` clean.
 Status: accepted.
+
+## D-034 Add insta for parser snapshots (2026-11-27, by OpenCode Agent)
+Context: M2-T8a needed stable regression snapshots for fixture ASTs and diagnostics without hand-writing brittle Debug comparisons.
+Decision: Add `insta = "=1.49.0"` with `default-features = false` as a dev-dependency of `restclient-syntax` only. No runtime dependency is added and the parser crate remains pure. Snapshots live under `crates/restclient-syntax/tests/snapshots/` and cover both clean fixtures and one intentionally invalid fixture.
+Alternatives: hand-written expected Debug strings (rejected: noisy and slow to update); committing JSON AST serialisation (rejected: requires new serde derives on public AST types); adding insta to `[workspace.dependencies]` (rejected: only one crate uses it).
+Consequences: fixture changes require intentional snapshot review (`INSTA_UPDATE=always` only when generating/updating, never to hide regressions). `deny.toml` already allows Apache-2.0.
+Verified (2026-11-27): `cargo info insta` reports 1.49.0, license Apache-2.0, rust-version 1.66.0; GitHub API shows `mitsuhiko/insta` is not archived and was pushed 2026-10-26. `cargo deny check` and `cargo audit` (1571 advisories, 106 locked crates) are green after adding the dev-dependency.
+Status: accepted.
+
+## D-035 Diagnostic output order (2026-11-27, by OpenCode Agent)
+Context: The first fixture snapshot showed an `EmptyHeaderName` at byte 45 preceding an `UnclosedVariable` at byte 38, contradicting the wording in D-032 that implied strict source order.
+Decision: Keep the current grouping by check (block structure, then templates, then request-wide checks) because each pass owns its diagnostics and changing order has no semantic effect. Public rustdoc now tells callers to sort by `Diagnostic::span` when they need source order. Snapshot files preserve the actual order.
+Alternatives: re-sorting all diagnostics before returning (rejected: extra work in the parser and no LSP requirement); rewriting the append-only D-032 entry (rejected: repository convention is append-only decisions).
+Consequences: LSP/CLI should sort by span before presenting diagnostics. No behaviour or API signature changes.
+Verified (2026-11-27): `fixture_snapshots__diagnostics_http.snap` records the actual spans and order; the syntax test suite passes with the updated rustdoc.
+Status: accepted.

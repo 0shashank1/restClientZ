@@ -1,0 +1,4 @@
+@bad name = x
+# @bogus value
+GET /a?q={{oops
+: value

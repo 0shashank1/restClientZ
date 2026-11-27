@@ -1,0 +1,98 @@
+---
+source: crates/restclient-syntax/tests/fixture_snapshots.rs
+expression: parse_document_with_diagnostics(source)
+---
+ParseResult {
+    document: Document {
+        items: [
+            Request(
+                RequestBlock {
+                    span: Span {
+                        start: 0,
+                        end: 53,
+                    },
+                    name: None,
+                    directives: [],
+                    method: Spanned {
+                        value: Get,
+                        span: Span {
+                            start: 29,
+                            end: 32,
+                        },
+                    },
+                    target: Spanned {
+                        value: Template {
+                            parts: [
+                                Text(
+                                    "/a?q={{oops",
+                                ),
+                            ],
+                        },
+                        span: Span {
+                            start: 33,
+                            end: 44,
+                        },
+                    },
+                    version: None,
+                    headers: [],
+                    body: Some(
+                        Spanned {
+                            value: Raw(
+                                Template {
+                                    parts: [
+                                        Text(
+                                            ": value\n",
+                                        ),
+                                    ],
+                                },
+                            ),
+                            span: Span {
+                                start: 45,
+                                end: 53,
+                            },
+                        },
+                    ),
+                },
+            ),
+        ],
+        source_len: 53,
+    },
+    diagnostics: [
+        Diagnostic {
+            span: Span {
+                start: 0,
+                end: 13,
+            },
+            severity: Error,
+            code: MalformedFileVariable,
+            message: "expected `@name = value` with a name made of letters, digits, `_` or `-`",
+        },
+        Diagnostic {
+            span: Span {
+                start: 16,
+                end: 22,
+            },
+            severity: Warning,
+            code: UnknownDirective,
+            message: "unrecognised request directive",
+        },
+        Diagnostic {
+            span: Span {
+                start: 45,
+                end: 52,
+            },
+            severity: Error,
+            code: EmptyHeaderName,
+            message: "header name must not be empty",
+        },
+        Diagnostic {
+            span: Span {
+                start: 38,
+                end: 44,
+            },
+            severity: Error,
+            code: UnclosedVariable,
+            message: "unclosed `{{`; expected a matching `}}`",
+        },
+    ],
+}

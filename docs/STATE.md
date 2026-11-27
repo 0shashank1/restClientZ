@@ -1,9 +1,9 @@
 # STATE (keep under 60 lines; overwrite fields, don't append history)
-Last updated: 2026-11-27T20:10:00Z by OpenCode Agent
+Last updated: 2026-11-27T21:10:00Z by OpenCode Agent
 Current milestone: M2 - Parser (M0 tag `m0-done`, M1 tag `m1-done`; DOC-1 complete)
-Current task: M2-T8a - insta snapshots for fixture ASTs and diagnostics (next; not started)
-Last green commit: 61977e6 (M1-T7b); workspace checks green after commit
-Baseline: green for all locally runnable checks; wasm + cargo audit unverified locally
+Current task: M2-T8b - proptest invariants (next; not started)
+Last green commit: f2d4ea3 (M2-T8 split); M2-T8a changes verified and committed in this task
+Baseline: green for all locally runnable checks; wasm + Zed UI unverified locally
 
 ## Current task plan
 - M0-T1 … M0-T7 and M0-GATE: done, committed individually (see git log).
@@ -15,7 +15,7 @@ Baseline: green for all locally runnable checks; wasm + cargo audit unverified l
 - M1-T5: injections.scm for JSON/XML/GraphQL bodies based on Content-Type (D-020/D-021). [done]
 - M1-T6: brackets/indents + snippets (D-022/D-023); no folds.scm (unsupported by Zed). [done]
 - M1-T7: http-response language via second pinned grammar `http_message` (D-024). [done, commit ee3e657]
-- M1-T7b: compare tree-sitter and Rust request boundaries over fixtures. [moved to M2 by D-025; parser partly implemented in M2-T3]
+- M1-T7b: compare tree-sitter and Rust request boundaries over fixtures. [done, commit 61977e6; moved to M2 by D-025]
 - M1-GATE: closed with query-level evidence; UI verification still pending a Zed install. [done]
 - M2-T1: byte↔UTF-16 `Span`/`Position`/`LineIndex` with emoji/CRLF tests (D-026). [done, commit 2da798f]
 - M2-T2: AST types with spans and documented representation details (D-027). [done, commit 18079ee]
@@ -23,32 +23,33 @@ Baseline: green for all locally runnable checks; wasm + cargo audit unverified l
 - M2-T4: request line, methods (incl. custom), version and URL continuations (D-029). [done, commit dbb50fc]
 - M2-T5: headers and body forms (raw/form/file include/multipart) (D-030). [done, commit 239e7c6]
 - M2-T6: file variables, `\{{` escaping and `parse_document` (D-031). [done, commit a9c958f]
-- M2-T7: byte-span syntax diagnostics, `ParseResult` and no-panic smoke test (D-032). [done, uncommitted]
-- M1-T7b: tree-sitter/Rust `###` boundary agreement over fixtures, golden rows + regression test (D-033). [done, uncommitted]
+- M2-T7: byte-span syntax diagnostics, `ParseResult` and no-panic smoke test (D-032). [done, commit 186cd1e]
+- M1-T7b: tree-sitter/Rust `###` boundary agreement over fixtures, golden rows + regression test (D-033). [done, commit 61977e6]
 - M2-T8 split into M2-T8a snapshots, M2-T8b proptest, M2-T8c cargo-fuzz (AGENTS.md §3).
-- M2-T8a: insta snapshots for fixture ASTs/diagnostics. [next]
+- M2-T8a: insta snapshots for fixture ASTs/diagnostics and diagnostic order clarification (D-034/D-035). [done, uncommitted]
+- M2-T8b: proptest invariants for no panic and in-bounds UTF-8 spans. [next]
 
 ## Last verification (actual results, 2026-11-27)
 - `cargo check --workspace --all-targets` → clean.
 - `cargo fmt --all -- --check` → clean (rustfmt 1.11.0, extracted from local RPM).
 - `cargo clippy --workspace --all-targets -- -D warnings` → clean (clippy 0.1.100).
-- `cargo test --workspace` → 0 failed across six targets; `cargo test --workspace --doc` → 0 failed.
+- `cargo test --workspace` → 0 failed across all targets (64 unit + 3 snapshot + 1 boundary tests); `cargo test --workspace --doc` → 0 failed.
 - `cargo doc --workspace --no-deps` → clean (benign cdylib doc-test warning).
 - `cargo deny check` → `advisories ok, bans ok, licenses ok, sources ok`; 2 duplicate-version warnings.
-- `cargo audit` → FAILED locally: advisory DB fetch timed out; CI workflow will retry.
+- `cargo audit` → pass: 1571 advisories loaded, 106 locked crates scanned, exit 0.
 - `cargo build --release --target wasm32-wasip2 -p restclient-ext` → FAILED locally: E0463, target not installed (D-006); CI job added.
 - Markdown link check: all `docs/*.md` and `README.md` relative links resolve to existing files.
 - `tree-sitter query` (v0.25.10, pinned grammar): highlights 38, outline 10, runnables 10, injections 12, indents 10 captures; brackets 6 on variables fixture; all exited 0 (D-021/D-023).
 - `extension.toml` + both language configs parse as TOML; snippet file parses as JSON with 7 entries.
 - `http_message` grammar (D-024): highlights/injections exit 0 on both response fixtures; 12/2 captures on `response.httpresp`, 6/2 on `response-sniffed.httpresp`.
-- `cargo test -p restclient-syntax` → 64 unit tests pass (M2-T1…T7); `--test request_boundaries` → 1 passed, 0 failed (M1-T7b); clippy `-D warnings` clean.
+- `cargo test -p restclient-syntax` → 64 unit, 3 snapshot and 1 boundary tests pass; no `.snap.new`; clippy `-D warnings` clean.
 
 ## Blockers
 - None for local Rust checks.
 
 ## Unverified
 - WASM build, Zed dev-extension install/UI behaviour, GitHub Actions execution.
-- `cargo audit` advisory database fetch.
+- Fuzz smoke on nightly (M2-T8c); GitHub Actions execution.
 - Documented settings/features are specified but not implemented until their milestones (marked in each doc).
 
 ## Notes for next agent

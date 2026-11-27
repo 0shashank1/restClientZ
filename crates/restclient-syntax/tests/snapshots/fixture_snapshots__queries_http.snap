@@ -1,0 +1,349 @@
+---
+source: crates/restclient-syntax/tests/fixture_snapshots.rs
+expression: parse_document_with_diagnostics(source)
+---
+ParseResult {
+    document: Document {
+        items: [
+            Request(
+                RequestBlock {
+                    span: Span {
+                        start: 0,
+                        end: 84,
+                    },
+                    name: None,
+                    directives: [],
+                    method: Spanned {
+                        value: Post,
+                        span: Span {
+                            start: 9,
+                            end: 13,
+                        },
+                    },
+                    target: Spanned {
+                        value: Template {
+                            parts: [
+                                Text(
+                                    "http://localhost:8080/api",
+                                ),
+                            ],
+                        },
+                        span: Span {
+                            start: 14,
+                            end: 39,
+                        },
+                    },
+                    version: None,
+                    headers: [
+                        Header {
+                            span: Span {
+                                start: 40,
+                                end: 70,
+                            },
+                            name: Spanned {
+                                value: "Content-Type",
+                                span: Span {
+                                    start: 40,
+                                    end: 52,
+                                },
+                            },
+                            value: Spanned {
+                                value: Template {
+                                    parts: [
+                                        Text(
+                                            "application/json",
+                                        ),
+                                    ],
+                                },
+                                span: Span {
+                                    start: 54,
+                                    end: 70,
+                                },
+                            },
+                        },
+                    ],
+                    body: Some(
+                        Spanned {
+                            value: Raw(
+                                Template {
+                                    parts: [
+                                        Text(
+                                            "{\n\"a\": 1\n}\n\n",
+                                        ),
+                                    ],
+                                },
+                            ),
+                            span: Span {
+                                start: 72,
+                                end: 84,
+                            },
+                        },
+                    ),
+                },
+            ),
+            Request(
+                RequestBlock {
+                    span: Span {
+                        start: 84,
+                        end: 200,
+                    },
+                    name: None,
+                    directives: [],
+                    method: Spanned {
+                        value: Post,
+                        span: Span {
+                            start: 92,
+                            end: 96,
+                        },
+                    },
+                    target: Spanned {
+                        value: Template {
+                            parts: [
+                                Text(
+                                    "http://localhost:8080/api",
+                                ),
+                            ],
+                        },
+                        span: Span {
+                            start: 97,
+                            end: 122,
+                        },
+                    },
+                    version: None,
+                    headers: [
+                        Header {
+                            span: Span {
+                                start: 123,
+                                end: 152,
+                            },
+                            name: Spanned {
+                                value: "Content-Type",
+                                span: Span {
+                                    start: 123,
+                                    end: 135,
+                                },
+                            },
+                            value: Spanned {
+                                value: Template {
+                                    parts: [
+                                        Text(
+                                            "application/xml",
+                                        ),
+                                    ],
+                                },
+                                span: Span {
+                                    start: 137,
+                                    end: 152,
+                                },
+                            },
+                        },
+                    ],
+                    body: Some(
+                        Spanned {
+                            value: Raw(
+                                Template {
+                                    parts: [
+                                        Text(
+                                            "<?xml version=\"1.0\"?>\n<root>\n<item/>\n</root>\n\n",
+                                        ),
+                                    ],
+                                },
+                            ),
+                            span: Span {
+                                start: 154,
+                                end: 200,
+                            },
+                        },
+                    ),
+                },
+            ),
+            Request(
+                RequestBlock {
+                    span: Span {
+                        start: 200,
+                        end: 313,
+                    },
+                    name: None,
+                    directives: [],
+                    method: Spanned {
+                        value: Post,
+                        span: Span {
+                            start: 212,
+                            end: 216,
+                        },
+                    },
+                    target: Spanned {
+                        value: Template {
+                            parts: [
+                                Text(
+                                    "http://localhost:8080/graphql",
+                                ),
+                            ],
+                        },
+                        span: Span {
+                            start: 217,
+                            end: 246,
+                        },
+                    },
+                    version: None,
+                    headers: [
+                        Header {
+                            span: Span {
+                                start: 247,
+                                end: 280,
+                            },
+                            name: Spanned {
+                                value: "Content-Type",
+                                span: Span {
+                                    start: 247,
+                                    end: 259,
+                                },
+                            },
+                            value: Spanned {
+                                value: Template {
+                                    parts: [
+                                        Text(
+                                            "application/graphql",
+                                        ),
+                                    ],
+                                },
+                                span: Span {
+                                    start: 261,
+                                    end: 280,
+                                },
+                            },
+                        },
+                    ],
+                    body: Some(
+                        Spanned {
+                            value: Raw(
+                                Template {
+                                    parts: [
+                                        Text(
+                                            "query GetUser {\nuser { id }\n}\n\n",
+                                        ),
+                                    ],
+                                },
+                            ),
+                            span: Span {
+                                start: 282,
+                                end: 313,
+                            },
+                        },
+                    ),
+                },
+            ),
+            Request(
+                RequestBlock {
+                    span: Span {
+                        start: 313,
+                        end: 355,
+                    },
+                    name: None,
+                    directives: [],
+                    method: Spanned {
+                        value: Get,
+                        span: Span {
+                            start: 321,
+                            end: 324,
+                        },
+                    },
+                    target: Spanned {
+                        value: Template {
+                            parts: [
+                                Text(
+                                    "http://localhost:8080/health",
+                                ),
+                            ],
+                        },
+                        span: Span {
+                            start: 325,
+                            end: 353,
+                        },
+                    },
+                    version: None,
+                    headers: [],
+                    body: None,
+                },
+            ),
+            Request(
+                RequestBlock {
+                    span: Span {
+                        start: 355,
+                        end: 482,
+                    },
+                    name: None,
+                    directives: [],
+                    method: Spanned {
+                        value: Post,
+                        span: Span {
+                            start: 371,
+                            end: 375,
+                        },
+                    },
+                    target: Spanned {
+                        value: Template {
+                            parts: [
+                                Text(
+                                    "http://localhost:8080/graphql",
+                                ),
+                            ],
+                        },
+                        span: Span {
+                            start: 376,
+                            end: 405,
+                        },
+                    },
+                    version: None,
+                    headers: [
+                        Header {
+                            span: Span {
+                                start: 406,
+                                end: 429,
+                            },
+                            name: Spanned {
+                                value: "X-Request-Type",
+                                span: Span {
+                                    start: 406,
+                                    end: 420,
+                                },
+                            },
+                            value: Spanned {
+                                value: Template {
+                                    parts: [
+                                        Text(
+                                            "GraphQL",
+                                        ),
+                                    ],
+                                },
+                                span: Span {
+                                    start: 422,
+                                    end: 429,
+                                },
+                            },
+                        },
+                    ],
+                    body: Some(
+                        Spanned {
+                            value: Raw(
+                                Template {
+                                    parts: [
+                                        Text(
+                                            "query GetUser(\n$id: ID!\n) {\nuser(id: $id) { id }\n}\n",
+                                        ),
+                                    ],
+                                },
+                            ),
+                            span: Span {
+                                start: 431,
+                                end: 482,
+                            },
+                        },
+                    ),
+                },
+            ),
+        ],
+        source_len: 482,
+    },
+    diagnostics: [],
+}
