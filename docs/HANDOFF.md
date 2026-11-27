@@ -1,31 +1,29 @@
 # HANDOFF
-Updated: 2026-11-28T05:30:00Z  |  By: OpenCode Agent (OpenCode CLI)  |  Commit: current HEAD (M3-T7)
+Updated: 2026-11-28T05:40:00Z  |  By: OpenCode Agent (OpenCode CLI)  |  Commit: current HEAD (M3-GATE)
 
 ## Where we are
-Milestone: M3 - Core variables/environments/request variables   Task: M3-T7 - Fuzz/proptests   Status: done
-M0/M1/M2 gates are closed with local tags `m0-done`, `m1-done`, `m2-done`; M3 tasks T1-T7 are ticked. The next step is M3-GATE.
+Milestone: M3 - Core variables/environments/request variables   Task: M3-GATE - Milestone gate   Status: done
+M0/M1/M2/M3 gates are closed with local tags `m0-done`, `m1-done`, `m2-done`, `m3-done`; no publishing was performed.
 
 ## What I just did (facts only)
-- Added `fuzz/fuzz_targets/variable_interpolation.rs`: first input byte selects template interpolation, JSONPath against a fixed JSON store or XPath against a fixed XML store; checks spans, mask invariants and non-empty typed diagnostics (D-047).
-- Added `crates/restclient-core/tests/resolver_properties.rs` with four `proptest` properties at 256 cases each: no interpolation leakage, cyclic graphs terminate in `Cycle`/`RecursionLimit`, sensitive environment names are masked, public names display verbatim.
-- Added core dev-dependency `proptest = 1.12.0` (the pin already used by `restclient-syntax`) and a `restclient-core` path dependency to the fuzz crate; both lockfiles were refreshed.
-- Added `BSD-3-Clause` to `deny.toml` after the fuzz graph exposed `encoding_rs` via `xmloxide`; root and fuzz `deny check` are green again.
-- Updated `docs/TASKS.md`, `docs/STATE.md`, `docs/DECISIONS.md` (D-047), `docs/ARCHITECTURE.md`, `docs/QA.md`, `CHANGELOG.md` and this handoff.
-- Full local verification is green: check, fmt, clippy `-D warnings`, workspace tests (58 core), doc-tests, `cargo doc`, root + fuzz `deny check`, `cargo audit` (165 locked crates).
+- Confirmed all M3 tasks T1-T7 were ticked and that `restclient-core` has no unsafe code, debug prints or TODOs.
+- Cloned `078018c` into `/tmp/opencode/restclientzed-m3-gate` and ran the full verification suite from a clean checkout: check, fmt, clippy, workspace tests, doc-tests, docs, root + fuzz deny and audit all passed.
+- Ticked M3-GATE in `docs/TASKS.md` with the clean-clone output summary, added `Verified in M3` to `CHANGELOG.md`, and updated `docs/ARCHITECTURE.md` to reflect M3 completion.
+- Refreshed `docs/STATE.md` and this handoff; created the local `m3-done` tag on the gate commit.
 
 ## Half-finished / uncommitted
-- None; tree is clean at the M3-T7 commit.
+- None; tree is clean at the M3-GATE commit.
 
 ## Next 3 steps (concrete, in order)
-1. Start M3-GATE: re-read its acceptance criteria in `docs/TASKS.md` and confirm every M3 task is ticked.
-2. Re-run the full suite on a clean checkout (`git stash -u` sanity check or fresh clone), including both `deny check` invocations and `cargo audit`; record the commit hash and output summary beside the gate.
-3. Refresh `CHANGELOG.md`, `docs/ARCHITECTURE.md`, `docs/STATE.md` and this handoff, then create a local `m3-done` tag. Do not publish anything.
+1. Start M4-TN: expand M4 from `prompt.md` §11 into checklist tasks in `docs/TASKS.md` and commit as `docs(tasks): expand M4` before touching implementation code.
+2. Pick the first unchecked M4 task, read its acceptance criteria and the relevant `prompt.md` section, then write tests before code.
+3. Keep all HTTP behind `Transport` in `restclient-http`, keep core pure, and commit one task at a time with full verification.
 
 ## Gotchas learned this session
-- Root `cargo deny check` did not report the `encoding_rs` license; the fuzz lockfile did because the fuzz crate now depends on `restclient-core`. Keep both checks in the gate.
-- With no C++ compiler, the fuzz target was type-checked through a temporary `libfuzzer-sys` macro stub under `/tmp/opencode/fuzz-typecheck`; this is not a real fuzz smoke.
-- `ProptestConfig` comes from `proptest::prelude`, and `masked()` returns a temporary `Cow` that must be bound before `prop_assert_eq!`/`assert_eq!`.
-- Clippy pedantic rejects `format!`-collect and `push_str(&format!(...))`; use `writeln!` with `std::fmt::Write` in generated fixtures.
+- A fresh clone has no `fuzz/Cargo.lock` because it is intentionally untracked; run `cargo metadata --manifest-path fuzz/Cargo.toml --format-version 1` before the fuzz `deny check`.
+- The clean-clone gate intentionally uses the source commit before the docs-only gate commit; the gate commit is current HEAD and tagged `m3-done`.
+- Root `cargo deny check` alone did not catch the `encoding_rs` license; always run the fuzz lockfile check too.
+- Nightly fuzz, WASM and Zed UI checks cannot be verified locally; record them as CI-only rather than green.
 
 ## Unverified / assumptions
 - 60-second nightly fuzz smoke for both targets: no nightly, cargo-fuzz or C++ toolchain locally; CI `fuzz-smoke` job exists.
@@ -38,4 +36,4 @@ M0/M1/M2 gates are closed with local tags `m0-done`, `m1-done`, `m2-done`; M3 ta
 - OQ-007: optional dedicated security contact for `docs/SECURITY.md`.
 
 ## State of the build
-cargo check: pass  clippy: pass  fmt: pass  tests: workspace suite green (54 core unit + 4 core proptest + 64 syntax + 3 snapshot + 2 syntax proptest + 1 boundary)  wasm build: fail locally (target missing)  deny: pass (root and fuzz)  audit: pass  fuzz smoke: CI only  benchmarks: 434 µs / 4.38 ms
+cargo check: pass  clippy: pass  fmt: pass  tests: workspace suite green (54 core unit + 4 core proptest + 64 syntax + 3 snapshot + 2 syntax proptest + 1 boundary)  wasm build: fail locally (target missing)  deny: pass (root and fuzz, clean clone)  audit: pass  fuzz smoke: CI only  benchmarks: 434 µs / 4.38 ms
