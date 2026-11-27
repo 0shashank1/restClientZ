@@ -129,3 +129,11 @@ Alternatives: a `file://` repository (rejected: not reproducible for users); a b
 Consequences: the grammar name `http` is also used by the published Zed `http` extension, but both point to the same repository and commit, so the grammar content is identical; our language name remains `HTTP (REST Client)` (D-004).
 Verified (2026-11-27): `https://zed.dev/docs/extensions/languages.md`, "Grammar" section (`[grammars.gleam] repository = ... rev = "<sha>"`) and "Language Metadata" section (`config.toml` `grammar` must name a registered grammar).
 Status: accepted.
+
+## D-017 Verified tree-sitter grammar nodes and highlighting gaps (2026-11-27, by OpenCode Agent)
+Context: M1-T2 needed valid highlight queries, so node names and fields had to be read from the pinned grammar rather than invented.
+Decision: Write `highlights.scm` and `languages/http/config.toml` against the actual grammar nodes. Anchor future outline/runnables on `comment` nodes (`###` separators) rather than `request` nodes, so method-less requests still work. The Rust parser remains the semantic source of truth.
+Alternatives: anchor on `request` nodes (rejected: the grammar requires a method from a fixed list, while our parser allows the method to be omitted); write a custom grammar now (rejected: D-012).
+Consequences: `//` comments and requests with an omitted/custom method are understood by the Rust parser but are not highlighted by tree-sitter. This is documented in README "Known limitations" and does not block sending via runnables.
+Verified (2026-11-27): `grammar.js` at the pinned commit `e061995...` defines `document`, `comment` (`token(seq("#", /.*/))`), `request` (mandatory `method` from `OPTIONS|GET|HEAD|POST|PUT|DELETE|TRACE|CONNECT|PATCH|LIST`), `method`, `target_url`, `header` (fields `name`/`value`), `variable`, `variable_declaration`, `query_param` (fields `key`/`value`), `form_data`, `external_body` (field `file_path` aliased to `path`), `json_body`, `xml_body`, `graphql_body`, `status_code`, `status_text`, `http_version`. Source: `https://raw.githubusercontent.com/rest-nvim/tree-sitter-http/e061995f0caf2fa30f68fa1fdf2c08bcbd4629a8/grammar.js`.
+Status: accepted.

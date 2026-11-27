@@ -167,6 +167,7 @@ Secrets are redacted from logs, history and response files; file includes are co
 - **"Copy as cURL" opens a scratch document** rather than writing to the clipboard; the CLI prints to stdout (`docs/DECISIONS.md#D-011`).
 - **No status-bar environment picker.** Use a code action, setting, or directive (`prompt.md` §5.4).
 - **Automatic LSP download/checksum verification arrives in M7.** Until then, install the binary manually.
+- **Grammar highlighting gap:** the reused tree-sitter grammar recognises `#` comments only and requires a known HTTP verb. `//` comments and requests with an omitted/custom method are understood by the Rust parser but are not syntax-highlighted; outline and runnables are anchored on `###` separators so those requests still appear and can be sent (`docs/DECISIONS.md#D-017`).
 - **M0 scaffold only:** parsing, execution, diagnostics and completion are not implemented yet.
 
 ---
