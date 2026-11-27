@@ -2,7 +2,7 @@
 Last updated: 2026-11-27T21:10:00Z by OpenCode Agent
 Current milestone: M2 - Parser (M0 tag `m0-done`, M1 tag `m1-done`; DOC-1 complete)
 Current task: M2-T8b - proptest invariants (next; not started)
-Last green commit: f2d4ea3 (M2-T8 split); M2-T8a changes verified and committed in this task
+Last green commit: a334b2b (M2-T8a); workspace checks green after commit
 Baseline: green for all locally runnable checks; wasm + Zed UI unverified locally
 
 ## Current task plan
