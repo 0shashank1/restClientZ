@@ -102,7 +102,28 @@ Gate: resolver fully tested, cycle detection, masking; pure crate verified.
 
 ## M4 - HTTP executor + CLI send
 Gate: integration tests vs local server pass; CLI works from tasks.json.
-- [ ] M4-TN Expand M4 from prompt.md §11 before starting (docs(tasks) commit).
+- [x] M4-T0 Expand M4 from prompt.md §11 before starting (docs(tasks) commit).
+  - Evidence: split into T1-T9 + gate, each one focused session/commit. HTTP model → transport seam → real transport → request preparation → formatting/cURL → CLI → end-to-end tests.
+- [ ] M4-T1 Verify and pin M4 dependencies; record D-048.
+  - Acceptance: exact versions, licenses and MSRV verified from crates.io; workspace `Cargo.toml` pins them; deny/audit green; DECISIONS entry with justification for each new crate.
+- [ ] M4-T2 Pure HTTP model types in `restclient-http`.
+  - Acceptance: `PreparedRequest`, `SendOptions`, `RawResponse`, `Timing`, typed `SendError` (dns/connect_refused/tls/timeout/cancelled/body_too_large) and a bounded cookie jar; unit tests; no I/O, no async in data types.
+- [ ] M4-T3 `Transport` trait, mock transport, cancellation and body cap.
+  - Acceptance: async trait seam with a mock; `CancellationToken` honoured; max-body truncates with a notice; typed errors; unit tests through the mock.
+- [ ] M4-T4 Real `ReqwestTransport` implementation.
+  - Acceptance: reqwest with `rustls-tls`, gzip/brotli/deflate and stream; no OpenSSL; proxy env/setting/excludes, TLS verify on by default, redirect policy, connect/total/read timeouts; wiremock integration tests for status, headers, body, compression, redirects, timeout, cancellation, large body and cookies.
+- [ ] M4-T5 Request preparation: parsed request + `Resolver` → `PreparedRequest`.
+  - Acceptance: URL/header/body templates resolved; Basic (`user:pass` and `user pass`) and Bearer auth; form and multipart bodies; file includes canonicalized with workspace-escape and symlink rejection; unresolved variables become typed diagnostics; unit tests.
+- [ ] M4-T6 Response formatting and `.httpresp` serialization.
+  - Acceptance: `pretty`/`raw`/`json` formats, sensitive header redaction, binary/image summary instead of dumping bytes, `.httpresp` layout from `prompt.md` §4; insta snapshots.
+- [ ] M4-T7 Copy-as-cURL generation.
+  - Acceptance: deterministic cURL string from a `PreparedRequest` with secret redaction; snapshot tests; library function shared by CLI and future LSP.
+- [ ] M4-T8 CLI command structure (`clap`) and core commands.
+  - Acceptance: `send`, `curl`, `check`, `envs` with flags from `prompt.md` §5.5; documented exit codes; environment loading from settings/JSON/`.env`; `--output`, `--no-color`, `--fail-on-http-error`; argument-parsing unit tests.
+- [ ] M4-T9 CLI end-to-end integration tests vs local server.
+  - Acceptance: `send --line`, `--name`, `--all`, `--format`, `--env`, `--output`; tasks.json-style invocation (`send "$ZED_FILE" --line "$ZED_ROW"`) works; `check` exits nonzero on diagnostics; integration tests pass.
+- [ ] M4-GATE
+  - Acceptance: all M4 tasks ticked; integration tests vs local server pass; CLI works from tasks.json; clean clone passes full suite, both deny checks and audit; no secrets in logs/response files.
 
 ## M5 - LSP base
 Gate: LSP transcript tests pass for sync, diagnostics, symbols, folding.
