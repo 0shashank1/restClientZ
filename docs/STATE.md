@@ -2,7 +2,7 @@
 Last updated: 2026-11-27T20:10:00Z by OpenCode Agent
 Current milestone: M2 - Parser (M0 tag `m0-done`, M1 tag `m1-done`; DOC-1 complete)
 Current task: M1-T7b - tree-sitter/Rust request boundary agreement (next; not started)
-Last green commit: a9c958f (M2-T6); M2-T7 changes verified and committed in this task
+Last green commit: 186cd1e (M2-T7); workspace checks green after commit
 Baseline: green for all locally runnable checks; wasm + cargo audit unverified locally
 
 ## Current task plan
