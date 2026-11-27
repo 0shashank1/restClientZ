@@ -47,3 +47,11 @@ Context: AGENTS.md §5 requires `cargo build --release --target wasm32-wasip2` w
 Decision: Record the check as failed/unverified in this environment and rely on CI for the real wasm build.
 Verified (2026-11-27): `cargo build --release --target wasm32-wasip2 -p restclient-ext` → `error[E0463]: can't find crate for core` with note `the wasm32-wasip2 target may not be installed`; `rustup` is not on PATH and the sysroot only contains `x86_64-unknown-linux-gnu`.
 Status: accepted (environment limitation, not a code defect).
+
+## D-007 Pin GitHub Actions by SHA (2026-11-27, by OpenCode Agent)
+Context: prompt.md §6 requires all GitHub Actions to be pinned by SHA.
+Decision: Use commit SHAs with version comments for `actions/checkout` (3d3c42e...), `actions/cache` (55cc834...), `dtolnay/rust-toolchain` (683b588...), `Swatinem/rust-cache` (d1527c8...), `actions/upload-artifact` (cf430e0...).
+Alternatives: floating major tags (rejected: supply-chain risk); no cache action (rejected: slower CI).
+Consequences: Dependabot or a manual bump must update the SHA and comment together.
+Verified (2026-11-27): Resolved via GitHub REST API `repos/<owner>/<repo>/releases/latest` and `git/ref/tags/<tag>` for checkout v7.0.1, cache v6.1.0, rust-toolchain v1, rust-cache v2.9.3, upload-artifact v7.0.2. Note: `actions/cache` is pinned for future use but not yet referenced.
+Status: accepted.

@@ -14,7 +14,8 @@ Gate: CI skeleton present; all crates compile; wasm target builds (or is explici
   - Evidence: host `cargo check/test/doc` clean; wasm build NOT verified locally (target missing, E0463) — see DECISIONS.md#D-006; CI will verify.
 - [x] M0-T5 deny.toml, LICENSE-MIT, LICENSE-APACHE, README skeleton, .gitignore
   - Evidence: canonical SPDX/Apache license texts copied; `cargo check --workspace --all-targets` clean. `cargo deny check` NOT run locally (cargo-deny absent); CI will run it.
-- [ ] M0-T6 CI skeleton (fmt, clippy, test matrix, wasm build)
+- [x] M0-T6 CI skeleton (fmt, clippy, test matrix, wasm build)
+  - Evidence: `.github/workflows/ci.yml` has 7 jobs (lint, test×3 OS, MSRV, wasm, docs, fuzz smoke, coverage); `audit.yml` runs audit+deny. YAML parsed locally; workflows not executed locally.
 - [ ] M0-T7 Spikes + verification of prompt.md §13 questions (1-6); record results in DECISIONS.md
 - [ ] M0-GATE Confirm gate, tick with evidence
 
