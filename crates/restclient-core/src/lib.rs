@@ -7,10 +7,12 @@
 
 #![forbid(unsafe_code)]
 
+mod environment;
 mod error;
 mod secret;
 mod value;
 
+pub use environment::{merge_layers, Environment, EnvironmentSet};
 pub use error::ResolveError;
 pub use secret::{mask, redact_header_value, Sensitivity, MASK};
 pub use value::ResolvedValue;

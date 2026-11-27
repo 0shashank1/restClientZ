@@ -1,8 +1,8 @@
 # STATE (keep under 60 lines; overwrite fields, don't append history)
-Last updated: 2026-11-28T00:10:00Z by OpenCode Agent
+Last updated: 2026-11-28T00:45:00Z by OpenCode Agent
 Current milestone: M3 - Core variables/environments (M0/M1/M2 tags `m*-done`; DOC-1 complete)
-Current task: M3-T2 - environment model and precedence merge (next; not started)
-Last green commit: e831a87 (M3 expansion); M3-T1 changes verified and committed in this task
+Current task: M3-T3 - file-variable resolver with cycle detection (next; not started)
+Last green commit: f44eb80 (M3-T1); M3-T2 changes verified and committed in this task
 Baseline: green for all locally runnable checks; wasm + Zed UI + nightly fuzz smoke unverified locally
 
 ## Current task plan
@@ -32,8 +32,9 @@ Baseline: green for all locally runnable checks; wasm + Zed UI + nightly fuzz sm
 - M2-T9: criterion `parse_bench` for 1k/10k lines; 434 µs / 4.38 ms baseline (D-038). [done, uncommitted]
 - M2-GATE: closed with clean-clone verification, docs refresh and local tag `m2-done`; fuzz smoke CI-only. [done]
 - M3 expanded into M3-T1…T7 + M3-GATE from `prompt.md` §3.2/§5.2/§2; commit `docs(tasks): expand M3`. [done]
-- M3-T1: `ResolvedValue`, `Sensitivity`, `mask`, `redact_header_value`, `ResolveError` (D-039). [done, uncommitted]
-- M3-T2: environment model and precedence merge (pure data; loaders stay in LSP). [next]
+- M3-T1: `ResolvedValue`, `Sensitivity`, `mask`, `redact_header_value`, `ResolveError` (D-039). [done, commit f44eb80]
+- M3-T2: `Environment`, `merge_layers` (first-wins), `EnvironmentSet` active/`$shared` lookup (D-040). [done, uncommitted]
+- M3-T3: file-variable resolver with nesting, forward references and cycle detection. [next]
 
 ## Last verification (actual results, 2026-11-27)
 - `cargo check --workspace --all-targets` → clean.
@@ -49,7 +50,7 @@ Baseline: green for all locally runnable checks; wasm + Zed UI + nightly fuzz sm
 - `extension.toml` + both language configs parse as TOML; snippet file parses as JSON with 7 entries.
 - `http_message` grammar (D-024): highlights/injections exit 0 on both response fixtures; 12/2 captures on `response.httpresp`, 6/2 on `response-sniffed.httpresp`.
 - `cargo test -p restclient-syntax` → 64 unit, 3 snapshot, 2 proptest and 1 boundary tests pass; no `.snap.new`; clippy `-D warnings` clean.
-- `cargo test -p restclient-core` → 9 unit tests pass (M3-T1); clippy `-D warnings` clean.
+- `cargo test -p restclient-core` → 15 unit tests pass (M3-T1/T2); clippy `-D warnings` clean.
 - `cargo check --manifest-path fuzz/Cargo.toml` → clean when `link_libfuzzer` is temporarily disabled (no C++ compiler locally); `cargo deny --manifest-path fuzz/Cargo.toml check` → all four checks ok.
 - `cargo bench -p restclient-syntax --bench parse_bench` (10 samples, 1 s) → 1k lines 434 µs, 10k lines 4.38 ms; both within budget (D-038).
 - Fresh clean clone of `989f900`: `cargo check --workspace --all-targets` clean; `cargo test --workspace` 0 failed (64 unit + 3 snapshot + 2 proptest + 1 boundary).

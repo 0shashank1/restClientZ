@@ -312,3 +312,11 @@ Alternatives: representing values as `serde_json::Value` (rejected: templates ne
 Consequences: masking is intentionally lossy, and any caller using `text()` for a secret must never log it. New error variants can be added without a breaking change, but callers need a wildcard arm.
 Verified (2026-11-27): 9 unit tests cover name/header classification, masking and stable error messages; `cargo check`, `fmt --check`, clippy `-D warnings`, workspace tests, doc build, both `cargo deny check` invocations and `cargo audit` (1571 advisories, 152 locked crates) are green.
 Status: accepted.
+
+## D-040 Pure environment model and first-wins merge (2026-11-28, by OpenCode Agent)
+Context: M3-T2 needed to represent settings/`.zed/restclient.env.json`/`.env` data and the `$shared`/active environment split without breaking the "core is pure" invariant.
+Decision: `Environment` is a `BTreeMap<String, String>` with an explicit name; `merge_layers` takes layers in descending priority order and keeps the first value seen for each key; `EnvironmentSet` stores named environments, `$shared` and an active selection, with `lookup` checking active before shared. File loading and watchers stay in the LSP. `activate` returns the new `ResolveError::UnknownEnvironment` variant added to the non-exhaustive error enum (D-039).
+Alternatives: passing `serde_json::Value` trees into core (rejected: couples pure logic to one file format); letting core read `.env` (rejected: violates the no-I/O invariant); last-wins merging (rejected: reverses the priority order documented in `prompt.md` §5.2).
+Consequences: the LSP must order its layers before calling `merge_layers`; deterministic `BTreeMap` iteration makes completion lists and snapshots stable. Unknown active environments are a typed error rather than a silent fallback.
+Verified (2026-11-28): 6 new unit tests cover insertion/replacement, first-wins conflicts, empty merge, activation errors, active→shared lookup and name ordering; 15 core tests pass in total; clippy `-D warnings` clean.
+Status: accepted.

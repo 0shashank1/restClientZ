@@ -37,6 +37,13 @@ pub enum ResolveError {
         name: String,
     },
 
+    /// No environment with this name has been loaded.
+    #[error("unknown environment '{name}'")]
+    UnknownEnvironment {
+        /// Environment name from settings, a `# @env` directive or the CLI.
+        name: String,
+    },
+
     /// The expression syntax is malformed.
     #[error("invalid variable expression '{expression}': {detail}")]
     InvalidExpression {
