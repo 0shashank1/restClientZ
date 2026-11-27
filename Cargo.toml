@@ -42,6 +42,7 @@ http = "=1.5.0"
 url = "=2.5.9"
 clap = { version = "=4.6.10", features = ["derive", "env"] }
 futures-util = { version = "=0.3.34", default-features = false, features = ["std"] }
+bytes = "=1.12.2"
 percent-encoding = "=2.3.2"
 
 # Shared dependency versions are pinned ahead of the crates that use them

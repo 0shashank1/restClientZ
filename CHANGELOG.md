@@ -65,6 +65,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Pure HTTP model types: `PreparedRequest`, `SendOptions`, `ProxyConfig`, `Timing`, `RawResponse` and a typed `SendError` with stable `SendErrorKind` (M4-T2).
 - In-memory `CookieJar` with correct domain/path/expiry matching, JSON persistence and redacted `Debug` output; sensitive headers are masked in all debug output (M4-T2).
 - Object-safe async `Transport` seam with cooperative cancellation, a scripted `MockTransport` and shared body-size truncation (M4-T3).
+- Native `ReqwestTransport` on reqwest 0.13.5 with rustls/ring (no OpenSSL), gzip/brotli/deflate, streamed body caps, proxy/exclusion and timeout policy, TLS verification by default, redirect following and cookie replay; 11 wiremock integration tests (M4-T4).
 
 ### Verified in M3
 - Clean clone of `078018c` passed check, fmt, clippy `-D warnings`, workspace tests (58 core), doc-tests, docs, root + fuzz `deny check` and `cargo audit`.

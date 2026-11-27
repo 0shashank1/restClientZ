@@ -222,6 +222,89 @@ impl Default for SendOptions {
     }
 }
 
+impl SendOptions {
+    /// Sets whether redirects are followed.
+    #[must_use]
+    pub fn with_follow_redirects(mut self, follow: bool) -> Self {
+        self.follow_redirects = follow;
+        self
+    }
+
+    /// Sets the maximum number of redirects.
+    #[must_use]
+    pub fn with_max_redirects(mut self, max: usize) -> Self {
+        self.max_redirects = max;
+        self
+    }
+
+    /// Sets the total request timeout; zero disables it.
+    #[must_use]
+    pub fn with_timeout(mut self, timeout: Duration) -> Self {
+        self.timeout = timeout;
+        self
+    }
+
+    /// Sets the connection timeout; zero disables it.
+    #[must_use]
+    pub fn with_connect_timeout(mut self, timeout: Duration) -> Self {
+        self.connect_timeout = timeout;
+        self
+    }
+
+    /// Sets the optional per-read timeout.
+    #[must_use]
+    pub fn with_read_timeout(mut self, timeout: Option<Duration>) -> Self {
+        self.read_timeout = timeout;
+        self
+    }
+
+    /// Sets the maximum response body size in bytes.
+    #[must_use]
+    pub fn with_max_body_bytes(mut self, limit: usize) -> Self {
+        self.max_body_bytes = limit;
+        self
+    }
+
+    /// Sets whether cookies are stored and sent.
+    #[must_use]
+    pub fn with_cookies(mut self, use_cookies: bool) -> Self {
+        self.use_cookies = use_cookies;
+        self
+    }
+
+    /// Sets the proxy selection.
+    #[must_use]
+    pub fn with_proxy(mut self, proxy: Option<ProxyConfig>) -> Self {
+        self.proxy = proxy;
+        self
+    }
+
+    /// Sets whether TLS certificates are verified.
+    #[must_use]
+    pub fn with_reject_unauthorized(mut self, reject: bool) -> Self {
+        self.reject_unauthorized = reject;
+        self
+    }
+
+    /// Adds a default header applied to every request.
+    #[must_use]
+    pub fn with_default_header(
+        mut self,
+        name: impl Into<String>,
+        value: impl Into<String>,
+    ) -> Self {
+        self.default_headers.push(Header::new(name, value));
+        self
+    }
+
+    /// Sets the `User-Agent` override.
+    #[must_use]
+    pub fn with_user_agent(mut self, user_agent: impl Into<String>) -> Self {
+        self.user_agent = Some(user_agent.into());
+        self
+    }
+}
+
 /// Timing phases captured for a send. Missing phases are `None` when a
 /// transport cannot measure them separately.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
