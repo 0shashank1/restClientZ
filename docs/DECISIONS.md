@@ -153,3 +153,19 @@ Alternatives: a code-lens-only run button (rejected: unusable with `code_lens: "
 Consequences: the ▶ appears beside the separator, not the request line. Request line numbers still come from `$ZED_ROW` at send time.
 Verified (2026-11-27): `https://zed.dev/docs/extensions/languages.md`, "Runnable code detection" (`@run`, `#set! tag`) and `https://zed.dev/docs/tasks.md`, "Binding runnable tags to task templates".
 Status: accepted.
+
+## D-020 Injection language names and body-node limits (2026-11-27, by OpenCode Agent)
+Context: M1-T5 needed injection languages for JSON/XML/GraphQL bodies and a way to select them by `Content-Type`.
+Decision: Use `#set! injection.language "json" | "xml" | "graphql"` (lowercase) with `#match?` predicates on `Content-Type` / `X-Request-Type` header values, constrained to the corresponding grammar body node. XML and GraphQL highlighting requires the user to have those Zed language extensions installed; no dependency is added to this extension.
+Alternatives: human-readable names `"JSON"` etc. (rejected: Zed's built-in injections use lowercase grammar/suffix names); inject every body regardless of node type (rejected: would mis-highlight raw text).
+Consequences: bodies not recognised by the pinned grammar (inline JSON without a newline after `{`, XML without a declaration, GraphQL without `query`/`mutation`) are not highlighted; sending still works because the Rust parser is the source of truth.
+Verified (2026-11-27): Zed `crates/language/src/syntax_map.rs` resolves injection names through `language_for_name_or_extension`; `available_languages.rs` matches case-insensitively against language name or path suffix (`json`, `xml`, `graphql`). Zed's own `markdown/injections.scm` uses lowercase names (`html`, `yaml`, `toml`). The pinned grammar defines `json_body`, `xml_body`, `graphql_body` with the start requirements noted above.
+Status: accepted.
+
+## D-021 Verified query compilation and header-value predicate behaviour (2026-11-27, by OpenCode Agent)
+Context: M1-T5 needed evidence that all four `.scm` files are valid and that header-based injections actually match.
+Decision: Keep `tests/fixtures/http/queries.http` as the query regression fixture and record the exact verification command in `docs/QA.md` §7. Header-value predicates must not use `^`/`$` because the grammar's `value` token includes leading whitespace and the trailing newline; name predicates may be anchored.
+Alternatives: rely only on manual Zed install (rejected: tool not available locally); commit a compiled grammar into the repo (rejected: Zed downloads it from the pinned revision).
+Consequences: future agents can reproduce query validation with `tree-sitter-cli` plus a checkout of the pinned grammar; Zed-specific runtime behaviour remains unverified.
+Verified (2026-11-27): with `tree-sitter-cli 0.25.10` and the pinned grammar's checked-in `src/parser.c`, `tree-sitter query <file>.scm tests/fixtures/http/queries.http` exited 0 for `highlights.scm` (38 captures), `outline.scm` (10), `runnables.scm` (10) and `injections.scm` (12, all four patterns). An earlier `^application/graphql` predicate matched nothing; removing `^` fixed it, confirming the whitespace/newline behaviour.
+Status: accepted.

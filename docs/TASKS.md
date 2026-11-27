@@ -35,7 +35,8 @@ Gate: dev extension shows highlighting, outline, and a runnable ▶ per request.
   - Evidence: outline items anchor on `###` comment nodes with `@name` + `@item` captures; `#match?` predicate verified in D-017/D-018 and capture semantics verified against Zed language docs; host checks green. Query compilation unverified locally (no tree-sitter CLI/Zed)."
 - [x] M1-T4 runnables.scm emitting tag `http-request`; document tasks.json
   - Evidence: `runnables.scm` has `@run` on `###` separators with `(#set! tag http-request)`; `docs/SETTINGS.md` §6 documents the tasks.json override and keybinding (D-015/D-019); host checks green. Query compilation unverified locally (tree-sitter CLI being installed)."
-- [ ] M1-T5 injections.scm (JSON/XML/GraphQL by Content-Type)
+- [x] M1-T5 injections.scm (JSON/XML/GraphQL by Content-Type)
+  - Evidence: four injection patterns use `#match?` on `Content-Type`/`X-Request-Type` with body-node constraints; all four `.scm` files compiled with tree-sitter-cli 0.25.10 against the pinned grammar and `tests/fixtures/http/queries.http` (D-021); host checks green."
 - [ ] M1-T6 brackets/indents/folds + snippets/http.json
 - [ ] M1-T7 languages/http-response (config + highlights + injections)
 - [ ] M1-T7b Test that tree-sitter grammar and Rust parser agree on request boundaries over the fixture corpus

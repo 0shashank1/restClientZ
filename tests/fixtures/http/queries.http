@@ -1,0 +1,37 @@
+### json
+POST http://localhost:8080/api
+Content-Type: application/json
+
+{
+"a": 1
+}
+
+### xml
+POST http://localhost:8080/api
+Content-Type: application/xml
+
+<?xml version="1.0"?>
+<root>
+<item/>
+</root>
+
+### graphql
+POST http://localhost:8080/graphql
+Content-Type: application/graphql
+
+query GetUser {
+user { id }
+}
+
+### raw
+GET http://localhost:8080/health
+
+### graphql-alt
+POST http://localhost:8080/graphql
+X-Request-Type: GraphQL
+
+query GetUser(
+$id: ID!
+) {
+user(id: $id) { id }
+}
