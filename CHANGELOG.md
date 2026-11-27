@@ -64,6 +64,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added (M4 - HTTP executor + CLI)
 - Pure HTTP model types: `PreparedRequest`, `SendOptions`, `ProxyConfig`, `Timing`, `RawResponse` and a typed `SendError` with stable `SendErrorKind` (M4-T2).
 - In-memory `CookieJar` with correct domain/path/expiry matching, JSON persistence and redacted `Debug` output; sensitive headers are masked in all debug output (M4-T2).
+- Object-safe async `Transport` seam with cooperative cancellation, a scripted `MockTransport` and shared body-size truncation (M4-T3).
 
 ### Verified in M3
 - Clean clone of `078018c` passed check, fmt, clippy `-D warnings`, workspace tests (58 core), doc-tests, docs, root + fuzz `deny check` and `cargo audit`.

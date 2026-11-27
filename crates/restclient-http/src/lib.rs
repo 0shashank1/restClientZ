@@ -10,10 +10,11 @@
 mod cookie;
 mod error;
 mod model;
+mod transport;
 
 pub use cookie::CookieJar;
 pub use error::{SendError, SendErrorKind};
 pub use model::{Header, PreparedRequest, ProxyConfig, RawResponse, SendOptions, Timing};
+pub use transport::{cancelled, enforce_body_limit, MockTransport, SharedTransport, Transport};
 
-// The async `Transport` seam, mock and real reqwest implementation are added
-// in M4-T3/M4-T4.
+// The real reqwest implementation is added in M4-T4.

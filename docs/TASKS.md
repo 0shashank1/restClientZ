@@ -108,8 +108,8 @@ Gate: integration tests vs local server pass; CLI works from tasks.json.
   - Evidence: crates.io verified reqwest 0.13.5, rustls 0.23.46/ring 0.17.14, clap 4.6.10, cookie_store 0.22.1, async-trait 0.1.92, base64 0.23.1, http 1.5.0, url 2.5.9, futures-util 0.3.34, percent-encoding 2.3.2, wiremock 0.6.5. Pinned with `rustls-no-provider` to avoid aws-lc-rs/C++; added ISC to `deny.toml`; D-048 records rationale and verified APIs. check/fmt/clippy/deny/audit green.
 - [x] M4-T2 Pure HTTP model types in `restclient-http`.
   - Evidence: `Header`, `PreparedRequest` (manual `Debug` redacts sensitive headers), `SendOptions` with safe defaults, `ProxyConfig`, `Timing`, `RawResponse`, typed `SendError`/`SendErrorKind` (11 kinds), and `CookieJar` wrapping `cookie_store` with in-memory matching, JSON persistence and redacted `Debug`. 11 new unit tests; check/fmt/clippy/tests green.
-- [ ] M4-T3 `Transport` trait, mock transport, cancellation and body cap.
-  - Acceptance: async trait seam with a mock; `CancellationToken` honoured; max-body truncates with a notice; typed errors; unit tests through the mock.
+- [x] M4-T3 `Transport` trait, mock transport, cancellation and body cap.
+  - Evidence: `#[async_trait]` object-safe `Transport` with `CancellationToken`, `MockTransport` with FIFO script/request log, `cancelled` helper and `enforce_body_limit` truncation; 7 new tests cover ordering, errors, cancellation, object safety and body cap. 18 http tests pass; check/fmt/clippy/tests green.
 - [ ] M4-T4 Real `ReqwestTransport` implementation.
   - Acceptance: reqwest with `rustls-tls`, gzip/brotli/deflate and stream; no OpenSSL; proxy env/setting/excludes, TLS verify on by default, redirect policy, connect/total/read timeouts; wiremock integration tests for status, headers, body, compression, redirects, timeout, cancellation, large body and cookies.
 - [ ] M4-T5 Request preparation: parsed request + `Resolver` → `PreparedRequest`.
