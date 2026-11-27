@@ -15,4 +15,6 @@ workspace = true
 [dependencies]
 restclient-syntax = { version = "=0.1.0", path = "../restclient-syntax" }
 serde.workspace = true
+serde_json.workspace = true
+serde_json_path.workspace = true
 thiserror.workspace = true

@@ -344,3 +344,10 @@ Alternatives: `HashMap` (rejected: no insertion order for FIFO eviction); unboun
 Consequences: the LSP/CLI must create snapshots after each successful send and insert them under the request name. `NotYetExecuted` errors and path extraction are added in T5b/T5c; this task only defines storage.
 Verified (2026-11-28): 5 new unit tests cover accessors/case-insensitive headers, insert/get/remove/clear, in-place replacement, FIFO eviction and the default limit; 38 core tests pass; clippy `-D warnings` clean.
 Status: accepted.
+
+## D-044 JSONPath extraction via pinned `serde_json_path` (2026-11-28, by OpenCode Agent)
+Context: M3-T5b needed RFC 9535-style extraction for `{{login.response.body.$.token}}`; `prompt.md` §3.2 allows `serde_json_path` or an equivalent maintained crate.
+Decision: pin `serde_json_path = "=0.7.2"` in the workspace and use `JsonPath::parse`/`JsonPath::query(...).all()`. Multiple matches are joined with commas; scalar strings are returned verbatim, numbers/bools use their JSON spelling and composites retain compact JSON. Paths are validated at parse time; invalid JSON bodies and invalid paths produce `ResolveError::InvalidPath`. Sensitivity is the strongest classification of the request name and the accessed header/JSONPath field, so `X-Token` and `$.token` are secret. `*` means the whole body.
+Alternatives: `sxd-xpath` (rejected for JSON: XML-only and last published 2018); a hand-written JSONPath subset (rejected: easy to get array/filter semantics wrong); no validation until evaluation (rejected: late diagnostics).
+Consequences: the core crate gains one maintained MIT dependency (plus its transitive crates) and remains pure; no I/O is introduced. XPath is deliberately deferred to M3-T5c. Verified facts (2026-11-28, crates.io API): `serde_json_path` 0.7.2 published 2025-02-03, MIT licensed, 2.88M downloads, not yanked. API was verified against docs.rs 0.7.2 and a compiling implementation.
+Status: accepted.

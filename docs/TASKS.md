@@ -86,9 +86,10 @@ Gate: resolver fully tested, cycle detection, masking; pure crate verified.
   - Evidence: `SystemProvider` trait and pure `resolve_system` for all seven P0 system variables; 9 new tests, 33 core tests total (D-042).
 - [x] M3-T5a ResponseStore and immutable request/response snapshot types
   - Evidence: serde `RequestSnapshot`/`ResponseSnapshot`/`HeaderSnapshot`, bounded FIFO `ResponseStore` (default 20, 0 = unlimited), 5 new tests, 38 core tests total (D-043).
-- [ ] M3-T5b Request-variable expression parser and JSONPath extraction
-- [ ] M3-T5c XPath extraction (maintained XML tree crate + documented subset) and whole-body `*`
-  - Split note: M3-T5 was larger than one focused session (D-042 follow-up); split on 2026-11-28 before starting. Original acceptance is covered by T5a–T5c together.
+- [x] M3-T5b Request-variable expression parser and JSONPath extraction
+  - Evidence: `parse_request_variable`/`resolve_request_variable` for status, headers, request/response bodies and `*`; pinned `serde_json_path = =0.7.2`; 6 new tests, 44 core tests total (D-044).
+- [ ] M3-T5c XPath extraction for XML bodies (`//item/@id`) using a maintained XML tree crate + documented subset
+  - Split note: M3-T5 was larger than one focused session (D-042 follow-up); split on 2026-11-28 before starting. Original acceptance is covered by T5a–T5c together; whole-body `*` landed in T5b.
 - [ ] M3-T6 Resolver integration: precedence, unresolved-variable policy, masking
 - [ ] M3-T7 Variable-interpolation fuzz target and resolver proptest invariants
 - [ ] M3-GATE

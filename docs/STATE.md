@@ -1,8 +1,8 @@
 # STATE (keep under 60 lines; overwrite fields, don't append history)
-Last updated: 2026-11-28T02:55:00Z by OpenCode Agent
+Last updated: 2026-11-28T03:35:00Z by OpenCode Agent
 Current milestone: M3 - Core variables/environments (M0/M1/M2 tags `m*-done`; DOC-1 complete)
-Current task: M3-T5b - request-variable parser and JSONPath extraction (next; not started)
-Last green commit: d785a6c (M3-T5 split); M3-T5a changes verified and committed in this task
+Current task: M3-T5c - XPath extraction for XML bodies (next; not started)
+Last green commit: 0d9e7cc (M3-T5a); M3-T5b changes verified and committed in this task
 Baseline: green for all locally runnable checks; wasm + Zed UI + nightly fuzz smoke unverified locally
 
 ## Current task plan
@@ -35,27 +35,28 @@ Baseline: green for all locally runnable checks; wasm + Zed UI + nightly fuzz sm
 - M3-T1: `ResolvedValue`, `Sensitivity`, `mask`, `redact_header_value`, `ResolveError` (D-039). [done, commit f44eb80]
 - M3-T2: `Environment`, `merge_layers` (first-wins), `EnvironmentSet` active/`$shared` lookup (D-040). [done, commit d1ef4de]
 - M3-T3: on-demand `Resolver`, cycle chains and 64-level limit (D-041). [done, commit ceb1968]
-- M3-T4: `SystemProvider` and pure `resolve_system` for seven P0 system variables (D-042). [done, uncommitted]
+- M3-T4: `SystemProvider` and pure `resolve_system` for seven P0 system variables (D-042). [done, commit bd761dd]
 - M3-T5 split into T5a/T5b/T5c (store, JSONPath, XPath); docs-only commit. [done]
-- M3-T5a: immutable snapshots and bounded FIFO `ResponseStore` (D-043). [done, uncommitted]
-- M3-T5b: request-variable expression parser and JSONPath extraction. [next]
+- M3-T5a: immutable snapshots and bounded FIFO `ResponseStore` (D-043). [done, commit 0d9e7cc]
+- M3-T5b: request-variable parser, status/header/body paths, whole-body `*` and pinned `serde_json_path` (D-044). [done, uncommitted]
+- M3-T5c: XPath extraction for XML bodies. [next]
 
-## Last verification (actual results, 2026-11-27)
+## Last verification (actual results, 2026-11-28)
 - `cargo check --workspace --all-targets` → clean.
 - `cargo fmt --all -- --check` → clean (rustfmt 1.11.0, extracted from local RPM).
 - `cargo clippy --workspace --all-targets -- -D warnings` → clean (clippy 0.1.100).
-- `cargo test --workspace` → 0 failed across all targets (64 unit + 3 snapshot + 2 proptest + 1 boundary tests); `cargo test --workspace --doc` → 0 failed.
+- `cargo test --workspace` → 0 failed across all targets (44 core + 64 syntax + 3 snapshot + 2 proptest + 1 boundary tests); `cargo test --workspace --doc` → 0 failed.
 - `cargo doc --workspace --no-deps` → clean (benign cdylib doc-test warning).
 - `cargo deny check` → `advisories ok, bans ok, licenses ok, sources ok`; 2 duplicate-version warnings.
-- `cargo audit` → pass: 1571 advisories loaded, 152 locked crates scanned, exit 0.
-- M3-T4/T5a full suite: check, fmt, clippy `-D warnings`, workspace tests (38 core + 64 syntax + 3 snapshot + 2 proptest + 1 boundary), doc-tests, `cargo doc`, both `deny check` invocations and `audit` all green.
+- `cargo audit` → pass: 1571 advisories loaded, 160 locked crates scanned, exit 0.
+- M3-T4/T5a/T5b full suite: check, fmt, clippy `-D warnings`, workspace tests (44 core + 64 syntax + 3 snapshot + 2 proptest + 1 boundary), doc-tests, `cargo doc`, both `deny check` invocations and `audit` all green.
 - `cargo build --release --target wasm32-wasip2 -p restclient-ext` → FAILED locally: E0463, target not installed (D-006); CI job added.
 - Markdown link check: all `docs/*.md` and `README.md` relative links resolve to existing files.
 - `tree-sitter query` (v0.25.10, pinned grammar): highlights 38, outline 10, runnables 10, injections 12, indents 10 captures; brackets 6 on variables fixture; all exited 0 (D-021/D-023).
 - `extension.toml` + both language configs parse as TOML; snippet file parses as JSON with 7 entries.
 - `http_message` grammar (D-024): highlights/injections exit 0 on both response fixtures; 12/2 captures on `response.httpresp`, 6/2 on `response-sniffed.httpresp`.
 - `cargo test -p restclient-syntax` → 64 unit, 3 snapshot, 2 proptest and 1 boundary tests pass; no `.snap.new`; clippy `-D warnings` clean.
-- `cargo test -p restclient-core` → 38 unit tests pass (M3-T1/T2/T3/T4/T5a); clippy `-D warnings` clean.
+- `cargo test -p restclient-core` → 44 unit tests pass (M3-T1/T2/T3/T4/T5a/T5b); clippy `-D warnings` clean.
 - `cargo check --manifest-path fuzz/Cargo.toml` → clean when `link_libfuzzer` is temporarily disabled (no C++ compiler locally); `cargo deny --manifest-path fuzz/Cargo.toml check` → all four checks ok.
 - `cargo bench -p restclient-syntax --bench parse_bench` (10 samples, 1 s) → 1k lines 434 µs, 10k lines 4.38 ms; both within budget (D-038).
 - Fresh clean clone of `989f900`: `cargo check --workspace --all-targets` clean; `cargo test --workspace` 0 failed (64 unit + 3 snapshot + 2 proptest + 1 boundary).

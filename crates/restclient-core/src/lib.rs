@@ -9,6 +9,7 @@
 
 mod environment;
 mod error;
+mod request_var;
 mod resolver;
 mod response;
 mod secret;
@@ -17,6 +18,9 @@ mod value;
 
 pub use environment::{merge_layers, Environment, EnvironmentSet};
 pub use error::ResolveError;
+pub use request_var::{
+    parse_request_variable, resolve_request_variable, BodySelector, RequestVariable, Side,
+};
 pub use resolver::Resolver;
 pub use response::{
     HeaderSnapshot, RequestSnapshot, ResponseSnapshot, ResponseStore, DEFAULT_MAX_RESPONSES,
