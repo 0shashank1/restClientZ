@@ -1,8 +1,8 @@
 # HANDOFF
-Updated: 2026-11-27T18:25:00Z  |  By: OpenCode Agent (OpenCode CLI)  |  Commit: ee3e657 (+ uncommitted task-list update)
+Updated: 2026-11-27T18:35:00Z  |  By: OpenCode Agent (OpenCode CLI)  |  Commit: 726cefa (+ uncommitted gate changes)
 
 ## Where we are
-Milestone: M1 - Language support   Task: M1-GATE - close the milestone   Status: in progress
+Milestone: M1 complete (tag `m1-done` being created with the gate commit)   Task: M2-T1 - Span/Position utilities   Status: not started
 
 ## What I just did (facts only)
 - M1-T1…T7 committed individually (`caae62d`, `8c9a1b0`, `25f4b75`, `0c33f2a`, `b600727`, `1c94915`, `ee3e657`).
@@ -12,12 +12,12 @@ Milestone: M1 - Language support   Task: M1-GATE - close the milestone   Status:
 - Moved `M1-T7b` (cross-parser boundary test) into M2 because `restclient-syntax` is empty until M2-T3 (D-025); M2-GATE must not close until it passes.
 
 ## Half-finished / uncommitted
-- `docs/TASKS.md` + `docs/DECISIONS.md` contain the D-025 task move; not yet committed at the time of writing.
+- M1-GATE evidence, `CHANGELOG.md`, `docs/ARCHITECTURE.md`, STATE and this HANDOFF are staged for the gate commit.
 
 ## Next 3 steps (concrete, in order)
-1. Commit the D-025 task move (`docs(tasks): defer cross-parser boundary test to M2 [M1-T7b]`).
-2. Close M1-GATE: update `CHANGELOG.md` and `docs/ARCHITECTURE.md`, refresh HANDOFF/STATE, verify, commit, tag `m1-done`.
-3. Start M2-T1: implement byte↔UTF-16 `Span`/`Position` utilities in `crates/restclient-syntax` with emoji/CRLF tests.
+1. Commit the gate (`chore: close M1 gate [M1-GATE]`) and create local tag `m1-done`.
+2. Start M2-T1: implement byte↔UTF-16 `Span`/`Position` utilities in `crates/restclient-syntax` with emoji/CRLF tests.
+3. Then M2-T2/T3: AST types and the block splitter on `###` with comment/directive lexing.
 
 ## Gotchas learned this session
 - Zed snippet file stems are language keys: `http (rest client).json`, not `http.json`.
@@ -34,4 +34,4 @@ Milestone: M1 - Language support   Task: M1-GATE - close the milestone   Status:
 - OQ-007: optional dedicated security contact for `docs/SECURITY.md`.
 
 ## State of the build
-cargo check: pass  clippy: pass  fmt: pass  tests: 0 passed/0 failed (six targets)  wasm build: fail locally (target missing)  deny: pass  audit: unverified locally  tree-sitter queries: all 10 exercised, exit 0
+cargo check: pass  clippy: pass  fmt: pass  tests: 0 passed/0 failed (six targets)  wasm build: fail locally (target missing)  deny: pass  audit: unverified locally  tree-sitter queries: all 8 exercised, exit 0

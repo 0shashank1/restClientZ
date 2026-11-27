@@ -22,11 +22,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `docs/QA.md`: manual QA checklist across macOS, Linux and Windows.
 - `README.md`: step-by-step install/configure/send/response/CLI guide with milestone availability.
 
+### Added (M1 - language support)
+- Language `HTTP (REST Client)` for `.http`/`.rest` with highlights, outline and runnable ▶ on `###` separators.
+- JSON/XML/GraphQL highlighting injected into request bodies from `Content-Type` (plus `X-Request-Type` for GraphQL).
+- `{{variable}}` bracket matching, outdent-only indentation and language-scoped snippets (`get`, `postjson`, `multipart`, `bearer`, `basic`, `var`, `name`).
+- Language `HTTP Response (REST Client)` for `.httpresp` files: status/header highlighting and JSON/HTML/XML body injections, with sniffing when `Content-Type` is absent.
+- Two tree-sitter grammars pinned to exact revisions; all queries have reproducible regression commands in `docs/QA.md`.
+
 ### Verified in M0
 
 - `cargo check --workspace --all-targets`, `cargo test --workspace`, `cargo doc --workspace --no-deps` clean.
 - `cargo fmt --all -- --check` and `cargo clippy --workspace --all-targets -- -D warnings` clean.
 - `cargo deny check`: `advisories ok, bans ok, licenses ok, sources ok` (two duplicate-version warnings).
 - WASM build not verified locally: `wasm32-wasip2` target is not installed; CI job added.
+
+### Verified in M1
+- All eight query files compile and match their fixtures with `tree-sitter-cli 0.25.10` (counts in `docs/QA.md` §7; D-021/D-023/D-024).
+- `extension.toml` and both language configs parse as TOML; the snippet file parses as JSON with seven entries.
+- Zed dev-extension install and UI behaviour remain unverified locally; no Zed binary is available in this environment.
 
 [Unreleased]: https://github.com/example/restclientzed/compare/v0.1.0...HEAD

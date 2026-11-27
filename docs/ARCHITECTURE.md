@@ -1,7 +1,7 @@
 # ARCHITECTURE (living document)
 
 Derived from `prompt.md`. This file tracks the code as it exists, not only as planned.
-Last updated: 2026-11-27T16:11:07Z (M0-GATE: scaffold complete).
+Last updated: 2026-11-27T18:30:00Z (M1-GATE: language support complete).
 
 ## Planned crate graph
 
@@ -26,11 +26,16 @@ root package src/lib.rs   (WASM cdylib: language registration + LSP binary looku
 5. LSP positions are UTF-16 code units; internal spans are byte offsets.
 6. The hand-written Rust parser is the semantic source of truth; tree-sitter is for editor syntax only.
 
-## Current implementation status (M0 complete)
+## Current implementation status (M0 + M1 complete)
 - Root package `restclient-ext` is a `cdylib`; `src/lib.rs` implements `zed::Extension::new` and `language_server_command`.
 - `language_server_command` resolves `LspSettings::for_worktree(...).binary.path` → `worktree.which("restclient-lsp")` → error. Automatic download is M7.
-- `extension.toml`: id `rest-client`, language server `restclient-lsp` bound to language `HTTP (REST Client)`. Grammar declaration is M1-T1.
-- Five workspace crates exist as documented library/binary stubs; no parser/resolver/HTTP code yet.
+- `extension.toml`: id `rest-client`, language server `restclient-lsp` bound to `HTTP (REST Client)`. Two pinned grammars: `http` (rest-nvim) for requests and `http_message` (x-amz, with `path = "http_message"`) for saved responses (D-024).
+- `languages/http/`: config plus highlights, injections, outline, runnables, brackets and indents queries. Outline/runnables anchor on `###` separators (D-017); body injections select JSON/XML/GraphQL by Content-Type (D-020).
+- `languages/http-response/`: config plus highlights and JSON/HTML/XML injections for `.httpresp` documents (D-024).
+- `snippets/http (rest client).json` is registered via `extension.toml` `snippets`; the filename matches Zed's lowercase-language-name scope (D-022).
+- No `folds.scm`: Zed does not load it; folding is planned via outline items and LSP `foldingRangeProvider` (D-023).
+- All queries were compiled and exercised with `tree-sitter-cli 0.25.10` against the pinned grammar checkouts; exact commands and capture counts are in `docs/QA.md` §7.
+- Five workspace crates remain library/binary stubs; the Rust parser, resolver and HTTP engine arrive in M2–M4. Cross-parser boundary agreement is tracked as M1-T7b inside M2 (D-025).
 - CI has jobs for lint, tests (3 OS), MSRV, wasm, docs, fuzz smoke and coverage; audit/deny run in a separate scheduled workflow.
 - `deny.toml` allow-list covers the pinned dependency graph; `cargo deny check` passes locally.
 

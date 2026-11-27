@@ -41,7 +41,8 @@ Gate: dev extension shows highlighting, outline, and a runnable ▶ per request.
   - Evidence: `brackets.scm` matches `{{`/`}}` (6 captures), `indents.scm` uses only `@outdent` (10 captures); literal-pair auto-closing via `config.toml`; snippets registered as `snippets/http (rest client).json` because Zed scopes by lowercase language name (D-022); `folds.scm` deliberately omitted because Zed does not support it (D-023). TOML/JSON parse; all queries compile."
 - [x] M1-T7 languages/http-response (config + highlights + injections)
   - Evidence: second pinned grammar `[grammars.http_message]` (x-amz/tree-sitter-http @ 277c2b10, `path = "http_message"`) parses raw responses (D-024); `config.toml` registers language `HTTP Response (REST Client)` for `.httpresp`; highlights and JSON/HTML/XML injections verified with tree-sitter-cli (12/2 and 6/2 captures on two fixtures); TOML parses; host checks green.
-- [ ] M1-GATE
+- [x] M1-GATE
+  - Evidence: all M1 tasks ticked (`caae62d`…`ee3e657`). Eight `.scm` files compiled and matched fixtures with `tree-sitter-cli 0.25.10` using the two pinned grammars (commands/counts in `docs/QA.md` §7); TOML/JSON manifests parse; full suite green at gate (`check`, `fmt --check`, `clippy -D warnings`, `test`, `doc-test`, `doc`, `deny check`). Cross-parser boundary test moved to M2 (D-025); Zed UI behaviour and wasm build remain explicitly unverified locally. CHANGELOG/ARCHITECTURE/HANDOFF refreshed; tag `m1-done`.
 
 ## M2 - Parser (restclient-syntax)
 Gate: all P0 syntax parsed; proptest + fuzz smoke clean; snapshot corpus committed.
