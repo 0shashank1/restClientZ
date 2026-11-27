@@ -9,6 +9,7 @@
 #![forbid(unsafe_code)]
 
 mod cookie;
+mod curl;
 mod error;
 mod model;
 mod prepare;
@@ -17,6 +18,7 @@ mod response_format;
 mod transport;
 
 pub use cookie::CookieJar;
+pub use curl::to_curl;
 pub use error::{SendError, SendErrorKind};
 pub use model::{Header, PreparedRequest, ProxyConfig, RawResponse, SendOptions, Timing};
 pub use prepare::{FileReader, FsFileReader, PrepareError, PreparedSend, RequestPreparer};

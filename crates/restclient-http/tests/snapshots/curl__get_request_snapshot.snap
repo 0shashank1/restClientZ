@@ -1,0 +1,7 @@
+---
+source: crates/restclient-http/tests/curl.rs
+expression: command
+---
+curl -X GET 'https://user:***@example.com/api?token=***&q=hello+world' \
+  -H 'Authorization: ***' \
+  -H 'X-Trace: trace-123'

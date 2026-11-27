@@ -68,6 +68,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Native `ReqwestTransport` on reqwest 0.13.5 with rustls/ring (no OpenSSL), gzip/brotli/deflate, streamed body caps, proxy/exclusion and timeout policy, TLS verification by default, redirect following and cookie replay; 11 wiremock integration tests (M4-T4).
 - Request preparation from parsed requests: resolved URLs/headers/bodies, Basic and Bearer auth, form/multipart bodies, canonicalized file includes with workspace-escape and symlink rejection, and typed unresolved-variable diagnostics (M4-T5, D-050).
 - Response formatting with `pretty`/`raw`/`json` modes, redacted headers, binary/image summaries and `.httpresp` serialization; snapshot-covered by 4 `insta` fixtures (M4-T6, D-051).
+- Deterministic copy-as-cURL generation with redacted headers, URL credentials/query fields and JSON/form fields; 4 snapshot fixtures (M4-T7, D-052).
 
 ### Verified in M3
 - Clean clone of `078018c` passed check, fmt, clippy `-D warnings`, workspace tests (58 core), doc-tests, docs, root + fuzz `deny check` and `cargo audit`.

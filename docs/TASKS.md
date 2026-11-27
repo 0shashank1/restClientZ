@@ -118,8 +118,9 @@ Gate: integration tests vs local server pass; CLI works from tasks.json.
 - [x] M4-T6 Response formatting and `.httpresp` serialization.
   - Acceptance: `pretty`/`raw`/`json` formats, sensitive header redaction, binary/image summary instead of dumping bytes, `.httpresp` layout from `prompt.md` §4; insta snapshots.
   - Evidence: `restclient_http::ResponseFormat` plus `format_response`, `format_response_with_name` and `format_httpresp` render the status/duration/header/body layout with redacted headers; JSON bodies are pretty-printed, binary/image bodies are summarized, and truncation is marked. `RawResponse` gains constructors/builders. 3 unit + 5 integration tests and 4 insta snapshots cover JSON/pretty/raw/httpresp output and redaction; full check/fmt/clippy/tests/doc-tests/docs/deny(root+fuzz)/audit green; D-051 records the design.
-- [ ] M4-T7 Copy-as-cURL generation.
+- [x] M4-T7 Copy-as-cURL generation.
   - Acceptance: deterministic cURL string from a `PreparedRequest` with secret redaction; snapshot tests; library function shared by CLI and future LSP.
+  - Evidence: `restclient_http::to_curl` renders explicit method/URL, source-order redacted headers and `--data-binary` bodies with shell-safe quoting. URL passwords/query fields, JSON fields and form fields are masked by core sensitivity rules; binary bytes use `$'...'` escapes. 1 unit + 3 integration tests and 4 insta snapshots cover GET/JSON/form/binary cases and determinism; full check/fmt/clippy/tests/doc-tests/docs/deny(root+fuzz)/audit green; D-052 records the design.
 - [ ] M4-T8 CLI command structure (`clap`) and core commands.
   - Acceptance: `send`, `curl`, `check`, `envs` with flags from `prompt.md` §5.5; documented exit codes; environment loading from settings/JSON/`.env`; `--output`, `--no-color`, `--fail-on-http-error`; argument-parsing unit tests.
 - [ ] M4-T9 CLI end-to-end integration tests vs local server.
