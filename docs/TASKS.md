@@ -16,7 +16,8 @@ Gate: CI skeleton present; all crates compile; wasm target builds (or is explici
   - Evidence: canonical SPDX/Apache license texts copied; `cargo check --workspace --all-targets` clean. `cargo deny check` NOT run locally (cargo-deny absent); CI will run it.
 - [x] M0-T6 CI skeleton (fmt, clippy, test matrix, wasm build)
   - Evidence: `.github/workflows/ci.yml` has 7 jobs (lint, test×3 OS, MSRV, wasm, docs, fuzz smoke, coverage); `audit.yml` runs audit+deny. YAML parsed locally; workflows not executed locally.
-- [ ] M0-T7 Spikes + verification of prompt.md §13 questions (1-6); record results in DECISIONS.md
+- [x] M0-T7 Spikes + verification of prompt.md §13 questions (1-6); record results in DECISIONS.md
+  - Evidence: DECISIONS.md#D-003 through D-013 cover all six questions with source URLs; no spike needed because official docs/Zed source were accessible.
 - [ ] M0-GATE Confirm gate, tick with evidence
 
 ## M1 - Language support (grammar + queries + snippets)

@@ -55,3 +55,53 @@ Alternatives: floating major tags (rejected: supply-chain risk); no cache action
 Consequences: Dependabot or a manual bump must update the SHA and comment together.
 Verified (2026-11-27): Resolved via GitHub REST API `repos/<owner>/<repo>/releases/latest` and `git/ref/tags/<tag>` for checkout v7.0.1, cache v6.1.0, rust-toolchain v1, rust-cache v2.9.3, upload-artifact v7.0.2. Note: `actions/cache` is pinned for future use but not yet referenced.
 Status: accepted.
+
+## D-008 Verified Zed fact: window/showDocument works for workspace files (2026-11-27, by OpenCode Agent)
+Context: prompt.md §13 Q1 asks whether Zed honors `window/showDocument` with a range.
+Decision: Use `document` presentation as the preferred strategy: write `.httpresp` under `<workspace>/.restclient/responses/`, then call `window/showDocument` with `external: false`, `takeFocus: true` and a selection range. Keep `message` and CLI `terminal` fallbacks.
+Alternatives: custom webview/panel (rejected: not available to extensions).
+Consequences: Response files must be real filesystem paths with `file://` URIs; LSP ranges must be UTF-16.
+Verified (2026-11-27): Zed advertises `show_document: Some(ShowDocumentClientCapabilities { support: true })` (`crates/lsp/src/lsp.rs`), registers `on_request::<lsp::request::ShowDocument>` forwarding `uri`, `external`, `take_focus`, `selection` (`crates/project/src/lsp_store.rs`), and `handle_lsp_show_document` opens the absolute path and applies the selection with `point_utf16_to_offset` (`crates/editor/src/items.rs`). Permalink: `https://github.com/zed-industries/zed/tree/ed8dc1b6ca115f3ce70117ebb448dfb61ea030bf`.
+Status: accepted.
+
+## D-009 Verified Zed fact: code lens commands and arguments (2026-11-27, by OpenCode Agent)
+Context: prompt.md §13 Q2 asks whether lens clicks forward arguments to third-party servers.
+Decision: Advertise every command (including `restclient.send`, `restclient.sendAll`, etc.) in `execute_command_provider.commands`, and design command payloads as plain JSON arguments.
+Alternatives: rely on `data` resolution only (rejected: Zed validates the command name before sending).
+Consequences: Any command missing from capabilities will be skipped with a warning instead of executed.
+Verified (2026-11-27): `crates/project/src/lsp_store.rs` at Zed commit `ed8dc1b6` checks `available_commands.contains(&command.command)` and sends `ExecuteCommandParams { command, arguments: command.arguments.clone().unwrap_or_default(), .. }`.
+Status: accepted.
+
+## D-010 Verified Zed fact: no free-form prompt through LSP (2026-11-27, by OpenCode Agent)
+Context: prompt.md §13 Q3 asks how `@prompt` variables can be resolved.
+Decision: Implement `@prompt` via environment-provided values (settings/`.env`) and CLI stdin. In Zed, `window/showMessageRequest` may only offer predefined action buttons, not a text field; document this limitation in README/SETTINGS.md.
+Alternatives: `window/showDocument` scratch file for user input (rejected for M0: no save-back protocol; can revisit in M9).
+Consequences: `@prompt` is P1 with a documented fallback; P0 requests must not depend on it.
+Verified (2026-11-27): Zed registers `on_request::<lsp::request::ShowMessageRequest>` and constructs `LanguageServerPromptRequest::new(level, message, actions, ...)`; `crates/ui_prompt/src/ui_prompt.rs` renders only `PromptButton` actions and no text input. Permalink: `https://github.com/zed-industries/zed/tree/ed8dc1b6ca115f3ce70117ebb448dfb61ea030bf`.
+Status: accepted.
+
+## D-011 Copy as cURL fallback (2026-11-27, by OpenCode Agent)
+Context: prompt.md §13 Q4 asks for a clipboard path. No extension API exposes the clipboard and a native clipboard tool may be unavailable in Zed's headless/server contexts.
+Decision: `restclient.copyAsCurl` writes the cURL command to a scratch document and opens it via `window/showDocument`; the CLI `restclient curl <file> --line N` prints to stdout. No clipboard crate in M0/M6.
+Alternatives: `arboard` in the native LSP (rejected for now: headless behaviour and extra dependency; revisit if user demand).
+Consequences: "Copy as cURL" is really "Show as cURL" in Zed until a clipboard path is verified; document in README known limitations.
+Status: accepted (reversible).
+
+## D-012 Reuse tree-sitter HTTP grammar, pinned (2026-11-27, by OpenCode Agent)
+Context: prompt.md §13 Q5 asks whether to reuse or write a grammar.
+Decision: Declare `https://github.com/rest-nvim/tree-sitter-http` at commit `e061995f0caf2fa30f68fa1fdf2c08bcbd4629a8` in M1-T1. Write queries ourselves. Keep the Rust parser as semantic source of truth.
+Alternatives: custom grammar (rejected: extra maintenance; existing grammar is MIT and actively maintained); fork (rejected: not needed for highlighting).
+Consequences: `###` separators appear as `#` comments in the grammar, which is sufficient to anchor runnables in `runnables.scm`; directives/includes/multipart are handled by the Rust parser.
+Verified (2026-11-27): GitHub API reports `rest-nvim/tree-sitter-http` MIT, not archived, last push 2025-09-24; pinned commit dated 2024-07-11; grammar.js line 21 defines `comment: token(seq("#", /.*/))`. Also used by the published Zed `http` extension at commit `f550b160`.
+Status: accepted.
+
+## D-013 Verified platform facts from Zed docs (2026-11-27, by OpenCode Agent)
+Context: prompt.md §1 lists hard platform constraints that shape the architecture.
+Decision: Proceed with the three-tier architecture.
+Verified (2026-11-27):
+- Extensions are WASM `cdylib`s built for `wasm32-wasip2` with `zed_extension_api`; manifest fields and `Extension` registration documented at `https://docs.rs/crate/zed_extension_api/latest`.
+- Language metadata lives in `languages/<name>/config.toml`; grammars are declared in `extension.toml` with `repository` + `rev` (`https://zed.dev/docs/extensions/languages.md`).
+- `runnables.scm` exposes non-underscore captures as `ZED_CUSTOM_<CAPTURE>` and `@run` marks the button; built-in task variables include `ZED_FILE`, `ZED_ROW`, `ZED_SYMBOL` (`https://zed.dev/docs/tasks.md`).
+- Extension repositories must carry an MIT/Apache/etc. license; MIT OR Apache-2.0 satisfies this (`https://zed.dev/docs/extensions/publishing/license-requirements.md`).
+- No command-palette contribution API or webview is documented for extensions; response presentation must use documents/messages/tasks.
+Status: accepted.

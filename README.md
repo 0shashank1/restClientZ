@@ -82,6 +82,7 @@ Bind a key to `task::Spawn` if you want a shortcut for "REST: Send request".
 
 - Zed extensions have no webview or custom panel. Responses are opened as `.httpresp` documents; a terminal fallback uses the CLI.
 - `@prompt` variables cannot collect free-form text in Zed; use environment-provided values or CLI stdin.
+- "Copy as cURL" opens a scratch document containing the command; direct clipboard access is not exposed to Zed extensions.
 - Until M7, the extension does not download the language server automatically.
 
 Current documentation: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) and [`docs/DECISIONS.md`](docs/DECISIONS.md). `SYNTAX.md`, `SETTINGS.md` and `SECURITY.md` are written with the features they document.

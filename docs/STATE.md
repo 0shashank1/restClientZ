@@ -1,8 +1,8 @@
 # STATE (keep under 60 lines; overwrite fields, don't append history)
 Last updated: 2026-11-27T16:05:00Z by OpenCode Agent
 Current milestone: M0 - Scaffold & verified facts
-Current task: M0-T7 - verified Zed facts write-up
-Last green commit: 83e26d1 (M0-T5; M0-T6 changes are uncommitted)
+Current task: M0-GATE - confirm milestone gate
+Last green commit: c025d08 (M0-T6; M0-T7 changes are uncommitted)
 Baseline: green for available checks (cargo check/test); fmt/clippy unavailable locally
 
 ## Current task plan
@@ -12,8 +12,8 @@ Baseline: green for available checks (cargo check/test); fmt/clippy unavailable 
 - M0-T4: create extension.toml and WASM extension stub implementing zed::Extension. [done, uncommitted]
 - M0-T5: deny.toml, licenses, README skeleton, .gitignore. [done, uncommitted]
 - M0-T6: CI skeleton. [done, uncommitted]
-- M0-T7: record verified Zed API facts (research already done; write-up pending). [in progress]
-- M0-GATE: tick with evidence.
+- M0-T7: record verified Zed API facts (research already done; write-up pending). [done, uncommitted]
+- M0-GATE: tick with evidence. [in progress]
 
 ## Last verification
 - `cargo check --workspace --all-targets` → Finished clean (no warnings after lint config).
