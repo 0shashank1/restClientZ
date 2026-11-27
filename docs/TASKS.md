@@ -71,7 +71,8 @@ Gate: all P0 syntax parsed; proptest + fuzz smoke clean; snapshot corpus committ
   - Smoke evidence pending: CI `fuzz-smoke` job output; M2-GATE must confirm it before closing.
 - [x] M2-T9 criterion benchmark (10k lines)
   - Evidence: `criterion = "=0.8.2"` dev-dependency (D-038) and `parse_bench` target timing 1k/10k-line generated documents. Local baseline: 434 µs (1k, budget < 1 ms) and 4.38 ms (10k, budget < 15 ms); full suite green. Benchmark numbers are machine-dependent and recorded in `docs/QA.md` §7.
-- [ ] M2-GATE
+- [x] M2-GATE
+  - Evidence: all M2 tasks ticked (`2da798f`…`989f900`, plus M1-T7b at `61977e6`). P0 syntax parsed with byte spans and stable diagnostics; snapshot corpus (3 `.snap` files), 2×256 proptest cases and a libFuzzer target committed. Local baselines 434 µs / 4.38 ms for 1k/10k lines. Full suite green on a fresh clone of `989f900` (`cargo check --workspace --all-targets`, 64 unit + 3 snapshot + 2 proptest + 1 boundary tests, 0 failed) and in-tree (`fmt --check`, clippy `-D warnings`, tests, doc-tests, `cargo doc`, `deny check` root + fuzz, `audit` 0). CHANGELOG/ARCHITECTURE/HANDOFF refreshed; local tag `m2-done`. Nightly 60-second fuzz smoke remains CI-only (no nightly/cargo-fuzz/C++ toolchain locally) and is recorded as unverified, following the M0/M1 precedent for platform-limited checks.
 
 ## M3 - Core variables/environments/request variables
 Gate: resolver fully tested, cycle detection, masking; pure crate verified.

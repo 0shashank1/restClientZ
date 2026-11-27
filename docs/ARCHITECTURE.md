@@ -1,7 +1,7 @@
 # ARCHITECTURE (living document)
 
 Derived from `prompt.md`. This file tracks the code as it exists, not only as planned.
-Last updated: 2026-11-27T18:30:00Z (M1-GATE: language support complete).
+Last updated: 2026-11-27T23:10:00Z (M2-GATE: hand-written parser complete and benchmarked).
 
 ## Planned crate graph
 
@@ -26,7 +26,7 @@ root package src/lib.rs   (WASM cdylib: language registration + LSP binary looku
 5. LSP positions are UTF-16 code units; internal spans are byte offsets.
 6. The hand-written Rust parser is the semantic source of truth; tree-sitter is for editor syntax only.
 
-## Current implementation status (M0 + M1 complete)
+## Current implementation status (M0 + M1 + M2 complete)
 - Root package `restclient-ext` is a `cdylib`; `src/lib.rs` implements `zed::Extension::new` and `language_server_command`.
 - `language_server_command` resolves `LspSettings::for_worktree(...).binary.path` → `worktree.which("restclient-lsp")` → error. Automatic download is M7.
 - `extension.toml`: id `rest-client`, language server `restclient-lsp` bound to `HTTP (REST Client)`. Two pinned grammars: `http` (rest-nvim) for requests and `http_message` (x-amz, with `path = "http_message"`) for saved responses (D-024).

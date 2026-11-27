@@ -55,4 +55,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `extension.toml` and both language configs parse as TOML; the snippet file parses as JSON with seven entries.
 - Zed dev-extension install and UI behaviour remain unverified locally; no Zed binary is available in this environment.
 
+### Verified in M2
+- `cargo check --workspace --all-targets`, `fmt --check`, clippy `-D warnings`, `test --workspace` (64 unit + 3 snapshot + 2 proptest + 1 boundary), doc-tests and `cargo doc --no-deps` are green.
+- `cargo deny check` (root and fuzz workspace) and `cargo audit` (150 locked crates) pass.
+- Fresh clean clone verification and parser benchmarks (434 µs / 4.38 ms) recorded in `docs/QA.md` §7.
+- Nightly 60-second fuzz smoke and WASM build remain CI-only in this environment; no local nightly, cargo-fuzz, C++ toolchain or `wasm32-wasip2` target.
+
 [Unreleased]: https://github.com/example/restclientzed/compare/v0.1.0...HEAD
