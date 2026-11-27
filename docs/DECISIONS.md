@@ -320,3 +320,11 @@ Alternatives: passing `serde_json::Value` trees into core (rejected: couples pur
 Consequences: the LSP must order its layers before calling `merge_layers`; deterministic `BTreeMap` iteration makes completion lists and snapshots stable. Unknown active environments are a typed error rather than a silent fallback.
 Verified (2026-11-28): 6 new unit tests cover insertion/replacement, first-wins conflicts, empty merge, activation errors, active→shared lookup and name ordering; 15 core tests pass in total; clippy `-D warnings` clean.
 Status: accepted.
+
+## D-041 On-demand file-variable resolution (2026-11-28, by OpenCode Agent)
+Context: M3-T3 needed nested file variables, forward references, cycle detection and a guard against stack exhaustion while keeping `restclient-core` pure.
+Decision: `Resolver` clones file-variable `Template`s from the parsed `Document` and resolves a name only when requested. A visited-name stack yields `ResolveError::Cycle { cycle }` with a human-readable chain; a 64-level limit yields `ResolveError::RecursionLimit`. Lookup order is file variables then `EnvironmentSet` (active before `$shared`). Sensitivity from a variable name propagates into values resolved through it.
+Alternatives: topological preprocessing of all definitions (rejected: reports errors for unused variables and needs extra state); eager flattening at load time (rejected: breaks the simple on-demand model and duplicates parser templates); borrowing templates with a document lifetime (rejected: makes the resolver awkward for the LSP to own across edits).
+Consequences: a cyclic definition is an error only when referenced; the LSP must explicitly resolve every file variable when producing diagnostics. Environment, system and request variables will be layered into the same `Resolver` in M3-T4/T5/T6.
+Verified (2026-11-28): 9 new unit tests cover simple/nested/forward resolution, two-cycle and self-cycle chains, environment fallback with masking, sensitivity propagation, unresolved errors and the depth limit; 24 core tests pass; clippy `-D warnings` clean. An initial test expecting a variable named `token` to be public was corrected: name-based classification correctly marks it secret (D-039).
+Status: accepted.

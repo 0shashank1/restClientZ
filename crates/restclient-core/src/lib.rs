@@ -9,10 +9,12 @@
 
 mod environment;
 mod error;
+mod resolver;
 mod secret;
 mod value;
 
 pub use environment::{merge_layers, Environment, EnvironmentSet};
 pub use error::ResolveError;
+pub use resolver::Resolver;
 pub use secret::{mask, redact_header_value, Sensitivity, MASK};
 pub use value::ResolvedValue;

@@ -13,4 +13,5 @@ repository.workspace = true
 workspace = true
 
 [dependencies]
+restclient-syntax = { version = "=0.1.0", path = "../restclient-syntax" }
 thiserror.workspace = true

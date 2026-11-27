@@ -53,6 +53,13 @@ pub enum ResolveError {
         detail: String,
     },
 
+    /// Variable resolution nested too deeply to be safe.
+    #[error("variable resolution exceeded {limit} levels")]
+    RecursionLimit {
+        /// Maximum number of nested variable references.
+        limit: usize,
+    },
+
     /// A `JSONPath` or `XPath` expression is malformed.
     #[error("invalid {kind} path '{path}': {detail}")]
     InvalidPath {

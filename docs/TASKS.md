@@ -80,7 +80,8 @@ Gate: resolver fully tested, cycle detection, masking; pure crate verified.
   - Evidence: `ResolvedValue` (text + sensitivity), `Sensitivity::from_name`, `mask`, `redact_header_value` and a `#[non_exhaustive]` `ResolveError` enum (D-039); 9 unit tests pass; clippy clean.
 - [x] M3-T2 Environment model and precedence merge (pure data; loaders stay in the LSP)
   - Evidence: `Environment`, `merge_layers` (first-wins by priority) and `EnvironmentSet` with active/`$shared` lookup (D-040); 6 new unit tests, 15 core tests total.
-- [ ] M3-T3 File-variable resolver: nesting, forward references, cycle detection
+- [x] M3-T3 File-variable resolver: nesting, forward references, cycle detection
+  - Evidence: `Resolver` resolves parsed `Template`s on demand with a visited-name stack, cycle chains and a 64-level limit (`RecursionLimit`); 9 new tests, 24 core tests total (D-041).
 - [ ] M3-T4 System variables with injectable clock/RNG/env providers
 - [ ] M3-T5 ResponseStore and request-variable paths (JSONPath, XPath, whole body)
 - [ ] M3-T6 Resolver integration: precedence, unresolved-variable policy, masking

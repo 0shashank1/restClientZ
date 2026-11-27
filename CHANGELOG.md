@@ -53,6 +53,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added (M3 - core variables)
 - Pure core primitives: sensitivity-aware `ResolvedValue`, header/value masking and typed `ResolveError` values (D-039).
 - Pure `Environment`/`EnvironmentSet` model with first-wins precedence merging; file loading remains in the LSP (D-040).
+- On-demand file-variable resolution with nested templates, forward references, cycle chains and a depth limit (D-041).
 
 ### Verified in M1
 - All eight query files compile and match their fixtures with `tree-sitter-cli 0.25.10` (counts in `docs/QA.md` §7; D-021/D-023/D-024).
