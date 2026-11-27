@@ -1,8 +1,12 @@
 [workspace]
 resolver = "2"
-# Members are added in M0-T3 together with their crate stubs so that every
-# commit keeps `cargo check --workspace --all-targets` green.
-members = []
+members = [
+    "crates/restclient-syntax",
+    "crates/restclient-core",
+    "crates/restclient-http",
+    "crates/restclient-lsp",
+    "crates/restclient-cli",
+]
 
 [workspace.package]
 version = "0.1.0"

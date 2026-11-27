@@ -1,0 +1,8 @@
+//! Hand-written, error-tolerant parser for `.http` and `.rest` documents.
+//!
+//! This crate is pure: it performs no I/O and has no async runtime. It will
+//! own the AST, byte spans, templates and diagnostics from M2 onward. The
+//! tree-sitter grammar used by Zed is for highlighting only; this parser is
+//! the semantic source of truth for the LSP and CLI.
+
+#![forbid(unsafe_code)]

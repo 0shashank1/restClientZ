@@ -1,15 +1,15 @@
 # STATE (keep under 60 lines; overwrite fields, don't append history)
 Last updated: 2026-11-27T16:05:00Z by OpenCode Agent
 Current milestone: M0 - Scaffold & verified facts
-Current task: M0-T3 - Crate stubs
-Last green commit: a1c475a (M0-T1; M0-T2 changes are uncommitted)
+Current task: M0-T4 - extension.toml and WASM extension stub
+Last green commit: cd9d286 (M0-T2; M0-T3 changes are uncommitted)
 Baseline: green for available checks (cargo check/test); fmt/clippy unavailable locally
 
 ## Current task plan
 - M0-T1: create docs state files and CLI mirror pointers. [done, committed a1c475a]
 - M0-T2: workspace manifest, toolchain, rustfmt/clippy configs, shared lints and pinned deps. [done, uncommitted]
-- M0-T3: create the five library/binary crate stubs and verify. [in progress]
-- M0-T4: create extension.toml and WASM extension stub implementing zed::Extension.
+- M0-T3: create the five library/binary crate stubs and verify. [done, uncommitted]
+- M0-T4: create extension.toml and WASM extension stub implementing zed::Extension. [in progress]
 - M0-T5: deny.toml, licenses, README skeleton, .gitignore.
 - M0-T6: CI skeleton.
 - M0-T7: record verified Zed API facts (research already done; write-up pending).
@@ -17,7 +17,8 @@ Baseline: green for available checks (cargo check/test); fmt/clippy unavailable 
 
 ## Last verification
 - `cargo check --workspace --all-targets` → Finished clean (no warnings after lint config).
-- `cargo test --workspace` → 0 tests, 0 failed.
+- `cargo test --workspace` → 0 tests, 0 failed (all six targets).
+- `cargo doc --workspace --no-deps` → clean, no warnings.
 - `cargo fmt --all -- --check` → NOT RUN: `cargo fmt` is unavailable (`no such command: fmt`; rustfmt component absent).
 - `cargo clippy --workspace --all-targets -- -D warnings` → NOT RUN: cargo-clippy absent.
 - WASM build → NOT RUN: rustup and wasm32-wasip2 target absent.

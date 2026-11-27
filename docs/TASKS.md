@@ -8,7 +8,8 @@ Gate: CI skeleton present; all crates compile; wasm target builds (or is explici
 - [x] M0-T1 Create docs/{STATE,TASKS,HANDOFF,DECISIONS,OPEN_QUESTIONS,ARCHITECTURE}.md + CLAUDE.md/GEMINI.md pointers
 - [x] M0-T2 Cargo workspace, rust-toolchain.toml (stable + wasm32-wasip2), shared [workspace.lints], rustfmt/clippy config
   - Evidence: `cargo check --workspace --all-targets` finished clean; `cargo test --workspace` 0 failed. rustfmt/clippy are not installed locally (see STATE.md).
-- [ ] M0-T3 Empty crates: restclient-{syntax,core,http,lsp,cli} compile (lib.rs/main.rs stubs with docs)
+- [x] M0-T3 Empty crates: restclient-{syntax,core,http,lsp,cli} compile (lib.rs/main.rs stubs with docs)
+  - Evidence: `cargo check --workspace --all-targets`, `cargo test --workspace` and `cargo doc --workspace --no-deps` clean.
 - [ ] M0-T4 extension.toml + src/lib.rs stub implementing zed::Extension; builds for wasm32-wasip2
 - [ ] M0-T5 deny.toml, LICENSE-MIT, LICENSE-APACHE, README skeleton, .gitignore
 - [ ] M0-T6 CI skeleton (fmt, clippy, test matrix, wasm build)
