@@ -106,8 +106,8 @@ Gate: integration tests vs local server pass; CLI works from tasks.json.
   - Evidence: split into T1-T9 + gate, each one focused session/commit. HTTP model → transport seam → real transport → request preparation → formatting/cURL → CLI → end-to-end tests.
 - [x] M4-T1 Verify and pin M4 dependencies; record D-048.
   - Evidence: crates.io verified reqwest 0.13.5, rustls 0.23.46/ring 0.17.14, clap 4.6.10, cookie_store 0.22.1, async-trait 0.1.92, base64 0.23.1, http 1.5.0, url 2.5.9, futures-util 0.3.34, percent-encoding 2.3.2, wiremock 0.6.5. Pinned with `rustls-no-provider` to avoid aws-lc-rs/C++; added ISC to `deny.toml`; D-048 records rationale and verified APIs. check/fmt/clippy/deny/audit green.
-- [ ] M4-T2 Pure HTTP model types in `restclient-http`.
-  - Acceptance: `PreparedRequest`, `SendOptions`, `RawResponse`, `Timing`, typed `SendError` (dns/connect_refused/tls/timeout/cancelled/body_too_large) and a bounded cookie jar; unit tests; no I/O, no async in data types.
+- [x] M4-T2 Pure HTTP model types in `restclient-http`.
+  - Evidence: `Header`, `PreparedRequest` (manual `Debug` redacts sensitive headers), `SendOptions` with safe defaults, `ProxyConfig`, `Timing`, `RawResponse`, typed `SendError`/`SendErrorKind` (11 kinds), and `CookieJar` wrapping `cookie_store` with in-memory matching, JSON persistence and redacted `Debug`. 11 new unit tests; check/fmt/clippy/tests green.
 - [ ] M4-T3 `Transport` trait, mock transport, cancellation and body cap.
   - Acceptance: async trait seam with a mock; `CancellationToken` honoured; max-body truncates with a notice; typed errors; unit tests through the mock.
 - [ ] M4-T4 Real `ReqwestTransport` implementation.
