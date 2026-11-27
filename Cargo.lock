@@ -778,6 +778,7 @@ name = "restclient-core"
 version = "0.1.0"
 dependencies = [
  "restclient-syntax",
+ "serde",
  "thiserror",
 ]
 

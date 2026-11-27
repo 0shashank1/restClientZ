@@ -336,3 +336,11 @@ Alternatives: adding `chrono`/`uuid`/`rand` dependencies (rejected: unnecessary 
 Consequences: tests use a `FixedProvider` with epoch 0 and a fixed RNG seed, so all outputs are deterministic. Local datetimes are computed by adding the provider's offset to the supplied Unix time; RFC1123 uses `GMT` for UTC and numeric zones otherwise. A real provider must be implemented in the LSP/CLI.
 Verified (2026-11-28): 9 new unit tests cover GUID layout, bounded random integers, timestamp offsets, UTC/local formatting, leap-year civil conversion, secret env/dotenv values and error cases; 33 core tests pass; clippy `-D warnings` clean.
 Status: accepted.
+
+## D-043 Bounded FIFO response store with immutable snapshots (2026-11-28, by OpenCode Agent)
+Context: M3-T5a needed in-memory data behind request variables (`{{login.response.body...}}`) without any I/O, and a bounded history so the LSP cannot grow without limit.
+Decision: `RequestSnapshot`, `ResponseSnapshot` and `HeaderSnapshot` are serde-serializable immutable values with private fields and accessors. `ResponseStore` keeps a `Vec<StoreEntry>` in insertion order, replaces in place on a repeated name, and evicts the oldest entry when `max_entries` is exceeded; `max_entries == 0` means unlimited and `Default` uses `DEFAULT_MAX_RESPONSES = 20`. Header lookup is case-insensitive. `serde` was already pinned in D-001, so no new crate was introduced.
+Alternatives: `HashMap` (rejected: no insertion order for FIFO eviction); unbounded `Vec` (rejected: violates the memory budget); storing raw HTTP types from `restclient-http` (rejected: would invert the crate dependency direction and break purity).
+Consequences: the LSP/CLI must create snapshots after each successful send and insert them under the request name. `NotYetExecuted` errors and path extraction are added in T5b/T5c; this task only defines storage.
+Verified (2026-11-28): 5 new unit tests cover accessors/case-insensitive headers, insert/get/remove/clear, in-place replacement, FIFO eviction and the default limit; 38 core tests pass; clippy `-D warnings` clean.
+Status: accepted.
