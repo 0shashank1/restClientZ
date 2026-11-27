@@ -1,0 +1,75 @@
+# TASKS
+Legend: [ ] todo  [~] in progress  [x] done  [!] blocked   (parallel-ok) = independent
+
+Progress source of truth. Task IDs are permanent. See `AGENTS.md` for the per-task definition of done.
+
+## M0 - Scaffold & verified facts
+Gate: CI skeleton present; all crates compile; wasm target builds (or is explicitly recorded as unverified with reason); DECISIONS.md has verified answers to prompt.md §13.
+- [x] M0-T1 Create docs/{STATE,TASKS,HANDOFF,DECISIONS,OPEN_QUESTIONS,ARCHITECTURE}.md + CLAUDE.md/GEMINI.md pointers
+- [ ] M0-T2 Cargo workspace, rust-toolchain.toml (stable + wasm32-wasip2), shared [workspace.lints], rustfmt/clippy config
+- [ ] M0-T3 Empty crates: restclient-{syntax,core,http,lsp,cli} compile (lib.rs/main.rs stubs with docs)
+- [ ] M0-T4 extension.toml + src/lib.rs stub implementing zed::Extension; builds for wasm32-wasip2
+- [ ] M0-T5 deny.toml, LICENSE-MIT, LICENSE-APACHE, README skeleton, .gitignore
+- [ ] M0-T6 CI skeleton (fmt, clippy, test matrix, wasm build)
+- [ ] M0-T7 Spikes + verification of prompt.md §13 questions (1-6); record results in DECISIONS.md
+- [ ] M0-GATE Confirm gate, tick with evidence
+
+## M1 - Language support (grammar + queries + snippets)
+Gate: dev extension shows highlighting, outline, and a runnable ▶ per request.
+- [ ] M1-T1 Choose & pin tree-sitter HTTP grammar rev in extension.toml (DECISIONS entry)
+- [ ] M1-T2 languages/http/config.toml + highlights.scm
+- [ ] M1-T3 outline.scm (requests, @name)
+- [ ] M1-T4 runnables.scm emitting tag `http-request`; document tasks.json
+- [ ] M1-T5 injections.scm (JSON/XML/GraphQL by Content-Type)
+- [ ] M1-T6 brackets/indents/folds + snippets/http.json
+- [ ] M1-T7 languages/http-response (config + highlights + injections)
+- [ ] M1-T7b Test that tree-sitter grammar and Rust parser agree on request boundaries over the fixture corpus
+- [ ] M1-GATE
+
+## M2 - Parser (restclient-syntax)
+Gate: all P0 syntax parsed; proptest + fuzz smoke clean; snapshot corpus committed.
+- [ ] M2-T1 Span, Position (byte↔UTF-16) utilities + tests (emoji, CRLF)
+- [ ] M2-T2 AST types (prompt.md §5.1)
+- [ ] M2-T3 Block splitter on `###` + comment/directive lexing
+- [ ] M2-T4 Request line + multi-line URL continuation
+- [ ] M2-T5 Headers + body (raw, form, file include, multipart)
+- [ ] M2-T6 File variables + Template parsing `{{var}}`, escaping
+- [ ] M2-T7 Diagnostics for syntax errors (never panic)
+- [ ] M2-T8 insta snapshots for fixtures; proptest invariants; cargo-fuzz target
+- [ ] M2-T9 criterion benchmark (10k lines)
+- [ ] M2-GATE
+
+## M3 - Core variables/environments/request variables
+Gate: resolver fully tested, cycle detection, masking; pure crate verified.
+- [ ] M3-TN Expand M3 from prompt.md §11 before starting (docs(tasks) commit).
+
+## M4 - HTTP executor + CLI send
+Gate: integration tests vs local server pass; CLI works from tasks.json.
+- [ ] M4-TN Expand M4 from prompt.md §11 before starting (docs(tasks) commit).
+
+## M5 - LSP base
+Gate: LSP transcript tests pass for sync, diagnostics, symbols, folding.
+- [ ] M5-TN Expand M5 from prompt.md §11 before starting (docs(tasks) commit).
+
+## M6 - LSP execution
+Gate: send from code lens opens .httpresp; message/terminal fallback verified; cancel and progress tested.
+- [ ] M6-TN Expand M6 from prompt.md §11 before starting (docs(tasks) commit).
+
+## M7 - WASM binary management + release workflow
+Gate: fresh machine installs and runs LSP automatically on all OSes; checksum verification tested.
+- [ ] M7-TN Expand M7 from prompt.md §11 before starting (docs(tasks) commit).
+
+## M8 - Completion/hover/navigation/code actions
+Gate: golden tests + latency benchmarks.
+- [ ] M8-TN Expand M8 from prompt.md §11 before starting (docs(tasks) commit).
+
+## M9 - P1 features
+Gate: per-feature integration tests for auth (digest/AWS/client certs), GraphQL, cURL import, history, prompts.
+- [ ] M9-TN Expand M9 from prompt.md §11 before starting (docs(tasks) commit).
+
+## M10 - Hardening & 1.0 RC
+Gate: prompt.md §10 satisfied; docs complete; QA matrix; security checklist.
+- [ ] M10-TN Expand M10 from prompt.md §11 before starting (docs(tasks) commit).
+
+## Later / out of scope
+- P2 features from prompt.md §3 (formatting, semantic tokens, assertions, advanced auth) — schedule after v1.0 unless promoted.
