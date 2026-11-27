@@ -1,8 +1,8 @@
 # STATE (keep under 60 lines; overwrite fields, don't append history)
 Last updated: 2026-11-27T18:10:00Z by OpenCode Agent
 Current milestone: M1 - Language support (M0 complete, tag `m0-done`; DOC-1 complete)
-Current task: M1-T7b - grammar/Rust parser agreement on request boundaries (next; not started)
-Last green commit: 1c94915 (M1-T6); M1-T7 changes verified and committed in this task
+Current task: M1-GATE - close M1 with query-level evidence (in progress)
+Last green commit: ee3e657 (M1-T7); task-list move verified and committed in this task
 Baseline: green for all locally runnable checks; wasm + cargo audit unverified locally
 
 ## Current task plan
@@ -15,7 +15,8 @@ Baseline: green for all locally runnable checks; wasm + cargo audit unverified l
 - M1-T5: injections.scm for JSON/XML/GraphQL bodies based on Content-Type (D-020/D-021). [done]
 - M1-T6: brackets/indents + snippets (D-022/D-023); no folds.scm (unsupported by Zed). [done]
 - M1-T7: http-response language via second pinned grammar `http_message` (D-024). [done, uncommitted]
-- M1-T7b: compare tree-sitter and Rust request boundaries over fixtures. [next]
+- M1-T7b: compare tree-sitter and Rust request boundaries over fixtures. [moved to M2 by D-025; parser not yet implemented]
+- M1-GATE: close milestone on query evidence; UI verification still pending a Zed install. [in progress]
 
 ## Last verification (actual results, 2026-11-27)
 - `cargo check --workspace --all-targets` → clean.

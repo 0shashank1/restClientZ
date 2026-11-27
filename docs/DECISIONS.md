@@ -193,3 +193,10 @@ Alternatives: reuse the `.http` grammar (rejected: no valid parse tree for wire 
 Consequences: Zed compiles two grammars; both revisions are pinned and must be updated deliberately. The generated `# duration: ...` summary line is parsed as a generic header by this wire grammar (cosmetic only). The grammar is MIT licensed; it is not a Cargo dependency, so `deny.toml` does not list it.
 Verified (2026-11-27): parsed a realistic `.httpresp` fixture with `tree-sitter-cli 0.25.10` in the pinned `http_message` checkout — one `(response)` node with named status/header/body children and no ERROR. Repository metadata: MIT, not archived, last pushed 2026-11-04. Zed's `GrammarManifestEntry` supports `path`, and its extension builder compiles `src/parser.c` plus `src/scanner.c`. `tree-sitter query` exited 0 for both new queries against `tests/fixtures/http/response.httpresp` (12 highlight captures, 2 injection captures) and `response-sniffed.httpresp` (6, 2).
 Status: accepted.
+
+## D-025 Cross-parser boundary test deferred to M2 (2026-11-27, by OpenCode Agent)
+Context: `prompt.md` §2 asks for a test that the tree-sitter grammar and the Rust parser agree on request boundaries. The task was listed as M1-T7b in `docs/TASKS.md`, but `restclient-syntax` is an empty crate until M2-T3, so the test cannot be written or run in M1 without pulling parser work forward.
+Decision: Keep the permanent ID `M1-T7b`, but move its checkbox into the M2 list immediately after M2-T7. Close M1-GATE on the query-level evidence only; explicitly record that cross-parser agreement and Zed UI checks are unverified until M2/a real Zed install.
+Alternatives: implement the M2 block splitter early (rejected: violates milestone ordering); close M1-GATE with an unchecked task (rejected: gate must be truthful).
+Consequences: M2-GATE must not close until M1-T7b passes. No code impact.
+Status: accepted.

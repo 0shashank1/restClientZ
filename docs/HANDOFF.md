@@ -1,39 +1,37 @@
 # HANDOFF
-Updated: 2026-11-27T16:42:34Z  |  By: OpenCode Agent (OpenCode CLI)  |  Commit: DOC-1 (`git log -1`)
+Updated: 2026-11-27T18:25:00Z  |  By: OpenCode Agent (OpenCode CLI)  |  Commit: ee3e657 (+ uncommitted task-list update)
 
 ## Where we are
-Milestone: M0 complete (tag `m0-done`), then user-requested documentation   Task: DOC-1 - Complete user documentation   Status: done
+Milestone: M1 - Language support   Task: M1-GATE - close the milestone   Status: in progress
 
 ## What I just did (facts only)
-- Read the full `prompt.md` and wrote the missing documentation set: `docs/SYNTAX.md`, `docs/SETTINGS.md`, `docs/SECURITY.md`, `docs/QA.md`, and replaced the README skeleton with a complete step-by-step usage guide.
-- Each document states its status explicitly (P0/P1/P2 and milestone availability) so specified behaviour is not presented as implemented.
-- `docs/SYNTAX.md` covers `###` blocks, comments/directives, request lines, all body forms, file includes, file/env/request/system variables, auth, GraphQL, cURL, diagnostics and a "Differences from VS Code REST Client" table.
-- `docs/SETTINGS.md` lists every LSP setting with type/default/status, environment precedence, per-request overrides, tasks.json and keybindings.
-- `docs/SECURITY.md` records the threat model, mandatory redaction, file-inclusion confinement, TLS/host safety, storage permissions, supply-chain controls and private vulnerability reporting.
-- Verified Zed task and keymap syntax from `https://zed.dev/docs/tasks.md` and `https://zed.dev/docs/key-bindings.md`; recorded as D-015. Added OQ-007 for a dedicated security contact.
-- Added DOC-1 to `docs/TASKS.md`, refreshed `docs/STATE.md`, `docs/HANDOFF.md` and `CHANGELOG.md`.
+- M1-T1…T7 committed individually (`caae62d`, `8c9a1b0`, `25f4b75`, `0c33f2a`, `b600727`, `1c94915`, `ee3e657`).
+- Added two pinned grammars in `extension.toml`: `http` (rest-nvim) and `http_message` (x-amz, for `.httpresp`), with queries in `languages/http/` and `languages/http-response/`.
+- Snippets are registered as `snippets/http (rest client).json` because Zed scopes by lowercase language name (D-022); `folds.scm` is deliberately absent because Zed does not support it (D-023).
+- Both query suites compile with `tree-sitter-cli 0.25.10` against the pinned grammar checkouts; counts and commands are in `docs/QA.md` §7.
+- Moved `M1-T7b` (cross-parser boundary test) into M2 because `restclient-syntax` is empty until M2-T3 (D-025); M2-GATE must not close until it passes.
 
 ## Half-finished / uncommitted
-- None after the DOC-1 commit; the tree is clean.
+- `docs/TASKS.md` + `docs/DECISIONS.md` contain the D-025 task move; not yet committed at the time of writing.
 
 ## Next 3 steps (concrete, in order)
-1. Start M1-T1: add `[grammars.http]` to `extension.toml` pinning `rest-nvim/tree-sitter-http` at `e061995f0caf2fa30f68fa1fdf2c08bcbd4629a8` (D-012).
-2. M1-T2/T3: create `languages/http/config.toml` with `name = "HTTP (REST Client)"` and write `highlights.scm` + `outline.scm` against the grammar's node names.
-3. M1-T4: write `runnables.scm` with a `@run` capture and tag `http-request`; keep the task/keybinding examples in sync with D-015.
+1. Commit the D-025 task move (`docs(tasks): defer cross-parser boundary test to M2 [M1-T7b]`).
+2. Close M1-GATE: update `CHANGELOG.md` and `docs/ARCHITECTURE.md`, refresh HANDOFF/STATE, verify, commit, tag `m1-done`.
+3. Start M2-T1: implement byte↔UTF-16 `Span`/`Position` utilities in `crates/restclient-syntax` with emoji/CRLF tests.
 
 ## Gotchas learned this session
-- Zed docs live at `/docs/<page>.md`; `keymaps.md` and `development-guide.md` are 404, the correct pages are `key-bindings.md` and `extensions/developing-extensions.md`.
-- `code_lens` is a string (`off|on|menu`), not a boolean (D-003).
-- Task keybindings require an argument object: `["task::Spawn", { "task_name": "..." }]`; a bare string only opens the picker.
-- `cargo test --workspace --doc` warns about cdylib doc tests — benign.
+- Zed snippet file stems are language keys: `http (rest client).json`, not `http.json`.
+- Zed has no `folds.scm` support (issue #22703); outline/LSP folding ranges instead.
+- The rest-nvim grammar parses a response status line only inside a request; raw `.httpresp` needs a wire-message grammar (`http_message`).
+- A `#match?` regex such as `^[ \t]*[{[]` is invalid; escape the bracket: `[{\[]`.
 
 ## Unverified / assumptions
-- WASM build, Zed dev-extension install/UI behaviour, GitHub Actions execution and `cargo audit` fetch remain unverified locally.
-- Documented settings describe the target product; the M0 binaries are stubs and do not read them yet.
-- Placeholder repository URL (OQ-006) and security contact (OQ-007) need human input before publishing.
+- WASM build (E0463, target missing locally), `cargo audit` (DB fetch timeout), GitHub Actions execution, Zed dev-extension install and all UI behaviour.
+- Zed's `path` grammar field and `scanner.c` compilation were read from Zed source, not exercised in a real extension build.
 
 ## Open questions for the human
-- Provide the real repository URL and, if desired, a dedicated security contact. Neither blocks M1.
+- OQ-006: real repository URL (placeholder `https://github.com/example/restclientzed` remains in `extension.toml` and `CHANGELOG.md`).
+- OQ-007: optional dedicated security contact for `docs/SECURITY.md`.
 
 ## State of the build
-cargo check: pass  clippy: pass  fmt: pass  tests: 0 passed/0 failed (six targets)  wasm build: fail locally (target missing)  deny: pass (2 duplicate warnings)  audit: unverified locally
+cargo check: pass  clippy: pass  fmt: pass  tests: 0 passed/0 failed (six targets)  wasm build: fail locally (target missing)  deny: pass  audit: unverified locally  tree-sitter queries: all 10 exercised, exit 0
