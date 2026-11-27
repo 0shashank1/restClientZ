@@ -2,6 +2,15 @@
 //! secret redaction.
 //!
 //! No I/O, network access, filesystem access or async runtime is allowed here
-//! (see `AGENTS.md` §4). M3 will add the resolver and response store.
+//! (see `AGENTS.md` §4). M3 adds the resolver, environment model and response
+//! store as pure functions over caller-provided data and injectable providers.
 
 #![forbid(unsafe_code)]
+
+mod error;
+mod secret;
+mod value;
+
+pub use error::ResolveError;
+pub use secret::{mask, redact_header_value, Sensitivity, MASK};
+pub use value::ResolvedValue;

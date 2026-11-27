@@ -50,6 +50,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `cargo-fuzz` `parse_document` target with recursive span assertions (D-037); CI fuzz job now has a target to exercise.
 - Criterion 1k/10k-line parser benchmarks with recorded baselines (D-038).
 
+### Added (M3 - core variables)
+- Pure core primitives: sensitivity-aware `ResolvedValue`, header/value masking and typed `ResolveError` values (D-039).
+
 ### Verified in M1
 - All eight query files compile and match their fixtures with `tree-sitter-cli 0.25.10` (counts in `docs/QA.md` §7; D-021/D-023/D-024).
 - `extension.toml` and both language configs parse as TOML; the snippet file parses as JSON with seven entries.

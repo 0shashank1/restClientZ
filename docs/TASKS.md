@@ -76,7 +76,8 @@ Gate: all P0 syntax parsed; proptest + fuzz smoke clean; snapshot corpus committ
 
 ## M3 - Core variables/environments/request variables
 Gate: resolver fully tested, cycle detection, masking; pure crate verified.
-- [ ] M3-T1 Core value/error types and secret redaction primitives
+- [x] M3-T1 Core value/error types and secret redaction primitives
+  - Evidence: `ResolvedValue` (text + sensitivity), `Sensitivity::from_name`, `mask`, `redact_header_value` and a `#[non_exhaustive]` `ResolveError` enum (D-039); 9 unit tests pass; clippy clean.
 - [ ] M3-T2 Environment model and precedence merge (pure data; loaders stay in the LSP)
 - [ ] M3-T3 File-variable resolver: nesting, forward references, cycle detection
 - [ ] M3-T4 System variables with injectable clock/RNG/env providers
