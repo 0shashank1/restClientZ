@@ -56,7 +56,8 @@ Gate: all P0 syntax parsed; proptest + fuzz smoke clean; snapshot corpus committ
   - Evidence: `request.rs` parses explicit/implicit methods, custom verbs, trailing `HTTP/x.y` versions and `?`/`&`/whitespace continuations with byte spans; `template.rs` splits `{{vars}}`; 30 unit tests pass (D-029); clippy clean.
 - [x] M2-T5 Headers + body (raw, form, file include, multipart)
   - Evidence: `headers.rs` and `body.rs` parse headers, raw/form/file-include/multipart bodies with byte spans; `parser.rs` assembles `RequestBlock` (D-030); 46 syntax unit tests pass, clippy clean.
-- [ ] M2-T6 File variables + Template parsing `{{var}}`, escaping
+- [x] M2-T6 File variables + Template parsing `{{var}}`, escaping
+  - Evidence: `template.rs` handles `\{{` escapes with source spans; `variables.rs` parses `@name = value` declarations; `parser.rs::parse_document` emits source-order `Document` (D-031); 55 syntax unit tests pass, clippy clean.
 - [ ] M2-T7 Diagnostics for syntax errors (never panic)
 - [ ] M1-T7b Test that tree-sitter grammar and Rust parser agree on request boundaries over the fixture corpus
   - Moved here from M1 by D-025: it cannot run until `restclient-syntax` exists (M2-T3). Task ID is permanent.

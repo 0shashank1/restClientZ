@@ -42,6 +42,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Internal line lexer and `###` block splitter recognising comments, directives and separator titles with byte spans (D-028).
 - Request-line parsing with optional/implicit methods, custom verbs, versions and multi-line URL continuations (D-029).
 - Header and body parsing for raw, form, file-include and multipart requests, with a composed request-block parser (D-030).
+- File-variable parsing, `\{{` escaping and a source-order `parse_document` API (D-031).
 
 ### Verified in M1
 - All eight query files compile and match their fixtures with `tree-sitter-cli 0.25.10` (counts in `docs/QA.md` §7; D-021/D-023/D-024).

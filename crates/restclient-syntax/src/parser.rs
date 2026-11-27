@@ -1,11 +1,12 @@
-//! Assembling a `RequestBlock` from structural lines (M2-T5).
+//! Assembling documents and request blocks from structural lines.
 //!
-//! This pass composes the M2-T3/T4/T5 helpers. File-variable declarations and
-//! syntax diagnostics are added in M2-T6/T7; the parser is already tolerant
-//! because each helper returns partial data instead of failing the document.
+//! This pass composes the M2-T3/T4/T5/T6 helpers. Syntax diagnostics are added
+//! in M2-T7; the parser is already tolerant because each helper returns
+//! partial data instead of failing the document.
 
 use crate::{
-    parse_body, parse_headers, parse_request_line, request_headers_start, Block, RequestBlock,
+    parse_body, parse_file_variable, parse_headers, parse_request_line, request_headers_start,
+    split_blocks, Block, Document, Item, LineKind, RequestBlock,
 };
 
 /// Parses one structural block into a request.
@@ -36,11 +37,40 @@ pub fn parse_request_block(source: &str, block: &Block) -> Option<RequestBlock> 
     })
 }
 
+/// Parses a complete `.http` document in source order.
+///
+/// File variables are collected from the lines before each block's request
+/// line; they remain unresolved templates for `restclient-core`. Blocks with
+/// no request line contribute only their file variables.
+#[must_use = "parse_document returns the parsed document"]
+pub fn parse_document(source: &str) -> Document {
+    let mut items = Vec::new();
+    for block in split_blocks(source) {
+        let request_at = block
+            .lines
+            .iter()
+            .position(|line| line.kind == LineKind::Text)
+            .unwrap_or(block.lines.len());
+        for line in &block.lines[..request_at] {
+            if let Some(variable) = parse_file_variable(source, line) {
+                items.push(Item::FileVariable(variable));
+            }
+        }
+        if let Some(request) = parse_request_block(source, &block) {
+            items.push(Item::Request(Box::new(request)));
+        }
+    }
+    Document {
+        items,
+        source_len: source.len(),
+    }
+}
+
 #[cfg(test)]
 #[allow(clippy::expect_used, clippy::panic, clippy::unwrap_used)]
 mod tests {
-    use super::parse_request_block;
-    use crate::{split_blocks, Body, Method, TemplatePart};
+    use super::{parse_document, parse_request_block};
+    use crate::{split_blocks, Body, Item, Method, TemplatePart};
 
     #[test]
     fn assembles_request_with_headers_and_raw_body() {
@@ -107,5 +137,47 @@ mod tests {
         };
         assert_eq!(boundary, "bound");
         assert_eq!(parts.len(), 1);
+    }
+
+    #[test]
+    fn document_keeps_file_variables_and_requests_in_source_order() {
+        let source = concat!(
+            "@host = https://example.com\n",
+            "@base = {{host}}/v1\n",
+            "\n",
+            "### one\n",
+            "GET {{base}}/a\n",
+            "\n",
+            "### two\n",
+            "@token = abc\n",
+            "GET {{host}}/b?t={{token}}\n"
+        );
+        let document = parse_document(source);
+        assert_eq!(document.source_len, source.len());
+        assert_eq!(document.items.len(), 5);
+        let names: Vec<_> = document
+            .items
+            .iter()
+            .filter_map(|item| match item {
+                Item::FileVariable(variable) => Some(variable.name.value.as_str()),
+                Item::Request(_) => None,
+            })
+            .collect();
+        assert_eq!(names, vec!["host", "base", "token"]);
+        let requests: Vec<_> = document.requests().collect();
+        assert_eq!(requests.len(), 2);
+        assert_eq!(requests[0].target.span.text(source), "{{base}}/a");
+        assert_eq!(
+            requests[1].target.span.text(source),
+            "{{host}}/b?t={{token}}"
+        );
+    }
+
+    #[test]
+    fn variable_only_document_has_no_requests() {
+        let source = "@a = 1\n@b = \\{{literal}}\n";
+        let document = parse_document(source);
+        assert_eq!(document.items.len(), 2);
+        assert_eq!(document.requests().count(), 0);
     }
 }

@@ -16,6 +16,7 @@ mod parser;
 mod position;
 mod request;
 mod template;
+mod variables;
 
 pub use ast::{
     Body, Directive, DirectiveKind, Document, Field, FileVar, Header, Item, Method, Part,
@@ -25,7 +26,8 @@ pub use block::{split_blocks, Block};
 pub use body::parse_body;
 pub use headers::{header_value_text, parse_headers, HeaderBlock};
 pub use lexer::{lex_lines, line_text, separator_title, Line, LineKind};
-pub use parser::parse_request_block;
+pub use parser::{parse_document, parse_request_block};
 pub use position::{LineIndex, Position, Span};
 pub use request::{parse_request_line, request_headers_start};
 pub use template::parse_template;
+pub use variables::parse_file_variable;

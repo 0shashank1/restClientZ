@@ -239,3 +239,11 @@ Alternatives: resolving Content-Type variables in syntax (rejected: belongs in `
 Consequences: M2-T6 adds file variables and `\{{` escaping; M2-T7 adds diagnostics for malformed headers, missing boundaries and unresolved file includes. File paths are parsed as templates only; resolution and workspace-escape checks stay in the executor.
 Verified (2026-11-27): 46 `restclient-syntax` unit tests pass, covering CRLF/emoji-safe spans, exact raw bytes, all three file-include forms, XML-not-file-include, multi-line/single-line forms, quoted multipart boundary, part headers/file include, and assembled requests; clippy `-D warnings` clean.
 Status: accepted.
+
+## D-031 File variables, escaping and document assembly (2026-11-27, by OpenCode Agent)
+Context: M2-T6 had to finish template parsing and expose a whole-document AST while keeping resolution out of `restclient-syntax`.
+Decision: A single backslash immediately before `{{` emits a literal `{{`; paired backslashes leave the first backslash literal and still escape the braces. Variable expressions are trimmed for storage but spans still cover the exact source braces. File variables are `@name = value` lines with case-sensitive ASCII names (`[A-Za-z0-9_-]+`), parsed only before a block's request line; values remain unresolved templates so forward references and nesting are handled by `restclient-core`. `parse_document` emits `Item::FileVariable` and `Item::Request` in source order and records `source_len`.
+Alternatives: resolving variables in the syntax crate (rejected: architecture invariant 1); parsing `@name` lines anywhere in a block (rejected: body lines beginning with `@` would be misread); treating `\\{{` as a variable (rejected: inconsistent with the documented escape rule).
+Consequences: M2-T7 adds diagnostics for malformed declarations and unmatched braces; M3 adds cycle detection and secret masking. `parse_template` now handles escapes for request lines, headers, bodies and file variables uniformly.
+Verified (2026-11-27): 55 `restclient-syntax` unit tests pass, covering escape combinations, emoji/CRLF-safe spans, nested/forward file-variable references, source-order document assembly and variable-only documents; clippy `-D warnings` clean.
+Status: accepted.

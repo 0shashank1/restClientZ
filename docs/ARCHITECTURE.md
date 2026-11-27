@@ -35,7 +35,7 @@ root package src/lib.rs   (WASM cdylib: language registration + LSP binary looku
 - `snippets/http (rest client).json` is registered via `extension.toml` `snippets`; the filename matches Zed's lowercase-language-name scope (D-022).
 - No `folds.scm`: Zed does not load it; folding is planned via outline items and LSP `foldingRangeProvider` (D-023).
 - All queries were compiled and exercised with `tree-sitter-cli 0.25.10` against the pinned grammar checkouts; exact commands and capture counts are in `docs/QA.md` §7.
-- `restclient-syntax` now provides spans, AST types, block/request-line lexing and header/body parsing (D-026…D-030); it does not resolve variables or perform I/O. The resolver and HTTP engine arrive in M3–M4. Cross-parser boundary agreement is tracked as M1-T7b inside M2 (D-025).
+- `restclient-syntax` now provides spans, AST types, block/request-line/header/body parsing, template escaping, file variables and `parse_document` (D-026…D-031); it does not resolve variables or perform I/O. The resolver and HTTP engine arrive in M3–M4. Cross-parser boundary agreement is tracked as M1-T7b inside M2 (D-025).
 - Other workspace crates remain library/binary stubs until their milestones.
 - CI has jobs for lint, tests (3 OS), MSRV, wasm, docs, fuzz smoke and coverage; audit/deny run in a separate scheduled workflow.
 - `deny.toml` allow-list covers the pinned dependency graph; `cargo deny check` passes locally.
