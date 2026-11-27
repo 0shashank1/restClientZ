@@ -59,6 +59,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Request-variable paths for response status, request/response headers, whole bodies and JSONPath extraction such as `{{login.response.body.$.token}}` (D-044).
 - XPath 1.0 extraction for XML bodies such as `{{items.response.body.//item/@id}}`, with parse-time validation and comma-joined node sets (D-045).
 - Unified `Resolver` precedence (prompt → request variable → file variable → environment → `$shared` → system) with `UnresolvedPolicy` for `block`/`warn` and sensitivity preserved across every layer (D-046).
+- Added a `variable_interpolation` fuzz target and four resolver property tests (256 cases each) for panic-free interpolation, cycle termination and masking; `deny.toml` now allows `BSD-3-Clause` for `encoding_rs` (D-047).
 
 ### Verified in M1
 - All eight query files compile and match their fixtures with `tree-sitter-cli 0.25.10` (counts in `docs/QA.md` §7; D-021/D-023/D-024).

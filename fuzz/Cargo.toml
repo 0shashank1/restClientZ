@@ -15,9 +15,19 @@ libfuzzer-sys = "=0.4.13"
 version = "=0.1.0"
 path = "../crates/restclient-syntax"
 
+[dependencies.restclient-core]
+version = "=0.1.0"
+path = "../crates/restclient-core"
+
 [[bin]]
 name = "parse_document"
 path = "fuzz_targets/parse_document.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "variable_interpolation"
+path = "fuzz_targets/variable_interpolation.rs"
 test = false
 doc = false
 

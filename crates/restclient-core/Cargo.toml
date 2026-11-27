@@ -19,3 +19,6 @@ serde_json.workspace = true
 serde_json_path.workspace = true
 xmloxide.workspace = true
 thiserror.workspace = true
+
+[dev-dependencies]
+proptest = { version = "=1.12.0", default-features = false, features = ["std"] }

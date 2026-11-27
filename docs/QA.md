@@ -151,16 +151,21 @@ Review the resulting `.snap` files before committing. Diagnostic output is group
 
 `cargo test -p restclient-syntax --test parser_properties` runs 256 cases each of syntax-like and arbitrary Unicode strings. It recursively checks that all AST, line and diagnostic spans are ordered, inside the source and on UTF-8 boundaries (D-036). Failures shrink to minimal inputs suitable for a unit regression test.
 
-### Fuzz smoke (M2-T8c)
+### Resolver properties (M3-T7)
+
+`cargo test -p restclient-core --test resolver_properties` runs 256 cases each for arbitrary interpolation, cyclic dependency graphs and sensitive/public environment values (D-047). Successful resolutions must satisfy the mask invariant; cycles must terminate in `Cycle`/`RecursionLimit` even in `warn` mode.
+
+### Fuzz smoke (M2-T8c, M3-T7)
 
 The `fuzz/` crate is an independent workspace so nightly sanitizer builds never enter the stable verification loop. Requires nightly, `cargo-fuzz`, and a C++ compiler:
 
 ```sh
 cargo install cargo-fuzz --locked
 cargo +nightly fuzz run parse_document -- -max_total_time=60
+cargo +nightly fuzz run variable_interpolation -- -max_total_time=60
 ```
 
-The target rejects invalid UTF-8, then applies the same span assertions as the property tests (D-037). Crashes and corpus inputs land in `fuzz/artifacts/` and `fuzz/corpus/`, both gitignored. Locally on 2026-11-27 only type-checking was possible (`cargo check --manifest-path fuzz/Cargo.toml` with `link_libfuzzer` temporarily disabled; no C++ compiler); the 60-second smoke is delegated to the CI `fuzz-smoke` job. Check the fuzz crate's own lockfile with `cargo deny --manifest-path fuzz/Cargo.toml check`.
+`parse_document` rejects invalid UTF-8, then applies the same span assertions as the property tests (D-037). `variable_interpolation` uses its first byte to choose template interpolation, a JSONPath selector or an XPath selector, then checks span bounds, mask invariants and non-empty typed diagnostics (D-047). Crashes and corpus inputs land in `fuzz/artifacts/` and `fuzz/corpus/`, both gitignored. Locally only type-checking was possible (no nightly, `cargo-fuzz` or C++ compiler); the 60-second smoke is delegated to the CI `fuzz-smoke` job. Check the fuzz crate's own lockfile with `cargo deny --manifest-path fuzz/Cargo.toml check`.
 
 ### Parser throughput (M2-T9)
 

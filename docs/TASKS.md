@@ -93,7 +93,8 @@ Gate: resolver fully tested, cycle detection, masking; pure crate verified.
   - Split note: M3-T5 was larger than one focused session (D-042 follow-up); split on 2026-11-28 before starting. Original acceptance is covered by T5a–T5c together; whole-body `*` landed in T5b.
 - [x] M3-T6 Resolver integration: precedence, unresolved-variable policy, masking
   - Evidence: unified `Resolver` covers prompt → request-variable → file variable → active environment → `$shared` → system precedence; `UnresolvedPolicy` maps `block`/`warn`, `resolve` stays strict for diagnostics, and sensitivity is preserved across layers (D-046). Six new tests cover precedence, lazy store lookups, masking and both policies; 54 core tests pass and the full workspace suite is green.
-- [ ] M3-T7 Variable-interpolation fuzz target and resolver proptest invariants
+- [x] M3-T7 Variable-interpolation fuzz target and resolver proptest invariants
+  - Evidence: `variable_interpolation` fuzz target selects template, JSONPath or XPath modes and checks spans, mask invariants and non-empty typed errors (D-047). Four new `proptest` invariants run 256 cases each for leakage, cycle termination and masking; 58 core tests pass and the full workspace suite, both deny checks and audit are green. Nightly 60-second fuzz smoke remains CI-only; the target body was type-checked with a temporary `libfuzzer-sys` stub and run over deterministic samples.
 - [ ] M3-GATE
   - Acceptance: all P0 variable forms resolve or produce a typed diagnostic; cycles never hang; secrets masked; `restclient-core` stays pure; full suite and both deny checks green.
   - Expansion derived from `prompt.md` §3.2/§5.2 and §2 (`fuzz/` includes variable interpolation). Environment/system-variable I/O stays in the LSP; core receives data through pure injectable providers (record as a DECISIONS entry in M3-T2/M3-T4).
