@@ -194,7 +194,7 @@ fn parse_form_fields(source: &str, lines: &[Line], start: usize) -> Vec<Field> {
 }
 
 /// Extracts `boundary=...` from a `multipart/form-data` Content-Type.
-fn parse_boundary(content_type: &str) -> Option<String> {
+pub(crate) fn parse_boundary(content_type: &str) -> Option<String> {
     let mut values = content_type.split(';');
     if !values
         .next()
@@ -218,7 +218,7 @@ fn parse_boundary(content_type: &str) -> Option<String> {
 }
 
 /// Returns the media type before any `;` parameters.
-fn media_type(content_type: &str) -> &str {
+pub(crate) fn media_type(content_type: &str) -> &str {
     content_type
         .split(';')
         .next()

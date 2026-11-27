@@ -56,7 +56,7 @@ fn push_literal(parts: &mut Vec<TemplatePart>, literal: &mut String) {
 ///
 /// `span.text(source)` is always valid UTF-8 and `cursor` always lands on a
 /// character boundary, so this cannot index past the end of the string.
-fn utf8_width(leading: u8) -> usize {
+pub(crate) fn utf8_width(leading: u8) -> usize {
     match leading {
         0x00..=0x7f => 1,
         0xc0..=0xdf => 2,

@@ -137,6 +137,7 @@ fn parse_directive(comment_start: usize, rest: &str) -> Option<Directive> {
         "no-redirect" => DirectiveKind::NoRedirect,
         "no-cookie-jar" => DirectiveKind::NoCookieJar,
         "note" => DirectiveKind::Note,
+        "env" => DirectiveKind::Env,
         "prompt" => DirectiveKind::Prompt,
         _ => return None,
     };

@@ -5,9 +5,19 @@
 //! partial data instead of failing the document.
 
 use crate::{
-    parse_body, parse_file_variable, parse_headers, parse_request_line, request_headers_start,
-    split_blocks, Block, Document, Item, LineKind, RequestBlock,
+    diagnostics::diagnose_document, parse_body, parse_file_variable, parse_headers,
+    parse_request_line, request_headers_start, split_blocks, Block, Diagnostic, Document, Item,
+    LineKind, RequestBlock,
 };
+
+/// The parsed document plus all syntax diagnostics found while parsing it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ParseResult {
+    /// The lossless-ish AST, even when diagnostics are present.
+    pub document: Document,
+    /// Syntax problems in source order where possible.
+    pub diagnostics: Vec<Diagnostic>,
+}
 
 /// Parses one structural block into a request.
 ///
@@ -37,13 +47,33 @@ pub fn parse_request_block(source: &str, block: &Block) -> Option<RequestBlock> 
     })
 }
 
-/// Parses a complete `.http` document in source order.
+/// Parses a complete `.http` document and reports syntax problems.
+///
+/// This is the parser's full contract from `prompt.md` §5.1: the AST is always
+/// returned, even when the source is malformed. Semantic diagnostics are added
+/// later by `restclient-core`.
+#[must_use = "parse_document_with_diagnostics returns the AST and diagnostics"]
+pub fn parse_document_with_diagnostics(source: &str) -> ParseResult {
+    let document = build_document(source);
+    let diagnostics = diagnose_document(source, &document);
+    ParseResult {
+        document,
+        diagnostics,
+    }
+}
+
+/// Parses a complete `.http` document in source order, discarding diagnostics.
 ///
 /// File variables are collected from the lines before each block's request
 /// line; they remain unresolved templates for `restclient-core`. Blocks with
 /// no request line contribute only their file variables.
 #[must_use = "parse_document returns the parsed document"]
 pub fn parse_document(source: &str) -> Document {
+    build_document(source)
+}
+
+/// Shared AST builder used by both public document entry points.
+fn build_document(source: &str) -> Document {
     let mut items = Vec::new();
     for block in split_blocks(source) {
         let request_at = block
@@ -69,7 +99,7 @@ pub fn parse_document(source: &str) -> Document {
 #[cfg(test)]
 #[allow(clippy::expect_used, clippy::panic, clippy::unwrap_used)]
 mod tests {
-    use super::{parse_document, parse_request_block};
+    use super::{parse_document, parse_document_with_diagnostics, parse_request_block};
     use crate::{split_blocks, Body, Item, Method, TemplatePart};
 
     #[test]
@@ -179,5 +209,14 @@ mod tests {
         let document = parse_document(source);
         assert_eq!(document.items.len(), 2);
         assert_eq!(document.requests().count(), 0);
+    }
+
+    #[test]
+    fn full_parser_result_keeps_ast_and_diagnostics() {
+        let source = "GET /a?q={{oops\n";
+        let result = parse_document_with_diagnostics(source);
+        assert_eq!(result.document.source_len, source.len());
+        assert_eq!(result.document.requests().count(), 1);
+        assert_eq!(result.diagnostics.len(), 1);
     }
 }

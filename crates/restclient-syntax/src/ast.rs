@@ -135,6 +135,8 @@ pub enum DirectiveKind {
     NoCookieJar,
     /// `# @note <text>`.
     Note,
+    /// `# @env <name>` file-level environment override.
+    Env,
     /// `# @prompt <var> [description]` (P1).
     Prompt,
 }

@@ -1,8 +1,8 @@
 # STATE (keep under 60 lines; overwrite fields, don't append history)
-Last updated: 2026-11-27T19:30:00Z by OpenCode Agent
+Last updated: 2026-11-27T20:10:00Z by OpenCode Agent
 Current milestone: M2 - Parser (M0 tag `m0-done`, M1 tag `m1-done`; DOC-1 complete)
-Current task: M2-T7 - diagnostics for syntax errors, never panic (next; not started)
-Last green commit: 239e7c6 (M2-T5); M2-T6 changes verified and committed in this task
+Current task: M1-T7b - tree-sitter/Rust request boundary agreement (next; not started)
+Last green commit: a9c958f (M2-T6); M2-T7 changes verified and committed in this task
 Baseline: green for all locally runnable checks; wasm + cargo audit unverified locally
 
 ## Current task plan
@@ -22,8 +22,9 @@ Baseline: green for all locally runnable checks; wasm + cargo audit unverified l
 - M2-T3: line lexer + `split_blocks` on `###`, names/titles/directives (D-028). [done, commit c52f4b7]
 - M2-T4: request line, methods (incl. custom), version and URL continuations (D-029). [done, commit dbb50fc]
 - M2-T5: headers and body forms (raw/form/file include/multipart) (D-030). [done, commit 239e7c6]
-- M2-T6: file variables, `\{{` escaping and `parse_document` (D-031). [done, uncommitted]
-- M2-T7: syntax diagnostics with byte spans; parser must never panic. [next]
+- M2-T6: file variables, `\{{` escaping and `parse_document` (D-031). [done, commit a9c958f]
+- M2-T7: byte-span syntax diagnostics, `ParseResult` and no-panic smoke test (D-032). [done, uncommitted]
+- M1-T7b: compare tree-sitter and Rust request boundaries over the fixture corpus (D-025). [next]
 
 ## Last verification (actual results, 2026-11-27)
 - `cargo check --workspace --all-targets` → clean.
@@ -38,7 +39,7 @@ Baseline: green for all locally runnable checks; wasm + cargo audit unverified l
 - `tree-sitter query` (v0.25.10, pinned grammar): highlights 38, outline 10, runnables 10, injections 12, indents 10 captures; brackets 6 on variables fixture; all exited 0 (D-021/D-023).
 - `extension.toml` + both language configs parse as TOML; snippet file parses as JSON with 7 entries.
 - `http_message` grammar (D-024): highlights/injections exit 0 on both response fixtures; 12/2 captures on `response.httpresp`, 6/2 on `response-sniffed.httpresp`.
-- `cargo test -p restclient-syntax` → 55 passed, 0 failed (M2-T1…T6); clippy `-D warnings` clean.
+- `cargo test -p restclient-syntax` → 64 passed, 0 failed (M2-T1…T7); clippy `-D warnings` clean.
 
 ## Blockers
 - None for local Rust checks.
