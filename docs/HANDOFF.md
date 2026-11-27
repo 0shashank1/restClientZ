@@ -1,32 +1,33 @@
 # HANDOFF
-Updated: 2026-11-27T23:15:00Z  |  By: OpenCode Agent (OpenCode CLI)  |  Commit: 989f900 (M2-T9; M2-GATE follows)
+Updated: 2026-11-28T04:30:00Z  |  By: OpenCode Agent (OpenCode CLI)  |  Commit: current HEAD (M3-T5c)
 
 ## Where we are
-Milestone: M3 - Core variables/environments/request variables   Task: M3-TN - expand M3 from `prompt.md` §11   Status: not started
-Previous milestone: M2 closed at `m2-done`; gate evidence recorded in `docs/TASKS.md`.
+Milestone: M3 - Core variables/environments/request variables   Task: M3-T5c - XPath extraction   Status: done
+M0/M1/M2 gates are closed with local tags `m0-done`, `m1-done`, `m2-done`; M3 tasks T1-T5c are ticked in `docs/TASKS.md`.
 
 ## What I just did (facts only)
-- M2-T8c (`44d3943`) added the independent `fuzz/` workspace and `parse_document` target; M2-T9 (`989f900`) added criterion 1k/10k benchmarks (434 µs / 4.38 ms, both inside budget).
-- M2-GATE evidence: all M2 tasks ticked; full suite green in-tree and in a fresh clone of `989f900`; root and fuzz `cargo deny check` plus `cargo audit` green.
-- Updated `CHANGELOG.md` (Verified in M2), `docs/ARCHITECTURE.md` (M0+M1+M2 status), `docs/STATE.md`, `docs/TASKS.md` and this handoff.
-- Local tag `m2-done` created after the gate commit; no publishing performed.
+- Pinned `xmloxide = "=0.6.0"` with `default-features = false` in the workspace and `restclient-core` (D-045); rejected `sxd-xpath` because its last release was 2018.
+- Added `BodySelector::XPath` to `crates/restclient-core/src/request_var.rs`: parse-time XPath validation, lazy evaluation from the document/root-element context, comma-joined node sets, XPath 1.0 scalar string conversion, secret-path masking and typed `InvalidPath` errors.
+- Added four unit tests (attributes, element text, scalar functions, sensitivity/bad XML); `restclient-core` now has 48 passing tests.
+- Updated `docs/TASKS.md`, `docs/STATE.md`, `docs/DECISIONS.md` (D-045), `docs/ARCHITECTURE.md`, `docs/SYNTAX.md`, `CHANGELOG.md` and this handoff.
+- Full verification is green: check, fmt, clippy `-D warnings`, workspace tests, doc-tests, `cargo doc`, root + fuzz `cargo deny check`, `cargo audit` (165 locked crates).
 
 ## Half-finished / uncommitted
-- M2-GATE documentation refresh and tag; no source changes pending.
+- None; tree is clean at the M3-T5c commit.
 
 ## Next 3 steps (concrete, in order)
-1. Commit the M2-GATE docs refresh and create the local `m2-done` tag if it is not already present.
-2. Expand M3 from `prompt.md` §11 into `M3-T1…` tasks in `docs/TASKS.md` and commit as `docs(tasks): expand M3`.
-3. Start the first M3 task: read the relevant `prompt.md` section, add tests first, then implement the pure variable/environment resolver in `restclient-core`.
+1. If the session continues, start M3-T6: wire `Resolver` to system variables, environments and request variables with explicit precedence and a documented unresolved-variable policy (see `prompt.md` §5.2 and `crates/restclient-core/src/resolver.rs`).
+2. Add tests for precedence conflicts, masking and lazy `ResponseStore` lookups before changing resolver behavior.
+3. Keep `restclient-core` pure (no I/O); environment/system data continues to arrive through injectable providers from the LSP/CLI.
 
 ## Gotchas learned this session
-- `criterion::black_box` is deprecated in 0.8.2; use `std::hint::black_box`. Clippy also requires a trailing `;` on `b.iter(...)` statements.
-- `cargo deny --manifest-path fuzz/Cargo.toml check` works; putting `--manifest-path` after `check` does not.
-- A fresh-clone verification with `CARGO_TARGET_DIR=/tmp/opencode/restclientzed-clean-target` costs about 26 s and gives a clean-checkout signal without touching the working tree.
-- fmt/clippy binaries are not on the default PATH: prepend `/tmp/opencode/rust-tools/usr/bin`.
+- `xmloxide`'s default feature is `cli` (pulls clap); always use `default-features = false` for library use.
+- `XPathNode::Attribute` stores an owner node and an attribute *index*, not a name; fetch it with `Document::attributes(owner).get(index)`.
+- Clippy's `doc_markdown` lint requires backticks around `JSONPath` and `XPath` in doc comments, including module docs.
+- Invoke the extracted cargo-audit binary via `cargo audit` with its directory on PATH; running the binary directly prints cargo-style usage.
 
 ## Unverified / assumptions
-- 60-second nightly fuzz smoke: no nightly, cargo-fuzz or C++ compiler locally; CI `fuzz-smoke` job is configured and now has a real target.
+- 60-second nightly fuzz smoke: no nightly, cargo-fuzz or C++ toolchain locally; CI `fuzz-smoke` job exists.
 - WASM build: local `wasm32-wasip2` target missing (`E0463`, D-006); CI job exists.
 - Zed dev-extension install and all UI behaviour: no Zed binary in this environment.
 - GitHub Actions execution: workflows are YAML-verified only.
@@ -36,4 +37,4 @@ Previous milestone: M2 closed at `m2-done`; gate evidence recorded in `docs/TASK
 - OQ-007: optional dedicated security contact for `docs/SECURITY.md`.
 
 ## State of the build
-cargo check: pass (in tree and fresh clone)  clippy: pass  fmt: pass  tests: workspace suite green (64 unit + 3 snapshot + 2 proptest + 1 boundary)  wasm build: fail locally (target missing)  deny: pass (root and fuzz)  audit: pass  fuzz smoke: CI only  benchmarks: 434 µs / 4.38 ms
+cargo check: pass  clippy: pass  fmt: pass  tests: workspace suite green (48 core + 64 syntax + 3 snapshot + 2 proptest + 1 boundary)  wasm build: fail locally (target missing)  deny: pass (root and fuzz)  audit: pass  fuzz smoke: CI only  benchmarks: 434 µs / 4.38 ms

@@ -17,4 +17,5 @@ restclient-syntax = { version = "=0.1.0", path = "../restclient-syntax" }
 serde.workspace = true
 serde_json.workspace = true
 serde_json_path.workspace = true
+xmloxide.workspace = true
 thiserror.workspace = true

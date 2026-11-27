@@ -3,9 +3,15 @@
 //! Expressions are parsed once into a [`RequestVariable`], then evaluated
 //! lazily against a [`ResponseStore`]. A request that has not run produces
 //! [`ResolveError::NotYetExecuted`] rather than a partial value.
+//!
+//! Body selectors starting with `$` are `JSONPath`; everything else is an
+//! `XPath` 1.0 expression (see [`BodySelector::XPath`] for the supported
+//! semantics). `*` selects the whole body unchanged.
 
 use serde_json::Value;
 use serde_json_path::JsonPath;
+use xmloxide::xpath::{evaluate, parser, XPathNode, XPathValue};
+use xmloxide::Document;
 
 use crate::{ResolveError, ResolvedValue, ResponseSnapshot, ResponseStore, Sensitivity};
 
@@ -27,6 +33,17 @@ pub enum BodySelector {
     Whole,
     /// A RFC 9535 `JSONPath` expression, including the leading `$`.
     JsonPath(String),
+    /// An `XPath` 1.0 expression, for example `//item/@id`.
+    ///
+    /// `XPath` is parsed and validated once when the request variable is
+    /// parsed, then evaluated lazily against the XML body. Absolute paths
+    /// (starting with `/` or `//`) are evaluated from the document root;
+    /// other expressions use the root element as their context node.
+    /// Node-set matches are returned in document order and joined with
+    /// commas: elements and text nodes contribute their text content,
+    /// attributes their value. String, number and boolean results use the
+    /// `XPath` 1.0 string conversion.
+    XPath(String),
 }
 
 /// A parsed request-variable expression.
@@ -63,7 +80,7 @@ pub enum RequestVariable {
 /// # Errors
 ///
 /// Returns [`ResolveError::InvalidExpression`] for an unknown shape and
-/// [`ResolveError::InvalidPath`] for an invalid `JSONPath`.
+/// [`ResolveError::InvalidPath`] for an invalid `JSONPath` or `XPath`.
 pub fn parse_request_variable(expression: &str) -> Result<RequestVariable, ResolveError> {
     let (name, side, tail) = split_side(expression)?;
     if name.is_empty() || tail.is_empty() {
@@ -136,6 +153,10 @@ pub fn resolve_request_variable(
                     let value = json_path_value(path, snapshot.body())?;
                     (value, path.as_str())
                 }
+                BodySelector::XPath(path) => {
+                    let value = xpath_value(path, snapshot.body())?;
+                    (value, path.as_str())
+                }
             }
         }
     };
@@ -158,6 +179,9 @@ fn parse_selector(path: &str, expression: &str) -> Result<BodySelector, ResolveE
     if path == "*" {
         return Ok(BodySelector::Whole);
     }
+    if path.is_empty() {
+        return Err(invalid(expression, "body path is empty"));
+    }
     if path.starts_with('$') {
         JsonPath::parse(path).map_err(|error| ResolveError::InvalidPath {
             kind: "JSONPath",
@@ -166,7 +190,12 @@ fn parse_selector(path: &str, expression: &str) -> Result<BodySelector, ResolveE
         })?;
         return Ok(BodySelector::JsonPath(path.to_owned()));
     }
-    Err(invalid(expression, "body path must be '*' or '$...'"))
+    parser::parse(path).map_err(|error| ResolveError::InvalidPath {
+        kind: "XPath",
+        path: path.to_owned(),
+        detail: error.to_string(),
+    })?;
+    Ok(BodySelector::XPath(path.to_owned()))
 }
 
 fn found_or_error(value: Option<&str>, header: &str) -> Result<String, ResolveError> {
@@ -249,6 +278,46 @@ fn value_to_text(value: &Value) -> String {
     }
 }
 
+fn xpath_value(path: &str, body: &str) -> Result<String, ResolveError> {
+    let document = Document::parse_str(body).map_err(|error| ResolveError::InvalidPath {
+        kind: "XPath",
+        path: path.to_owned(),
+        detail: format!("response body is not valid XML: {error}"),
+    })?;
+    let context = document.root_element().unwrap_or_else(|| document.root());
+    let value = evaluate(&document, context, path).map_err(|error| ResolveError::InvalidPath {
+        kind: "XPath",
+        path: path.to_owned(),
+        detail: error.to_string(),
+    })?;
+    Ok(xpath_to_text(&document, &value))
+}
+
+fn xpath_to_text(document: &Document, value: &XPathValue) -> String {
+    match value {
+        XPathValue::NodeSet(nodes) => nodes
+            .iter()
+            .filter_map(|&node| node_text(document, node))
+            .collect::<Vec<_>>()
+            .join(","),
+        XPathValue::String(text) => text.clone(),
+        XPathValue::Number(_) | XPathValue::Boolean(_) => value.to_xpath_string(),
+    }
+}
+
+fn node_text(document: &Document, node: XPathNode) -> Option<String> {
+    match node {
+        XPathNode::Attribute { owner, index } => {
+            let index = usize::try_from(index).ok()?;
+            document
+                .attributes(owner)
+                .get(index)
+                .map(|attribute| attribute.value.clone())
+        }
+        XPathNode::Node(id) => Some(document.text_content(id)),
+    }
+}
+
 fn invalid(expression: &str, detail: &str) -> ResolveError {
     ResolveError::InvalidExpression {
         expression: expression.to_owned(),
@@ -275,6 +344,16 @@ mod tests {
             .with_body("{\"token\":\"abc123\",\"items\":[1,2],\"name\":\"Ada\"}");
         let mut store = ResponseStore::new(0);
         store.insert("login", request, response);
+        store
+    }
+
+    fn xml_store() -> ResponseStore {
+        let request = RequestSnapshot::new("items", "GET", "https://example.com/items");
+        let response = ResponseSnapshot::new(200, "OK").with_body(
+            "<root><item id=\"1\">Alpha</item><item id=\"2\">Beta</item><token>xyz</token></root>",
+        );
+        let mut store = ResponseStore::new(0);
+        store.insert("items", request, response);
         store
     }
 
@@ -387,5 +466,81 @@ mod tests {
                 .text(),
             "[1,2]"
         );
+    }
+
+    #[test]
+    fn parses_xpath_selectors_and_rejects_invalid_paths() {
+        assert_eq!(
+            parse_request_variable("items.response.body.//item/@id"),
+            Ok(RequestVariable::Body {
+                name: "items".to_owned(),
+                side: Side::Response,
+                selector: BodySelector::XPath("//item/@id".to_owned()),
+            })
+        );
+        assert!(matches!(
+            parse_request_variable("items.response.body.//item["),
+            Err(ResolveError::InvalidPath { kind: "XPath", .. })
+        ));
+    }
+
+    #[test]
+    fn resolves_xpath_attributes_and_element_text() {
+        let store = xml_store();
+        let variable = parse_request_variable("items.response.body.//item/@id").expect("xpath");
+        assert_eq!(
+            resolve_request_variable(&variable, &store)
+                .expect("ids")
+                .text(),
+            "1,2"
+        );
+        let variable = parse_request_variable("items.response.body.//item").expect("xpath");
+        assert_eq!(
+            resolve_request_variable(&variable, &store)
+                .expect("items")
+                .text(),
+            "Alpha,Beta"
+        );
+    }
+
+    #[test]
+    fn resolves_xpath_scalar_functions() {
+        let store = xml_store();
+        let variable = parse_request_variable("items.response.body.count(//item)").expect("xpath");
+        assert_eq!(
+            resolve_request_variable(&variable, &store)
+                .expect("count")
+                .text(),
+            "2"
+        );
+        let variable =
+            parse_request_variable("items.response.body.string(//item[2])").expect("xpath");
+        assert_eq!(
+            resolve_request_variable(&variable, &store)
+                .expect("string")
+                .text(),
+            "Beta"
+        );
+    }
+
+    #[test]
+    fn xpath_secret_paths_are_masked_and_bad_xml_is_typed() {
+        let store = xml_store();
+        let variable = parse_request_variable("items.response.body.//token").expect("xpath");
+        let value = resolve_request_variable(&variable, &store).expect("token");
+        assert_eq!(value.text(), "xyz");
+        assert_eq!(value.masked(), MASK);
+
+        let request = RequestSnapshot::new("items", "GET", "https://example.com/items");
+        let mut broken = ResponseStore::new(0);
+        broken.insert(
+            "items",
+            request,
+            ResponseSnapshot::new(200, "OK").with_body("<root><item></root>"),
+        );
+        assert!(matches!(
+            resolve_request_variable(&variable, &broken),
+            Err(ResolveError::InvalidPath { kind: "XPath", .. })
+        ));
     }
 }

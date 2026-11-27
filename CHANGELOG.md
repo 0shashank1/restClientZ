@@ -57,6 +57,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Pure system-variable resolution (`$guid`, `$randomInt`, `$timestamp`, `rfc1123`/`iso8601` dates, `$processEnv`, `$dotenv`) via injectable providers (D-042).
 - Immutable request/response snapshots and a bounded FIFO response store for request variables (D-043).
 - Request-variable paths for response status, request/response headers, whole bodies and JSONPath extraction such as `{{login.response.body.$.token}}` (D-044).
+- XPath 1.0 extraction for XML bodies such as `{{items.response.body.//item/@id}}`, with parse-time validation and comma-joined node sets (D-045).
 
 ### Verified in M1
 - All eight query files compile and match their fixtures with `tree-sitter-cli 0.25.10` (counts in `docs/QA.md` §7; D-021/D-023/D-024).

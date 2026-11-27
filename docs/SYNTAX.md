@@ -172,7 +172,7 @@ Reference a previously executed named request:
 {{items.response.body.//item/@id}}       # XPath into an XML response
 ```
 
-- `$.a.b[0]` is JSONPath; `//item/@id` is XPath; `*` selects the whole body.
+- `$.a.b[0]` is JSONPath; `//item/@id` is XPath 1.0; `*` selects the whole body. Multiple JSONPath/XPath matches are joined with commas; XPath element/text nodes yield their text and attribute nodes their value, while scalar XPath functions such as `count(//item)` return their XPath string form. Invalid paths produce a typed diagnostic.
 - If the named request has not run, resolution yields `NotYetExecuted("login")` with a diagnostic and a "Run `login` first" quick fix.
 - `autoRunDependencies` (default `false`) can opt in to running dependencies automatically.
 
