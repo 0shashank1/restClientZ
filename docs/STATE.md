@@ -1,8 +1,8 @@
 # STATE (keep under 60 lines; overwrite fields, don't append history)
-Last updated: 2026-11-28T02:05:00Z by OpenCode Agent
+Last updated: 2026-11-28T02:20:00Z by OpenCode Agent
 Current milestone: M3 - Core variables/environments (M0/M1/M2 tags `m*-done`; DOC-1 complete)
-Current task: M3-T5 - response store and request-variable paths (next; not started)
-Last green commit: ceb1968 (M3-T3); M3-T4 changes verified and committed in this task
+Current task: M3-T5a - response store and snapshot types (next; not started)
+Last green commit: bd761dd (M3-T4); M3-T5 split verified and committed in this task
 Baseline: green for all locally runnable checks; wasm + Zed UI + nightly fuzz smoke unverified locally
 
 ## Current task plan
@@ -36,7 +36,8 @@ Baseline: green for all locally runnable checks; wasm + Zed UI + nightly fuzz sm
 - M3-T2: `Environment`, `merge_layers` (first-wins), `EnvironmentSet` active/`$shared` lookup (D-040). [done, commit d1ef4de]
 - M3-T3: on-demand `Resolver`, cycle chains and 64-level limit (D-041). [done, commit ceb1968]
 - M3-T4: `SystemProvider` and pure `resolve_system` for seven P0 system variables (D-042). [done, uncommitted]
-- M3-T5: response store and request-variable paths (JSONPath, XPath, whole body). [next]
+- M3-T5 split into T5a/T5b/T5c (store, JSONPath, XPath); docs-only commit. [done]
+- M3-T5a: `ResponseStore` and immutable request/response snapshot types. [next]
 
 ## Last verification (actual results, 2026-11-27)
 - `cargo check --workspace --all-targets` → clean.

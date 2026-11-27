@@ -84,7 +84,10 @@ Gate: resolver fully tested, cycle detection, masking; pure crate verified.
   - Evidence: `Resolver` resolves parsed `Template`s on demand with a visited-name stack, cycle chains and a 64-level limit (`RecursionLimit`); 9 new tests, 24 core tests total (D-041).
 - [x] M3-T4 System variables with injectable clock/RNG/env providers
   - Evidence: `SystemProvider` trait and pure `resolve_system` for all seven P0 system variables; 9 new tests, 33 core tests total (D-042).
-- [ ] M3-T5 ResponseStore and request-variable paths (JSONPath, XPath, whole body)
+- [ ] M3-T5a ResponseStore and immutable request/response snapshot types
+- [ ] M3-T5b Request-variable expression parser and JSONPath extraction
+- [ ] M3-T5c XPath extraction (maintained XML tree crate + documented subset) and whole-body `*`
+  - Split note: M3-T5 was larger than one focused session (D-042 follow-up); split on 2026-11-28 before starting. Original acceptance is covered by T5a–T5c together.
 - [ ] M3-T6 Resolver integration: precedence, unresolved-variable policy, masking
 - [ ] M3-T7 Variable-interpolation fuzz target and resolver proptest invariants
 - [ ] M3-GATE
