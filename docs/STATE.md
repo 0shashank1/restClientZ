@@ -1,7 +1,7 @@
 # STATE (keep under 60 lines; overwrite fields, don't append history)
 Last updated: 2026-11-27T20:10:00Z by OpenCode Agent
 Current milestone: M2 - Parser (M0 tag `m0-done`, M1 tag `m1-done`; DOC-1 complete)
-Current task: M2-T8 - insta snapshots, proptest invariants, cargo-fuzz target (next; not started)
+Current task: M2-T8a - insta snapshots for fixture ASTs and diagnostics (next; not started)
 Last green commit: 61977e6 (M1-T7b); workspace checks green after commit
 Baseline: green for all locally runnable checks; wasm + cargo audit unverified locally
 
@@ -25,7 +25,8 @@ Baseline: green for all locally runnable checks; wasm + cargo audit unverified l
 - M2-T6: file variables, `\{{` escaping and `parse_document` (D-031). [done, commit a9c958f]
 - M2-T7: byte-span syntax diagnostics, `ParseResult` and no-panic smoke test (D-032). [done, uncommitted]
 - M1-T7b: tree-sitter/Rust `###` boundary agreement over fixtures, golden rows + regression test (D-033). [done, uncommitted]
-- M2-T8: insta snapshots, proptest invariants and cargo-fuzz target. [next]
+- M2-T8 split into M2-T8a snapshots, M2-T8b proptest, M2-T8c cargo-fuzz (AGENTS.md §3).
+- M2-T8a: insta snapshots for fixture ASTs/diagnostics. [next]
 
 ## Last verification (actual results, 2026-11-27)
 - `cargo check --workspace --all-targets` → clean.
