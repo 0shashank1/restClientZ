@@ -44,6 +44,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Header and body parsing for raw, form, file-include and multipart requests, with a composed request-block parser (D-030).
 - File-variable parsing, `\{{` escaping and a source-order `parse_document` API (D-031).
 - Byte-span syntax diagnostics with stable codes and a total `parse_document_with_diagnostics` entry point (D-032).
+- Cross-parser boundary regression: tree-sitter `###` rows and Rust request spans agree over the fixture corpus (D-033).
 
 ### Verified in M1
 - All eight query files compile and match their fixtures with `tree-sitter-cli 0.25.10` (counts in `docs/QA.md` §7; D-021/D-023/D-024).

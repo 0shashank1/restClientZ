@@ -115,6 +115,28 @@ tree-sitter query "$REPO/languages/http/brackets.scm" "$REPO/tests/fixtures/http
 
 Expected on 2026-11-27: exit 0 for all six queries; 38, 10, 10, 12 and 10 captures on `queries.http`, and 6 captures on `variables.http` (D-021/D-023). This checks query syntax and matching against the fixture; it does not replace the manual Zed checks in section 2.
 
+### Cross-parser boundary regression (M1-T7b)
+
+From the same pinned `http` grammar checkout, the `@run` rows of `runnables.scm` can be captured as golden data for the Rust parser test:
+
+```sh
+for f in queries variables; do
+  printf '%s.http ' "$f"
+  tree-sitter query "$REPO/languages/http/runnables.scm" "$REPO/tests/fixtures/http/$f.http" \
+    | grep 'capture: 0 - run' \
+    | sed -E 's/.*start: \(([0-9]+),.*/\1/' \
+    | paste -sd' ' -
+done
+```
+
+Expected on 2026-11-27: `queries.http 0 8 17 25 28` and `variables.http 0`, matching `tests/fixtures/http/parser-boundaries.txt`. The committed rows were diffed against live tree-sitter-cli 0.25.10 output. Then run:
+
+```sh
+cargo test -p restclient-syntax --test request_boundaries
+```
+
+That test compares the tree-sitter-derived rows with both `split_blocks` and `parse_document_with_diagnostics` request spans (M1-T7b; D-033). It needs no tree-sitter binary at runtime.
+
 Saved response documents use a second grammar. From a checkout of `x-amz/tree-sitter-http` at `277c2b10257f06f272e5d647acfb19f5b3ef4f4e`, in its `http_message/` directory (D-024):
 
 ```sh

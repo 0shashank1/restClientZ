@@ -1,0 +1,7 @@
+# Request-boundary rows captured from tree-sitter-cli 0.25.10 using the pinned
+# rest-nvim/tree-sitter-http grammar e061995f0caf2fa30f68fa1fdf2c08bcbd4629a8
+# and `languages/http/runnables.scm` (`@run` captures only).
+# Format: <fixture> <zero-based row of each `###` separator>...
+# Regenerate with the command in docs/QA.md §7.
+queries.http 0 8 17 25 28
+variables.http 0
