@@ -104,8 +104,8 @@ Gate: resolver fully tested, cycle detection, masking; pure crate verified.
 Gate: integration tests vs local server pass; CLI works from tasks.json.
 - [x] M4-T0 Expand M4 from prompt.md §11 before starting (docs(tasks) commit).
   - Evidence: split into T1-T9 + gate, each one focused session/commit. HTTP model → transport seam → real transport → request preparation → formatting/cURL → CLI → end-to-end tests.
-- [ ] M4-T1 Verify and pin M4 dependencies; record D-048.
-  - Acceptance: exact versions, licenses and MSRV verified from crates.io; workspace `Cargo.toml` pins them; deny/audit green; DECISIONS entry with justification for each new crate.
+- [x] M4-T1 Verify and pin M4 dependencies; record D-048.
+  - Evidence: crates.io verified reqwest 0.13.5, rustls 0.23.46/ring 0.17.14, clap 4.6.10, cookie_store 0.22.1, async-trait 0.1.92, base64 0.23.1, http 1.5.0, url 2.5.9, futures-util 0.3.34, percent-encoding 2.3.2, wiremock 0.6.5. Pinned with `rustls-no-provider` to avoid aws-lc-rs/C++; added ISC to `deny.toml`; D-048 records rationale and verified APIs. check/fmt/clippy/deny/audit green.
 - [ ] M4-T2 Pure HTTP model types in `restclient-http`.
   - Acceptance: `PreparedRequest`, `SendOptions`, `RawResponse`, `Timing`, typed `SendError` (dns/connect_refused/tls/timeout/cancelled/body_too_large) and a bounded cookie jar; unit tests; no I/O, no async in data types.
 - [ ] M4-T3 `Transport` trait, mock transport, cancellation and body cap.
