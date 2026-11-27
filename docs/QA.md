@@ -151,6 +151,17 @@ Review the resulting `.snap` files before committing. Diagnostic output is group
 
 `cargo test -p restclient-syntax --test parser_properties` runs 256 cases each of syntax-like and arbitrary Unicode strings. It recursively checks that all AST, line and diagnostic spans are ordered, inside the source and on UTF-8 boundaries (D-036). Failures shrink to minimal inputs suitable for a unit regression test.
 
+### Fuzz smoke (M2-T8c)
+
+The `fuzz/` crate is an independent workspace so nightly sanitizer builds never enter the stable verification loop. Requires nightly, `cargo-fuzz`, and a C++ compiler:
+
+```sh
+cargo install cargo-fuzz --locked
+cargo +nightly fuzz run parse_document -- -max_total_time=60
+```
+
+The target rejects invalid UTF-8, then applies the same span assertions as the property tests (D-037). Crashes and corpus inputs land in `fuzz/artifacts/` and `fuzz/corpus/`, both gitignored. Locally on 2026-11-27 only type-checking was possible (`cargo check --manifest-path fuzz/Cargo.toml` with `link_libfuzzer` temporarily disabled; no C++ compiler); the 60-second smoke is delegated to the CI `fuzz-smoke` job. Check the fuzz crate's own lockfile with `cargo deny --manifest-path fuzz/Cargo.toml check`.
+
 Saved response documents use a second grammar. From a checkout of `x-amz/tree-sitter-http` at `277c2b10257f06f272e5d647acfb19f5b3ef4f4e`, in its `http_message/` directory (D-024):
 
 ```sh

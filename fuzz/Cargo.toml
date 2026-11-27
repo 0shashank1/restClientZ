@@ -1,0 +1,26 @@
+[package]
+name = "restclient-syntax-fuzz"
+version = "0.0.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "=0.4.13"
+
+[dependencies.restclient-syntax]
+version = "=0.1.0"
+path = "../crates/restclient-syntax"
+
+[[bin]]
+name = "parse_document"
+path = "fuzz_targets/parse_document.rs"
+test = false
+doc = false
+
+# cargo-fuzz targets are built with nightly's sanitizer flags and use their
+# own lockfile; keep them out of the stable workspace verification suite.
+[workspace]

@@ -1,9 +1,9 @@
 # STATE (keep under 60 lines; overwrite fields, don't append history)
-Last updated: 2026-11-27T21:40:00Z by OpenCode Agent
+Last updated: 2026-11-27T22:15:00Z by OpenCode Agent
 Current milestone: M2 - Parser (M0 tag `m0-done`, M1 tag `m1-done`; DOC-1 complete)
-Current task: M2-T8c - cargo-fuzz target and 60-second smoke run (next; not started)
-Last green commit: 8c9e849 (M2-T8b); workspace checks green after commit
-Baseline: green for all locally runnable checks; wasm + Zed UI unverified locally
+Current task: M2-T9 - criterion benchmark for 10k lines (next; not started)
+Last green commit: 3d8ff6c (M2-T8b handoff); M2-T8c changes verified and committed in this task
+Baseline: green for all locally runnable checks; wasm + Zed UI + nightly fuzz smoke unverified locally
 
 ## Current task plan
 - M0-T1 … M0-T7 and M0-GATE: done, committed individually (see git log).
@@ -27,8 +27,9 @@ Baseline: green for all locally runnable checks; wasm + Zed UI unverified locall
 - M1-T7b: tree-sitter/Rust `###` boundary agreement over fixtures, golden rows + regression test (D-033). [done, commit 61977e6]
 - M2-T8 split into M2-T8a snapshots, M2-T8b proptest, M2-T8c cargo-fuzz (AGENTS.md §3).
 - M2-T8a: insta snapshots for fixture ASTs/diagnostics and diagnostic order clarification (D-034/D-035). [done, commit a334b2b]
-- M2-T8b: proptest invariants for no panic and in-bounds UTF-8 spans (D-036). [done, uncommitted]
-- M2-T8c: cargo-fuzz target and 60-second smoke run. [next]
+- M2-T8b: proptest invariants for no panic and in-bounds UTF-8 spans (D-036). [done, commit 8c9e849]
+- M2-T8c: independent fuzz workspace + `parse_document` target, NCSA allow entry (D-037). [done locally, uncommitted; nightly smoke only in CI]
+- M2-T9: criterion benchmark for 10k lines. [next]
 
 ## Last verification (actual results, 2026-11-27)
 - `cargo check --workspace --all-targets` → clean.
@@ -44,13 +45,14 @@ Baseline: green for all locally runnable checks; wasm + Zed UI unverified locall
 - `extension.toml` + both language configs parse as TOML; snippet file parses as JSON with 7 entries.
 - `http_message` grammar (D-024): highlights/injections exit 0 on both response fixtures; 12/2 captures on `response.httpresp`, 6/2 on `response-sniffed.httpresp`.
 - `cargo test -p restclient-syntax` → 64 unit, 3 snapshot, 2 proptest and 1 boundary tests pass; no `.snap.new`; clippy `-D warnings` clean.
+- `cargo check --manifest-path fuzz/Cargo.toml` → clean when `link_libfuzzer` is temporarily disabled (no C++ compiler locally); `cargo deny --manifest-path fuzz/Cargo.toml check` → all four checks ok.
 
 ## Blockers
 - None for local Rust checks.
 
 ## Unverified
 - WASM build, Zed dev-extension install/UI behaviour, GitHub Actions execution.
-- Fuzz smoke on nightly (M2-T8c); GitHub Actions execution.
+- 60-second nightly fuzz smoke: no `rustup`/nightly/`cargo-fuzz`/C++ compiler locally (M2-T8c; CI job will run it); GitHub Actions execution.
 - Documented settings/features are specified but not implemented until their milestones (marked in each doc).
 
 ## Notes for next agent

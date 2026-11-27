@@ -47,6 +47,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Cross-parser boundary regression: tree-sitter `###` rows and Rust request spans agree over the fixture corpus (D-033).
 - `insta` snapshots for fixture ASTs and diagnostics, including an invalid-syntax fixture (D-034/D-035).
 - `proptest` invariants for panic-free parsing and in-bounds UTF-8 spans across generated inputs (D-036).
+- `cargo-fuzz` `parse_document` target with recursive span assertions (D-037); CI fuzz job now has a target to exercise.
 
 ### Verified in M1
 - All eight query files compile and match their fixtures with `tree-sitter-cli 0.25.10` (counts in `docs/QA.md` §7; D-021/D-023/D-024).

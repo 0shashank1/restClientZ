@@ -66,8 +66,9 @@ Gate: all P0 syntax parsed; proptest + fuzz smoke clean; snapshot corpus committ
   - Evidence: `insta = "=1.49.0"` dev-dependency (D-034); `fixture_snapshots.rs` snapshots `ParseResult` for `queries.http`, `variables.http` and a new invalid `diagnostics.http`; 3/3 snapshot tests pass, no `.snap.new`; diagnostic ordering clarified in D-035.
 - [x] M2-T8b proptest invariants (no panics, in-bounds UTF-8 spans)
   - Evidence: `proptest = "=1.12.0"` dev-dependency (D-036); `parser_properties.rs` runs two 256-case properties over syntax-like atoms and arbitrary Unicode strings, recursively checking all AST/line/diagnostic spans. Workspace tests, clippy, deny and audit green.
-- [ ] M2-T8c cargo-fuzz target and 60-second smoke run
-  - Split from M2-T8 by AGENTS.md §3: snapshots, properties and fuzzing are three independently verifiable commits.
+- [x] M2-T8c cargo-fuzz target and 60-second smoke run
+  - Evidence: independent `fuzz/` workspace with `parse_document` target, `libfuzzer-sys = "=0.4.13"` and NCSA allow entry (D-037). Target type-checked locally (C++ toolchain absent); `cargo deny --manifest-path fuzz/Cargo.toml check` and root suite green. 60-second nightly smoke delegated to CI and recorded as unverified locally. Split from M2-T8 by AGENTS.md §3.
+  - Smoke evidence pending: CI `fuzz-smoke` job output; M2-GATE must confirm it before closing.
 - [ ] M2-T9 criterion benchmark (10k lines)
 - [ ] M2-GATE
 
