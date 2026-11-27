@@ -115,4 +115,16 @@ tree-sitter query "$REPO/languages/http/brackets.scm" "$REPO/tests/fixtures/http
 
 Expected on 2026-11-27: exit 0 for all six queries; 38, 10, 10, 12 and 10 captures on `queries.http`, and 6 captures on `variables.http` (D-021/D-023). This checks query syntax and matching against the fixture; it does not replace the manual Zed checks in section 2.
 
+Saved response documents use a second grammar. From a checkout of `x-amz/tree-sitter-http` at `277c2b10257f06f272e5d647acfb19f5b3ef4f4e`, in its `http_message/` directory (D-024):
+
+```sh
+for f in response response-sniffed; do
+  for q in highlights injections; do
+    tree-sitter query "$REPO/languages/http-response/$q.scm" "$REPO/tests/fixtures/http/$f.httpresp"
+  done
+done
+```
+
+Expected on 2026-11-27: exit 0 for all four runs; `response.httpresp` yields 12 highlight and 2 injection captures, `response-sniffed.httpresp` yields 6 and 2. The second fixture checks the no-Content-Type sniffing path.
+
 See `docs/STATE.md` for checks that could not be run in a given environment; never mark them as passed without evidence.

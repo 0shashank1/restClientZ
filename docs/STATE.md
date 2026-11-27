@@ -1,8 +1,8 @@
 # STATE (keep under 60 lines; overwrite fields, don't append history)
-Last updated: 2026-11-27T17:35:00Z by OpenCode Agent
+Last updated: 2026-11-27T18:10:00Z by OpenCode Agent
 Current milestone: M1 - Language support (M0 complete, tag `m0-done`; DOC-1 complete)
-Current task: M1-T7 - languages/http-response (config + highlights + injections) (next; not started)
-Last green commit: b600727 (M1-T5); M1-T6 changes verified and committed in this task
+Current task: M1-T7b - grammar/Rust parser agreement on request boundaries (next; not started)
+Last green commit: 1c94915 (M1-T6); M1-T7 changes verified and committed in this task
 Baseline: green for all locally runnable checks; wasm + cargo audit unverified locally
 
 ## Current task plan
@@ -13,8 +13,9 @@ Baseline: green for all locally runnable checks; wasm + cargo audit unverified l
 - M1-T3: outline.scm anchored on `###` comment nodes plus `@name` captures (D-017). [done]
 - M1-T4: runnables.scm with tag `http-request`; document tasks.json override (D-015/D-019). [done]
 - M1-T5: injections.scm for JSON/XML/GraphQL bodies based on Content-Type (D-020/D-021). [done]
-- M1-T6: brackets/indents + snippets (D-022/D-023); no folds.scm (unsupported by Zed). [done, uncommitted]
-- M1-T7: http-response language with config/highlights/injections. [in progress]
+- M1-T6: brackets/indents + snippets (D-022/D-023); no folds.scm (unsupported by Zed). [done]
+- M1-T7: http-response language via second pinned grammar `http_message` (D-024). [done, uncommitted]
+- M1-T7b: compare tree-sitter and Rust request boundaries over fixtures. [next]
 
 ## Last verification (actual results, 2026-11-27)
 - `cargo check --workspace --all-targets` → clean.
@@ -27,7 +28,8 @@ Baseline: green for all locally runnable checks; wasm + cargo audit unverified l
 - `cargo build --release --target wasm32-wasip2 -p restclient-ext` → FAILED locally: E0463, target not installed (D-006); CI job added.
 - Markdown link check: all `docs/*.md` and `README.md` relative links resolve to existing files.
 - `tree-sitter query` (v0.25.10, pinned grammar): highlights 38, outline 10, runnables 10, injections 12, indents 10 captures; brackets 6 on variables fixture; all exited 0 (D-021/D-023).
-- `extension.toml` + `languages/http/config.toml` parse as TOML; snippet file parses as JSON with 7 entries.
+- `extension.toml` + both language configs parse as TOML; snippet file parses as JSON with 7 entries.
+- `http_message` grammar (D-024): highlights/injections exit 0 on both response fixtures; 12/2 captures on `response.httpresp`, 6/2 on `response-sniffed.httpresp`.
 
 ## Blockers
 - None for local Rust checks.

@@ -17,6 +17,14 @@ snippets = "./snippets/http (rest client).json"
 repository = "https://github.com/rest-nvim/tree-sitter-http"
 rev = "e061995f0caf2fa30f68fa1fdf2c08bcbd4629a8"
 
+# Saved .httpresp documents are raw HTTP messages. The .http grammar above
+# only parses a status line as an annotation inside a request, so a second,
+# pinned grammar provides response/header/body nodes (D-024).
+[grammars.http_message]
+repository = "https://github.com/x-amz/tree-sitter-http"
+rev = "277c2b10257f06f272e5d647acfb19f5b3ef4f4e"
+path = "http_message"
+
 [language_servers.restclient-lsp]
 name = "REST Client Language Server"
 languages = ["HTTP (REST Client)"]

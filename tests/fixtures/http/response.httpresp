@@ -1,0 +1,8 @@
+HTTP/1.1 200 OK
+# duration: 123ms  size: 4.1KB  request: login
+content-type: application/json
+x-request: login
+
+{
+  "token": "abc"
+}

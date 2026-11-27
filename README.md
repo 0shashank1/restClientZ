@@ -129,7 +129,7 @@ content-type: application/json
 { "token": "..." }
 ```
 
-`message` shows a summary and path; `terminal` runs the CLI in Zed's terminal. Binary bodies are saved to a file, not dumped as text.
+Saved documents are opened as `HTTP Response (REST Client)` files: the status line and headers are highlighted, and JSON/HTML/XML bodies are highlighted even when the server omits `Content-Type` (`docs/DECISIONS.md#D-024`). `message` shows a summary and path; `terminal` runs the CLI in Zed's terminal. Binary bodies are saved to a file, not dumped as text.
 
 ### 7. Switch environments (Available in: M5/M8)
 

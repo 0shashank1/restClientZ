@@ -39,7 +39,8 @@ Gate: dev extension shows highlighting, outline, and a runnable ▶ per request.
   - Evidence: four injection patterns use `#match?` on `Content-Type`/`X-Request-Type` with body-node constraints; all four `.scm` files compiled with tree-sitter-cli 0.25.10 against the pinned grammar and `tests/fixtures/http/queries.http` (D-021); host checks green."
 - [x] M1-T6 brackets/indents/folds + snippets/http.json
   - Evidence: `brackets.scm` matches `{{`/`}}` (6 captures), `indents.scm` uses only `@outdent` (10 captures); literal-pair auto-closing via `config.toml`; snippets registered as `snippets/http (rest client).json` because Zed scopes by lowercase language name (D-022); `folds.scm` deliberately omitted because Zed does not support it (D-023). TOML/JSON parse; all queries compile."
-- [ ] M1-T7 languages/http-response (config + highlights + injections)
+- [x] M1-T7 languages/http-response (config + highlights + injections)
+  - Evidence: second pinned grammar `[grammars.http_message]` (x-amz/tree-sitter-http @ 277c2b10, `path = "http_message"`) parses raw responses (D-024); `config.toml` registers language `HTTP Response (REST Client)` for `.httpresp`; highlights and JSON/HTML/XML injections verified with tree-sitter-cli (12/2 and 6/2 captures on two fixtures); TOML parses; host checks green.
 - [ ] M1-T7b Test that tree-sitter grammar and Rust parser agree on request boundaries over the fixture corpus
 - [ ] M1-GATE
 

@@ -1,0 +1,3 @@
+name = "HTTP Response (REST Client)"
+grammar = "http_message"
+path_suffixes = ["httpresp"]
