@@ -107,11 +107,12 @@ cargo build --release --target wasm32-wasip2 -p restclient-ext
 The tree-sitter queries can be compiled and exercised without Zed. From a checkout of `rest-nvim/tree-sitter-http` at `e061995f0caf2fa30f68fa1fdf2c08bcbd4629a8` (which has `src/parser.c` checked in):
 
 ```sh
-for q in highlights outline runnables injections; do
+for q in highlights outline runnables injections indents; do
   tree-sitter query "$REPO/languages/http/$q.scm" "$REPO/tests/fixtures/http/queries.http"
 done
+tree-sitter query "$REPO/languages/http/brackets.scm" "$REPO/tests/fixtures/http/variables.http"
 ```
 
-Expected on 2026-11-27: exit 0 for all four queries; 38, 10, 10 and 12 captures respectively (D-021). This checks query syntax and matching against the fixture; it does not replace the manual Zed checks in section 2.
+Expected on 2026-11-27: exit 0 for all six queries; 38, 10, 10, 12 and 10 captures on `queries.http`, and 6 captures on `variables.http` (D-021/D-023). This checks query syntax and matching against the fixture; it does not replace the manual Zed checks in section 2.
 
 See `docs/STATE.md` for checks that could not be run in a given environment; never mark them as passed without evidence.

@@ -1,8 +1,8 @@
 # STATE (keep under 60 lines; overwrite fields, don't append history)
-Last updated: 2026-11-27T17:05:00Z by OpenCode Agent
+Last updated: 2026-11-27T17:35:00Z by OpenCode Agent
 Current milestone: M1 - Language support (M0 complete, tag `m0-done`; DOC-1 complete)
-Current task: M1-T6 - brackets/indents/folds + snippets/http.json (next; not started)
-Last green commit: 0c33f2a (M1-T4); M1-T5 changes verified and committed in this task
+Current task: M1-T7 - languages/http-response (config + highlights + injections) (next; not started)
+Last green commit: b600727 (M1-T5); M1-T6 changes verified and committed in this task
 Baseline: green for all locally runnable checks; wasm + cargo audit unverified locally
 
 ## Current task plan
@@ -12,8 +12,9 @@ Baseline: green for all locally runnable checks; wasm + cargo audit unverified l
 - M1-T2: create languages/http/config.toml + highlights.scm. [done]
 - M1-T3: outline.scm anchored on `###` comment nodes plus `@name` captures (D-017). [done]
 - M1-T4: runnables.scm with tag `http-request`; document tasks.json override (D-015/D-019). [done]
-- M1-T5: injections.scm for JSON/XML/GraphQL bodies based on Content-Type (D-020/D-021). [done, uncommitted]
-- M1-T6: brackets.scm, indents.scm, folds.scm and snippets/http.json. [in progress]
+- M1-T5: injections.scm for JSON/XML/GraphQL bodies based on Content-Type (D-020/D-021). [done]
+- M1-T6: brackets/indents + snippets (D-022/D-023); no folds.scm (unsupported by Zed). [done, uncommitted]
+- M1-T7: http-response language with config/highlights/injections. [in progress]
 
 ## Last verification (actual results, 2026-11-27)
 - `cargo check --workspace --all-targets` → clean.
@@ -25,7 +26,8 @@ Baseline: green for all locally runnable checks; wasm + cargo audit unverified l
 - `cargo audit` → FAILED locally: advisory DB fetch timed out; CI workflow will retry.
 - `cargo build --release --target wasm32-wasip2 -p restclient-ext` → FAILED locally: E0463, target not installed (D-006); CI job added.
 - Markdown link check: all `docs/*.md` and `README.md` relative links resolve to existing files.
-- `tree-sitter query` (v0.25.10, pinned grammar): highlights 38 captures, outline 10, runnables 10, injections 12; all exited 0 (D-021).
+- `tree-sitter query` (v0.25.10, pinned grammar): highlights 38, outline 10, runnables 10, injections 12, indents 10 captures; brackets 6 on variables fixture; all exited 0 (D-021/D-023).
+- `extension.toml` + `languages/http/config.toml` parse as TOML; snippet file parses as JSON with 7 entries.
 
 ## Blockers
 - None for local Rust checks.

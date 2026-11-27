@@ -6,6 +6,11 @@ schema_version = 1
 authors = ["REST Client contributors"]
 repository = "https://github.com/example/restclientzed"
 
+# Zed matches extension snippets by the lowercase language name. Our language
+# is "HTTP (REST Client)" (D-004), so this filename is deliberate, even though
+# the architecture sketch in prompt.md calls it snippets/http.json (D-022).
+snippets = "./snippets/http (rest client).json"
+
 # Grammar for editor highlighting only; request semantics come from the Rust
 # parser in restclient-syntax. Pinned per DECISIONS.md#D-012.
 [grammars.http]

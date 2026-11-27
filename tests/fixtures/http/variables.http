@@ -1,0 +1,4 @@
+### vars
+@host = http://localhost:8080
+GET {{host}}/api?q={{version}}
+X-Token: {{token}}

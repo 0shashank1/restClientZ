@@ -1,0 +1,73 @@
+{
+  "GET request": {
+    "prefix": "get",
+    "body": [
+      "### ${1:name}",
+      "GET {{${2:host}}}/${3:path}",
+      "$0"
+    ],
+    "description": "Start a named GET request with a file-variable host"
+  },
+  "POST JSON request": {
+    "prefix": "postjson",
+    "body": [
+      "### ${1:name}",
+      "POST {{${2:host}}}/${3:path}",
+      "Content-Type: application/json",
+      "",
+      "{",
+      "  \"${4:key}\": \"${5:value}\"",
+      "}",
+      "$0"
+    ],
+    "description": "Start a POST request with a JSON body"
+  },
+  "Multipart upload": {
+    "prefix": "multipart",
+    "body": [
+      "### ${1:name}",
+      "POST {{${2:host}}}/${3:path}",
+      "Content-Type: multipart/form-data; boundary=${4:boundary}",
+      "",
+      "--${4:boundary}",
+      "Content-Disposition: form-data; name=\"${5:field}\"",
+      "",
+      "${6:value}",
+      "--${4:boundary}--",
+      "$0"
+    ],
+    "description": "Start a multipart/form-data request"
+  },
+  "Bearer authorization header": {
+    "prefix": "bearer",
+    "body": [
+      "Authorization: Bearer {{${1:token}}}",
+      "$0"
+    ],
+    "description": "Add a Bearer token header from a variable"
+  },
+  "Basic authorization header": {
+    "prefix": "basic",
+    "body": [
+      "Authorization: Basic ${1:user}:${2:pass}",
+      "$0"
+    ],
+    "description": "Add a Basic auth header (base64-encoded when sent)"
+  },
+  "File variable": {
+    "prefix": "var",
+    "body": [
+      "@${1:name} = ${2:value}",
+      "$0"
+    ],
+    "description": "Declare a file-scoped variable"
+  },
+  "Named request directive": {
+    "prefix": "name",
+    "body": [
+      "# @name ${1:name}",
+      "$0"
+    ],
+    "description": "Name the current request so other requests can reference it"
+  }
+}

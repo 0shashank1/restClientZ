@@ -169,3 +169,19 @@ Alternatives: rely only on manual Zed install (rejected: tool not available loca
 Consequences: future agents can reproduce query validation with `tree-sitter-cli` plus a checkout of the pinned grammar; Zed-specific runtime behaviour remains unverified.
 Verified (2026-11-27): with `tree-sitter-cli 0.25.10` and the pinned grammar's checked-in `src/parser.c`, `tree-sitter query <file>.scm tests/fixtures/http/queries.http` exited 0 for `highlights.scm` (38 captures), `outline.scm` (10), `runnables.scm` (10) and `injections.scm` (12, all four patterns). An earlier `^application/graphql` predicate matched nothing; removing `^` fixed it, confirming the whitespace/newline behaviour.
 Status: accepted.
+
+## D-022 Extension snippet filename (2026-11-27, by OpenCode Agent)
+Context: M1-T6 had to reconcile `prompt.md`'s `snippets/http.json` with Zed's actual snippet scope rules and our collision-free language name.
+Decision: Ship `snippets/http (rest client).json` and register it in `extension.toml` with `snippets = "./snippets/http (rest client).json"`. Do not create `snippets/http.json`: it would register under the `http` scope and could collide with the published Zed HTTP extension.
+Alternatives: keep the spec filename (rejected: snippets would never apply to our language); rename the language to `HTTP` (rejected: D-004).
+Consequences: deviations from the architecture sketch are intentional and documented here. Users complete snippet prefixes such as `get`, `postjson`, `multipart`, `bearer` and `var`.
+Verified (2026-11-27): `https://zed.dev/docs/snippets` (scope = lowercase language name, e.g. `shell script.json`) and Zed `docs/src/extensions/snippets.md` / `crates/snippet_provider/src/registry.rs` (`file_stem_to_key` uses the file stem directly; `extension.toml` `snippets` field may be a string or list).
+Status: accepted.
+
+## D-023 Indentation, brackets and folding (2026-11-27, by OpenCode Agent)
+Context: M1-T6 asked for brackets/indents/folds queries. Request bodies are sent verbatim, so auto-indentation inside a body would corrupt the request.
+Decision: `indents.scm` uses only `@outdent` on request lines, `###` separators and variable declarations. `brackets.scm` matches `{{`/`}}`; literal brace auto-closing is configured via `brackets` in `config.toml`. Do not add `folds.scm`: Zed does not support it yet, so folding comes from `outline.scm` items plus LSP `foldingRangeProvider` in M5.
+Alternatives: `(json_body) @indent` etc. (rejected: would insert spaces into body bytes); ship an ignored `folds.scm` (rejected: dead file).
+Consequences: "Folding ranges per request block" in `prompt.md` §4 is P1 and will be delivered by the LSP, not by a tree-sitter query. README known limitations mention this.
+Verified (2026-11-27): Zed language-extension docs list `@indent`/`@start`/`@end`/`@outdent` but no fold capture; issue `zed-industries/zed#22703` ("Syntax aware folding (`folds.scm` support)") was still open on 2026-11-27 with PR #61476 pending. `tree-sitter query` compiled the outdent and `{{`/`}}` patterns against the pinned grammar.
+Status: accepted.

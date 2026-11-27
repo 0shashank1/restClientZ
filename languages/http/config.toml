@@ -2,3 +2,9 @@ name = "HTTP (REST Client)"
 grammar = "http"
 path_suffixes = ["http", "rest"]
 line_comments = ["# ", "// "]
+
+# Auto-close template braces. Other delimiters are provided by the embedded
+# JSON/XML/GraphQL languages via injections.scm.
+brackets = [
+  { start = "{{", end = "}}", close = true, newline = false },
+]
