@@ -76,7 +76,16 @@ Gate: all P0 syntax parsed; proptest + fuzz smoke clean; snapshot corpus committ
 
 ## M3 - Core variables/environments/request variables
 Gate: resolver fully tested, cycle detection, masking; pure crate verified.
-- [ ] M3-TN Expand M3 from prompt.md §11 before starting (docs(tasks) commit).
+- [ ] M3-T1 Core value/error types and secret redaction primitives
+- [ ] M3-T2 Environment model and precedence merge (pure data; loaders stay in the LSP)
+- [ ] M3-T3 File-variable resolver: nesting, forward references, cycle detection
+- [ ] M3-T4 System variables with injectable clock/RNG/env providers
+- [ ] M3-T5 ResponseStore and request-variable paths (JSONPath, XPath, whole body)
+- [ ] M3-T6 Resolver integration: precedence, unresolved-variable policy, masking
+- [ ] M3-T7 Variable-interpolation fuzz target and resolver proptest invariants
+- [ ] M3-GATE
+  - Acceptance: all P0 variable forms resolve or produce a typed diagnostic; cycles never hang; secrets masked; `restclient-core` stays pure; full suite and both deny checks green.
+  - Expansion derived from `prompt.md` §3.2/§5.2 and §2 (`fuzz/` includes variable interpolation). Environment/system-variable I/O stays in the LSP; core receives data through pure injectable providers (record as a DECISIONS entry in M3-T2/M3-T4).
 
 ## M4 - HTTP executor + CLI send
 Gate: integration tests vs local server pass; CLI works from tasks.json.

@@ -1,8 +1,8 @@
 # STATE (keep under 60 lines; overwrite fields, don't append history)
-Last updated: 2026-11-27T23:10:00Z by OpenCode Agent
-Current milestone: M3 - Core variables/environments (M0 tag `m0-done`, M1 tag `m1-done`, M2 tag `m2-done`; DOC-1 complete)
-Current task: M3-TN - expand M3 from prompt.md §11 (next; not started)
-Last green commit: 7ccd5d7 (M2-GATE); workspace checks green after commit
+Last updated: 2026-11-27T23:35:00Z by OpenCode Agent
+Current milestone: M3 - Core variables/environments (M0/M1/M2 tags `m*-done`; DOC-1 complete)
+Current task: M3-T1 - core value/error types and secret redaction (next; not started)
+Last green commit: 04a748f (M2 state); M3 expansion verified and committed in this task
 Baseline: green for all locally runnable checks; wasm + Zed UI + nightly fuzz smoke unverified locally
 
 ## Current task plan
@@ -31,7 +31,8 @@ Baseline: green for all locally runnable checks; wasm + Zed UI + nightly fuzz sm
 - M2-T8c: independent fuzz workspace + `parse_document` target, NCSA allow entry (D-037). [done locally, uncommitted; nightly smoke only in CI]
 - M2-T9: criterion `parse_bench` for 1k/10k lines; 434 µs / 4.38 ms baseline (D-038). [done, uncommitted]
 - M2-GATE: closed with clean-clone verification, docs refresh and local tag `m2-done`; fuzz smoke CI-only. [done]
-- M3-TN: expand M3 from `prompt.md` §11 before starting; commit as `docs(tasks): expand M3`. [next]
+- M3 expanded into M3-T1…T7 + M3-GATE from `prompt.md` §3.2/§5.2/§2; commit `docs(tasks): expand M3`. [done]
+- M3-T1: core value/error types and secret redaction primitives. [next]
 
 ## Last verification (actual results, 2026-11-27)
 - `cargo check --workspace --all-targets` → clean.
