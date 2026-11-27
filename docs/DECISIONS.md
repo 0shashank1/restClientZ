@@ -231,3 +231,11 @@ Alternatives: split the request line only on whitespace (rejected: breaks templa
 Consequences: M2-T5 consumes the remaining lines as headers/body; M2-T6 extends `parse_template` with `\{{` escaping; M1-T7b can compare request boundaries via block spans.
 Verified (2026-11-27): 30 `restclient-syntax` unit tests pass, including implicit GET, custom verbs, versions, variables, CRLF/emoji, indented and `?`/`&` continuations, and comment-only blocks; clippy `-D warnings` clean.
 Status: accepted.
+
+## D-030 Header/body parsing and request assembly (2026-11-27, by OpenCode Agent)
+Context: M2-T5 had to parse headers and all P0 body forms while keeping byte spans and without resolving variables or touching the filesystem.
+Decision: `parse_headers` consumes comment lines, stops at the first line without a colon, and consumes exactly one blank separator. `parse_body` prefers a file include (`<`, `<@`, `<@latin1`) over Content-Type, recognises multipart only when boundary delimiters are present, detects form bodies by media type, and otherwise keeps a lossless raw template (line endings included). Form fields are split on `&` across lines. `parse_request_block` composes the M2-T3/T4/T5 helpers and exposes `request_headers_start` so URL continuations are not mistaken for headers. `header_value_text` now takes the source so variable source text is preserved exactly.
+Alternatives: resolving Content-Type variables in syntax (rejected: belongs in `restclient-core`); treating any `multipart/form-data` header as structured even without delimiters (rejected: would lose bytes); storing form values as plain strings (rejected: variables must remain resolvable later).
+Consequences: M2-T6 adds file variables and `\{{` escaping; M2-T7 adds diagnostics for malformed headers, missing boundaries and unresolved file includes. File paths are parsed as templates only; resolution and workspace-escape checks stay in the executor.
+Verified (2026-11-27): 46 `restclient-syntax` unit tests pass, covering CRLF/emoji-safe spans, exact raw bytes, all three file-include forms, XML-not-file-include, multi-line/single-line forms, quoted multipart boundary, part headers/file include, and assembled requests; clippy `-D warnings` clean.
+Status: accepted.

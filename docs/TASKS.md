@@ -54,7 +54,8 @@ Gate: all P0 syntax parsed; proptest + fuzz smoke clean; snapshot corpus committ
   - Evidence: `lexer.rs` classifies lines and parses `#`/`// @directives` with argument spans; `block.rs` splits on `###` with contiguous spans, names and titles (D-028); 20 unit tests pass; clippy clean.
 - [x] M2-T4 Request line + multi-line URL continuation
   - Evidence: `request.rs` parses explicit/implicit methods, custom verbs, trailing `HTTP/x.y` versions and `?`/`&`/whitespace continuations with byte spans; `template.rs` splits `{{vars}}`; 30 unit tests pass (D-029); clippy clean.
-- [ ] M2-T5 Headers + body (raw, form, file include, multipart)
+- [x] M2-T5 Headers + body (raw, form, file include, multipart)
+  - Evidence: `headers.rs` and `body.rs` parse headers, raw/form/file-include/multipart bodies with byte spans; `parser.rs` assembles `RequestBlock` (D-030); 46 syntax unit tests pass, clippy clean.
 - [ ] M2-T6 File variables + Template parsing `{{var}}`, escaping
 - [ ] M2-T7 Diagnostics for syntax errors (never panic)
 - [ ] M1-T7b Test that tree-sitter grammar and Rust parser agree on request boundaries over the fixture corpus

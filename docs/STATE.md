@@ -1,8 +1,8 @@
 # STATE (keep under 60 lines; overwrite fields, don't append history)
-Last updated: 2026-11-27T18:10:00Z by OpenCode Agent
+Last updated: 2026-11-27T19:00:00Z by OpenCode Agent
 Current milestone: M2 - Parser (M0 tag `m0-done`, M1 tag `m1-done`; DOC-1 complete)
-Current task: M2-T5 - headers + body (raw, form, file include, multipart) (next; not started)
-Last green commit: c52f4b7 (M2-T3); M2-T4 changes verified and committed in this task
+Current task: M2-T6 - file variables + Template parsing `{{var}}`, escaping (next; not started)
+Last green commit: dbb50fc (M2-T4); M2-T5 changes verified and committed in this task
 Baseline: green for all locally runnable checks; wasm + cargo audit unverified locally
 
 ## Current task plan
@@ -14,14 +14,15 @@ Baseline: green for all locally runnable checks; wasm + cargo audit unverified l
 - M1-T4: runnables.scm with tag `http-request`; document tasks.json override (D-015/D-019). [done]
 - M1-T5: injections.scm for JSON/XML/GraphQL bodies based on Content-Type (D-020/D-021). [done]
 - M1-T6: brackets/indents + snippets (D-022/D-023); no folds.scm (unsupported by Zed). [done]
-- M1-T7: http-response language via second pinned grammar `http_message` (D-024). [done, uncommitted]
-- M1-T7b: compare tree-sitter and Rust request boundaries over fixtures. [moved to M2 by D-025; parser not yet implemented]
+- M1-T7: http-response language via second pinned grammar `http_message` (D-024). [done, commit ee3e657]
+- M1-T7b: compare tree-sitter and Rust request boundaries over fixtures. [moved to M2 by D-025; parser partly implemented in M2-T3]
 - M1-GATE: closed with query-level evidence; UI verification still pending a Zed install. [done]
-- M2-T1: byte↔UTF-16 `Span`/`Position`/`LineIndex` with emoji/CRLF tests (D-026). [done, uncommitted]
-- M2-T2: AST types with spans and documented representation details (D-027). [done, uncommitted]
-- M2-T3: line lexer + `split_blocks` on `###`, names/titles/directives (D-028). [done, uncommitted]
-- M2-T4: request line, methods (incl. custom), version and URL continuations (D-029). [done, uncommitted]
-- M2-T5: headers and body forms (raw/form/file include/multipart). [next]
+- M2-T1: byte↔UTF-16 `Span`/`Position`/`LineIndex` with emoji/CRLF tests (D-026). [done, commit 2da798f]
+- M2-T2: AST types with spans and documented representation details (D-027). [done, commit 18079ee]
+- M2-T3: line lexer + `split_blocks` on `###`, names/titles/directives (D-028). [done, commit c52f4b7]
+- M2-T4: request line, methods (incl. custom), version and URL continuations (D-029). [done, commit dbb50fc]
+- M2-T5: headers and body forms (raw/form/file include/multipart) (D-030). [done, uncommitted]
+- M2-T6: file variables and `\{{` escaping in templates. [next]
 
 ## Last verification (actual results, 2026-11-27)
 - `cargo check --workspace --all-targets` → clean.
@@ -36,7 +37,7 @@ Baseline: green for all locally runnable checks; wasm + cargo audit unverified l
 - `tree-sitter query` (v0.25.10, pinned grammar): highlights 38, outline 10, runnables 10, injections 12, indents 10 captures; brackets 6 on variables fixture; all exited 0 (D-021/D-023).
 - `extension.toml` + both language configs parse as TOML; snippet file parses as JSON with 7 entries.
 - `http_message` grammar (D-024): highlights/injections exit 0 on both response fixtures; 12/2 captures on `response.httpresp`, 6/2 on `response-sniffed.httpresp`.
-- `cargo test -p restclient-syntax` → 6 passed, 0 failed (M2-T1).
+- `cargo test -p restclient-syntax` → 46 passed, 0 failed (M2-T1…T5); clippy `-D warnings` clean.
 
 ## Blockers
 - None for local Rust checks.

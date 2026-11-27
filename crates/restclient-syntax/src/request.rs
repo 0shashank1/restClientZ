@@ -77,6 +77,23 @@ pub fn parse_request_line(source: &str, block: &Block) -> Option<RequestLine> {
     })
 }
 
+/// Returns the index of the first line after the request line and its URL
+/// continuations. Later passes start header parsing at this index.
+#[must_use = "request_headers_start is a line-index query"]
+pub fn request_headers_start(source: &str, block: &Block) -> Option<usize> {
+    let start = block
+        .lines
+        .iter()
+        .position(|line| line.kind == LineKind::Text)?;
+    let continuations = block
+        .lines
+        .iter()
+        .skip(start + 1)
+        .take_while(|line| is_continuation(source, line))
+        .count();
+    Some(start + 1 + continuations)
+}
+
 /// Recognises the fixed HTTP verbs from `prompt.md`; custom verbs are kept.
 fn known_method(token: &str) -> Option<Method> {
     match token.to_ascii_uppercase().as_str() {
