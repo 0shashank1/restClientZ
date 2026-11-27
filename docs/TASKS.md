@@ -21,6 +21,10 @@ Gate: CI skeleton present; all crates compile; wasm target builds (or is explici
 - [x] M0-GATE Confirm gate, tick with evidence
   - Evidence: all M0 tasks ticked; local `check`, `fmt --check`, `clippy -D warnings`, `test`, `doc`, `doc-test`, `deny check` green on 2026-11-27; wasm build and `cargo audit` explicitly unverified with reasons (D-006, STATE.md); CHANGELOG/ARCHITECTURE/HANDOFF refreshed; local tag `m0-done`.
 
+## Documentation (user-requested, cross-milestone)
+- [x] DOC-1 Complete user documentation: SYNTAX.md, SETTINGS.md, SECURITY.md, QA.md, README usage guide
+  - Evidence: five documents written from `prompt.md` §3–§9 with P0/P1/P2 and milestone status; every LSP setting has a default; security includes threat model and private reporting; Zed task/keymap syntax verified in D-015.
+
 ## M1 - Language support (grammar + queries + snippets)
 Gate: dev extension shows highlighting, outline, and a runnable ▶ per request.
 - [ ] M1-T1 Choose & pin tree-sitter HTTP grammar rev in extension.toml (DECISIONS entry)

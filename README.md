@@ -1,92 +1,210 @@
 # REST Client for Zed
 
-Write `.http` / `.rest` files, send requests from the editor, and inspect responses. Everything is Rust: a small WASM extension registers language support, a native language server provides editor features, and shared libraries implement parsing, variables and HTTP execution.
+Write `.http` / `.rest` files, send requests from the editor, and inspect responses — entirely in Rust. A small WASM extension registers the language with Zed; a native language server provides editor features and executes requests; shared crates implement parsing, variables and HTTP.
 
-Inspired by [Huachao/vscode-restclient](https://github.com/Huachao/vscode-restclient). This project is written from its documented behaviour and does not copy its source code.
+Inspired by [Huachao/vscode-restclient](https://github.com/Huachao/vscode-restclient). This project is written from documented behaviour and does not copy its source code.
 
-## Status
+> **Status: milestone M0 — scaffold and verified Zed facts.** The workspace, extension manifest, crate stubs, licenses and CI exist. The parser, HTTP executor, LSP features and CLI commands are not implemented yet. The usage steps below describe the target workflow; the "Available in" column tells you which milestone unlocks each step. Progress is tracked in [`docs/TASKS.md`](docs/TASKS.md) and [`docs/STATE.md`](docs/STATE.md).
 
-Milestone **M0** (workspace scaffold and verified Zed facts). Feature work starts at M1. See [`docs/TASKS.md`](docs/TASKS.md) for the checklist and [`docs/STATE.md`](docs/STATE.md) for current status.
+---
 
-## Repository layout
+## Contents
 
-- `src/lib.rs`, `extension.toml` — Zed WASM extension (language registration + LSP lookup)
-- `languages/` — tree-sitter grammars and editor queries (M1)
-- `crates/restclient-syntax` — pure `.http` parser, AST, spans, diagnostics (M2)
-- `crates/restclient-core` — pure variables, environments, response store (M3)
-- `crates/restclient-http` — transport trait, native HTTP engine (M4)
-- `crates/restclient-lsp` — native language server (M5+)
-- `crates/restclient-cli` — `restclient` CLI used by Zed tasks and CI (M4+)
-- `docs/` — architecture, decisions, settings, security and QA notes
+| Document | What it covers |
+|---|---|
+| This README | Install, configure, send your first request, CLI, known limitations |
+| [`docs/SYNTAX.md`](docs/SYNTAX.md) | Complete request syntax, variables, directives, auth, differences from VS Code REST Client |
+| [`docs/SETTINGS.md`](docs/SETTINGS.md) | Every user-visible setting with defaults, tasks and keybindings |
+| [`docs/SECURITY.md`](docs/SECURITY.md) | Threat model, redaction, file inclusion, TLS, vulnerability reporting |
+| [`docs/QA.md`](docs/QA.md) | Manual QA checklist for macOS, Linux and Windows |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | How the three tiers divide work |
+| [`docs/DECISIONS.md`](docs/DECISIONS.md) | Verified Zed API facts and design decisions |
+| [`CHANGELOG.md`](CHANGELOG.md) | User-facing changes |
 
-## Install for development
+---
 
-1. Install the language server on your `PATH`:
+## Features at a glance
 
-   ```sh
-   cargo install --path crates/restclient-lsp
-   ```
+| Area | P0 (MVP) | P1 (v1.0) | P2 (later) |
+|---|---|---|---|
+| Syntax | `###` blocks, comments, request line with URL continuation, headers, raw/JSON/XML/form/multipart bodies, file includes, named requests | GraphQL, cURL import | — |
+| Variables | File, environment, request (JSONPath/XPath), system variables, `\{{` escaping, cycle detection | Prompt variables via env/CLI | AAD/OIDC tokens |
+| Auth | Basic (auto base64), Bearer pass-through | Digest, AWS SigV4, client certs, custom CA | OAuth/AAD |
+| Responses | `.httpresp` documents, pretty-print, cookies, redirects, proxy, timeouts, size cap | Request history | Assertions |
+| Editor | Diagnostics, completion, document symbols, code lens, runnable ▶ | Hover, go-to-definition/references/rename, folding, code actions | Formatting, semantic tokens |
+| CLI | `send`, `curl`, `check`, `envs` | — | — |
 
-2. In Zed, open the Extensions view, choose **Install Dev Extension**, and select this repository directory.
-3. The extension currently requires `restclient-lsp` on `PATH`; automatic download with checksum verification arrives in M7.
+Priority definitions and the explicit non-goals (no webview, no pre-request scripts, no telemetry) are in `prompt.md` §3.
 
-## Zed settings
+---
+
+## Step-by-step
+
+### 1. Install the language server (Available in: M0 manual install, M7 automatic)
+
+Until automatic download lands in M7, install the native binaries on your `PATH`:
+
+```sh
+cargo install --path crates/restclient-lsp   # restclient-lsp
+cargo install --path crates/restclient-cli   # restclient
+```
+
+Alternatively, set `lsp.restclient-lsp.settings.binary.path` in Zed settings to an absolute path to the binary.
+
+### 2. Install the extension (Available in: M0)
+
+1. Open Zed's Extensions view.
+2. Choose **Install Dev Extension** and select this repository's root directory.
+3. Reload Zed. The extension registers the language **`HTTP (REST Client)`** and the `restclient-lsp` language server.
+
+The language is deliberately named `HTTP (REST Client)` rather than `HTTP` to avoid colliding with the already-published Zed `http` extension (`docs/DECISIONS.md#D-004`).
+
+### 3. Configure Zed (Available in: M0/M1)
+
+Add to your Zed `settings.json`:
 
 ```jsonc
 {
-  // "on" shows code lenses above requests; "menu" puts them in the code action menu.
-  "code_lens": "on",
+  "code_lens": "on",                         // "off" | "on" | "menu" — a string, not a boolean
+  "file_types": { "HTTP (REST Client)": ["http", "rest"] },
   "lsp": {
     "restclient-lsp": {
       "settings": {
+        "followRedirect": true,
+        "timeoutMs": 30000,
         "presentation": "document",
         "environments": {
           "$shared": { "version": "v1" },
-          "dev": { "host": "http://localhost:8080" }
+          "dev": { "host": "http://localhost:8080", "token": "dev-token" },
+          "prod": { "host": "https://api.example.com" }
         },
         "activeEnvironment": "dev"
       }
     }
-  },
-  "file_types": { "HTTP (REST Client)": ["http", "rest"] }
+  }
 }
 ```
 
-The language name is `HTTP (REST Client)` to avoid colliding with the already-published `http` extension.
+Keep `code_lens` off if you prefer the gutter ▶ runnable; it works with no LSP involvement. Every setting and default is documented in [`docs/SETTINGS.md`](docs/SETTINGS.md).
 
-## `.zed/tasks.json` fallback
+### 4. Write a request (Available in: M1 highlighting, M2 semantics)
 
-Works even with code lenses disabled:
+Create `demo.http`:
 
-```json
-[
-  {
-    "label": "REST: Send request",
-    "command": "restclient",
-    "args": ["send", "$ZED_FILE", "--line", "$ZED_ROW"],
-    "tags": ["http-request"],
-    "reveal": "always"
-  },
-  {
-    "label": "REST: Send all",
-    "command": "restclient",
-    "args": ["send", "$ZED_FILE", "--all"],
-    "reveal": "always"
-  }
-]
+```http
+@host = http://localhost:8080
+@version = v1
+
+### login
+# @name login
+POST {{host}}/api/{{version}}/login
+Content-Type: application/json
+
+{"user":"dev","pass":"secret"}
+
+### profile
+GET {{host}}/api/{{version}}/profile
+Authorization: Bearer {{login.response.body.$.token}}
 ```
 
-Bind a key to `task::Spawn` if you want a shortcut for "REST: Send request".
+See [`docs/SYNTAX.md`](docs/SYNTAX.md) for the full reference.
+
+### 5. Send it (Available in: M4 CLI, M6 LSP)
+
+Pick any of three paths:
+
+- **Gutter ▶** — a runnable from `runnables.scm`; works even with code lenses disabled.
+- **Code lens** — click `Send Request` above the request (needs `"code_lens": "on"` or `"menu"`).
+- **Task fallback** — run `task: spawn` and choose `REST: Send request`, or bind a key (see `docs/SETTINGS.md` §6).
+
+### 6. Read the response (Available in: M6)
+
+With the default `presentation: "document"`, the response is written to `.restclient/responses/<name-or-line>-<timestamp>.httpresp` and opened in Zed:
+
+```text
+HTTP/1.1 200 OK
+# duration: 123ms  size: 4.1KB  request: login
+content-type: application/json
+
+{ "token": "..." }
+```
+
+`message` shows a summary and path; `terminal` runs the CLI in Zed's terminal. Binary bodies are saved to a file, not dumped as text.
+
+### 7. Switch environments (Available in: M5/M8)
+
+Three equivalent ways:
+
+1. Code action: **Switch environment → `<name>`**.
+2. Set `activeEnvironment` in Zed settings.
+3. Add `# @env staging` to the `.http` file.
+
+### 8. Use the CLI (Available in: M4)
+
+```sh
+restclient send demo.http --line 7
+restclient send demo.http --name login --env dev --format json
+restclient send demo.http --all --output out/
+restclient curl demo.http --line 7          # print as cURL
+restclient check demo.http                  # CI-friendly: nonzero exit on errors
+restclient envs                             # list environments
+```
+
+`check` is suitable for CI; `send --fail-on-http-error` exits nonzero on 4xx/5xx. Full option list in `docs/SETTINGS.md` §8.
+
+---
+
+## Security
+
+Secrets are redacted from logs, history and response files; file includes are confined to the workspace; TLS verification is on by default. Read [`docs/SECURITY.md`](docs/SECURITY.md) before storing credentials in settings or `.http` files, and for private vulnerability reporting instructions.
+
+---
 
 ## Known limitations
 
-- Zed extensions have no webview or custom panel. Responses are opened as `.httpresp` documents; a terminal fallback uses the CLI.
-- `@prompt` variables cannot collect free-form text in Zed; use environment-provided values or CLI stdin.
-- "Copy as cURL" opens a scratch document containing the command; direct clipboard access is not exposed to Zed extensions.
-- Until M7, the extension does not download the language server automatically.
+- **No webview or custom panel.** Zed extensions cannot provide one, so responses are opened as `.httpresp` documents with `window/showDocument`, or shown as a message / terminal output (`docs/DECISIONS.md#D-008`).
+- **`@prompt` cannot collect free-form text in Zed.** Provide values through settings, `.env`, or CLI stdin (`docs/DECISIONS.md#D-010`).
+- **"Copy as cURL" opens a scratch document** rather than writing to the clipboard; the CLI prints to stdout (`docs/DECISIONS.md#D-011`).
+- **No status-bar environment picker.** Use a code action, setting, or directive (`prompt.md` §5.4).
+- **Automatic LSP download/checksum verification arrives in M7.** Until then, install the binary manually.
+- **M0 scaffold only:** parsing, execution, diagnostics and completion are not implemented yet.
 
-Current documentation: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) and [`docs/DECISIONS.md`](docs/DECISIONS.md). `SYNTAX.md`, `SETTINGS.md` and `SECURITY.md` are written with the features they document.
+---
+
+## Repository layout
+
+```text
+extension.toml, src/lib.rs     Zed WASM extension (language registration + LSP lookup)
+languages/                     Tree-sitter grammars and editor queries (M1)
+crates/restclient-syntax/      Pure .http parser, AST, spans, diagnostics (M2)
+crates/restclient-core/        Pure variables, environments, response store (M3)
+crates/restclient-http/        Transport trait, native HTTP engine (M4)
+crates/restclient-lsp/         Native language server (M5+)
+crates/restclient-cli/         restclient CLI (M4+)
+tests/fixtures/                .http corpora and snapshots
+docs/                          This documentation set
+.github/workflows/             ci.yml, audit.yml
+```
+
+---
+
+## Development
+
+Requires Rust 1.100.0 (pinned in `rust-toolchain.toml`) with the `wasm32-wasip2` target for extension builds.
+
+```sh
+cargo check --workspace --all-targets
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace
+cargo doc --workspace --no-deps
+cargo build --release --target wasm32-wasip2 -p restclient-ext
+```
+
+CI runs these on Linux, macOS and Windows (see `.github/workflows/ci.yml`). `cargo deny check` and `cargo audit` run in `audit.yml`. Local environment limitations are recorded honestly in `docs/STATE.md`.
+
+---
 
 ## License
 
-Licensed under either of [Apache License 2.0](LICENSE-APACHE) or [MIT](LICENSE-MIT), at your option.
+Licensed under either of [Apache License 2.0](LICENSE-APACHE) or [MIT](LICENSE-MIT), at your option. The Zed extension uses the same dual license, satisfying the [extension license requirements](https://zed.dev/docs/extensions/publishing/license-requirements.md).

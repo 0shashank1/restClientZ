@@ -15,6 +15,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - CI workflows: fmt/clippy, cross-OS tests, MSRV, wasm build, docs, fuzz smoke, coverage, scheduled audit/deny.
 - `docs/DECISIONS.md` answers to all six Zed API questions from `prompt.md` §13.
 
+### Added (user documentation)
+- `docs/SYNTAX.md`: full request syntax, variables, directives, auth and differences from VS Code REST Client.
+- `docs/SETTINGS.md`: every user-visible setting with defaults, tasks and verified keybinding syntax.
+- `docs/SECURITY.md`: threat model, redaction, file inclusion, TLS, storage and vulnerability reporting.
+- `docs/QA.md`: manual QA checklist across macOS, Linux and Windows.
+- `README.md`: step-by-step install/configure/send/response/CLI guide with milestone availability.
+
 ### Verified in M0
 
 - `cargo check --workspace --all-targets`, `cargo test --workspace`, `cargo doc --workspace --no-deps` clean.

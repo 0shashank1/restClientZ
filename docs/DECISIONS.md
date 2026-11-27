@@ -113,3 +113,11 @@ Alternatives: add an undocumented `license = "MIT OR Apache-2.0"` key (rejected:
 Consequences: none for M0; publishing prerequisites are satisfied by the license files.
 Verified (2026-11-27): `https://zed.dev/docs/extensions/developing-extensions.md` ("Directory Structure of a Zed Extension") and `https://zed.dev/docs/extensions/publishing/license-requirements.md`.
 Status: accepted.
+
+## D-015 Verified Zed task and keymap syntax for documentation (2026-11-27, by OpenCode Agent)
+Context: DOC-1 needed a verified keymap example for `task::Spawn` and the exact runnable-tag override behaviour.
+Decision: Document `["task::Spawn", { "task_name": "REST: Send request" }]` under `"context": "Workspace"`, and `tags: ["http-request"]` on the task template. Note that workspace `tasks.json` overrides language-provided tag bindings.
+Alternatives: a bare `task::Spawn` string (rejected: opens the picker instead of the named task); an unverified context name (rejected).
+Consequences: `docs/SETTINGS.md` §6 and `README.md` step 5 use these exact forms.
+Verified (2026-11-27): `https://zed.dev/docs/tasks.md` sections "Custom keybindings for tasks" and "Binding runnable tags to task templates", plus `https://zed.dev/docs/key-bindings.md` (keymap file format and binding syntax). Task variables `ZED_FILE`, `ZED_ROW`, `ZED_SYMBOL` are documented there.
+Status: accepted.

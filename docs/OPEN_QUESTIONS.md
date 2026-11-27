@@ -19,3 +19,6 @@ Zed renders `window/showMessageRequest` as a modal with action buttons and no te
 
 ## OQ-006 Real repository URL (needed before publishing, M7)
 `extension.toml` and `CHANGELOG.md` currently use the placeholder `https://github.com/example/restclientzed` because this repository has no remote. Replace it with the actual repository URL before publishing to the Zed extension registry.
+
+## OQ-007 Security contact (needed before publishing)
+`docs/SECURITY.md` currently directs private reports through the repository host's vulnerability-reporting flow. Provide a dedicated security email or reporting URL if a different channel is required.

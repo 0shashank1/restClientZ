@@ -1,0 +1,105 @@
+# QA
+
+Manual quality-assurance checklist.
+
+> **Status:** The M0 scaffold compiles but has no request execution yet (the LSP and CLI binaries are stubs). These checks become runnable as milestones land; record the milestone and platform when you execute them. Automated checks are in `.github/workflows/` (`ci.yml`, `audit.yml`).
+
+## How to use this checklist
+
+For each row, record `platform`, `Zed version`, `commit`, and `pass/fail` with a short note. Run the whole sheet on macOS, Linux and Windows before a release candidate. Failed rows should be linked to a task in `docs/TASKS.md`.
+
+---
+
+## 1. Installation
+
+| # | Check | Expected result | Status |
+|---|---|---|---|
+| 1.1 | `cargo install --path crates/restclient-lsp` on a clean machine | `restclient-lsp` builds and is on `PATH` | not run |
+| 1.2 | `cargo install --path crates/restclient-cli` | `restclient` builds and `--help` works | not run |
+| 1.3 | Zed → Extensions → **Install Dev Extension** → select repository root | Extension installs; shown as "Overridden by dev extension" if published version exists | not run |
+| 1.4 | Open a `.http` file | Language is `HTTP (REST Client)`; syntax highlighting active | not run |
+| 1.5 | Remove `restclient-lsp` from `PATH`, set `binary.path`, reload | LSP starts from the configured path (M0 behaviour) | not run |
+| 1.6 | Fresh machine, no LSP installed, M7 build | Extension downloads and verifies the LSP binary automatically | not run (M7) |
+
+## 2. Editor features
+
+| # | Check | Expected result | Status |
+|---|---|---|---|
+| 2.1 | Open a file with several `###` blocks | One symbol per request in the Outline panel | not run |
+| 2.2 | Place cursor in a request; inspect gutter | ▶ runnable appears per request (`runnables.scm`) | not run |
+| 2.3 | Set `"code_lens": "on"` and reload | `Send Request` / `Copy as cURL` lenses appear above requests | not run |
+| 2.4 | Set `"code_lens": "menu"` | Same commands available from the code-action menu | not run |
+| 2.5 | Leave `code_lens` off | Runnables and code actions still work | not run |
+| 2.6 | Type an unresolved `{{var}}` | Diagnostic appears; request is blocked by default | not run |
+| 2.7 | Create two requests with the same `# @name` | Duplicate-name diagnostic | not run |
+| 2.8 | Reference an unexecuted request variable | `NotYetExecuted` diagnostic with a "Run first" quick fix | not run |
+| 2.9 | Trigger completion after `{`, `$`, `.`, `:`, space | Methods, headers, variables offered | not run |
+| 2.10 | Hover a sensitive variable | Value is masked | not run |
+| 2.11 | Fold a request block | Only the folded block collapses | not run |
+
+## 3. Sending and responses
+
+| # | Check | Expected result | Status |
+|---|---|---|---|
+| 3.1 | Click ▶ on a GET request | `.httpresp` document opens with status, timing, size, headers, pretty body | not run |
+| 3.2 | Send a POST with JSON body | Server receives the body; response pretty-printed | not run |
+| 3.3 | Use `{{login.response.body.$.token}}` after running `login` | Value resolves from the stored response | not run |
+| 3.4 | Toggle `# @no-redirect` | Redirect not followed | not run |
+| 3.5 | Toggle `# @no-cookie-jar` | Cookie jar not read/written | not run |
+| 3.6 | Use `< ./file`, `<@ ./file`, `<@latin1 ./file` | Correct file bytes/processing | not run |
+| 3.7 | Send a binary/image response | Saved to file; text summary shown, no binary dump | not run |
+| 3.8 | Set `presentation` to `message` | Summary + path shown, no auto-open | not run |
+| 3.9 | Set `presentation` to `terminal` | CLI task prints formatted response in Zed terminal | not run |
+| 3.10 | Cancel an in-flight request | `restclient.cancel` stops it; progress ends | not run |
+| 3.11 | Send all requests | Each opens a response; ordering sensible | not run |
+| 3.12 | Rotate responses | Only the last `maxResponses` remain | not run |
+
+## 4. CLI
+
+| # | Command | Expected result | Status |
+|---|---|---|---|
+| 4.1 | `restclient send demo.http --line 7` | Response printed | not run |
+| 4.2 | `restclient send demo.http --name login --env dev --format json` | Named request with environment, JSON output | not run |
+| 4.3 | `restclient send demo.http --all --output out/` | One file per response | not run |
+| 4.4 | `restclient curl demo.http --line 7` | cURL command on stdout | not run |
+| 4.5 | `restclient check demo.http` (valid) | Exit 0 | not run |
+| 4.6 | `restclient check broken.http` (syntax error) | Exit nonzero with diagnostics | not run |
+| 4.7 | `restclient envs` | Lists `$shared` and named environments | not run |
+| 4.8 | `restclient send ... --fail-on-http-error` | Nonzero exit on 4xx/5xx | not run |
+
+## 5. Security spot checks
+
+| # | Check | Expected result | Status |
+|---|---|---|---|
+| 5.1 | Send a request with `Authorization` and open the response/history | Header redacted | not run |
+| 5.2 | Inspect Zed LSP log after a secret-bearing request | No secret present | not run |
+| 5.3 | Include `../../etc/passwd` via `<` | Rejected unless `allowExternalFiles = true` | not run |
+| 5.4 | Include a symlink pointing outside the workspace | Rejected | not run |
+| 5.5 | Disable TLS verification for a host | Warning diagnostic shown | not run |
+| 5.6 | Check `.restclient/responses/` permissions on Unix | Directories `0700`, files `0600` | not run |
+| 5.7 | Confirm no telemetry/network calls other than user requests and release downloads | None observed | not run |
+
+## 6. Platform matrix
+
+| Platform | Install | Highlight/outline | Runnable | Lens | Send | Response doc | CLI | Signed-off by |
+|---|---|---|---|---|---|---|---|---|
+| macOS | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ | |
+| Linux | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ | |
+| Windows | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ | ☐ | |
+
+## 7. Automated suite reference
+
+Run from the repository root before signing off:
+
+```sh
+cargo check --workspace --all-targets
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace
+cargo doc --workspace --no-deps
+cargo deny check
+cargo audit
+cargo build --release --target wasm32-wasip2 -p restclient-ext
+```
+
+See `docs/STATE.md` for checks that could not be run in a given environment; never mark them as passed without evidence.

@@ -1,0 +1,212 @@
+# SETTINGS
+
+Every user-visible setting, where it lives, and its default.
+
+> **Status:** This documents the settings **specified** in `prompt.md` §5.4, §5.5, §6 and §8. The language server is milestone **M5+** and the HTTP executor is **M4**; the M0 scaffold does not yet read these settings. Defaults come from the design spec; entries marked *not specified* have no default in the spec and will be fixed when the owning milestone lands.
+
+---
+
+## 1. Where settings live
+
+All REST Client behaviour is configured through Zed's `settings.json`, under the `restclient-lsp` language server entry:
+
+```jsonc
+{
+  "lsp": {
+    "restclient-lsp": {
+      "settings": {
+        // REST Client settings go here
+      }
+    }
+  }
+}
+```
+
+Zed forwards this object to the LSP through `workspace/configuration` (`prompt.md` §5.4). Two Zed-level settings also matter: `code_lens` and `file_types` (section 2).
+
+**Environment precedence** (highest first), from `prompt.md` §5.2:
+
+1. LSP configuration (`lsp.restclient-lsp.settings.environments` in Zed `settings.json`)
+2. `.zed/restclient.env.json` in the workspace
+3. `.env` in the workspace
+
+`$shared` is merged into every named environment; the named environment wins on conflicts. Files are hot-reloaded when Zed reports `workspace/didChangeWatchedFiles`.
+
+---
+
+## 2. Zed editor settings
+
+| Setting | Type | Default | Status | Description |
+|---|---|---|---|---|
+| `code_lens` | `"off" \| "on" \| "menu"` | `"off"` | Verified (`D-003`) | Enables LSP code lenses (`Send Request`, `Copy as cURL`, etc.) above requests. Use `"on"` to show them inline, or `"menu"` to place them in the code-action menu. Runnables and code actions remain available when off. |
+| `file_types` | object | none | P0 | Map the language to file suffixes: `"HTTP (REST Client)": ["http", "rest"]`. |
+| `lsp.restclient-lsp.settings.binary.path` | string | none | M0 | Override the path to the `restclient-lsp` binary. Resolution order: this setting → `worktree.which("restclient-lsp")` → (M7) cached download. |
+
+`code_lens` is a **string**, not a boolean — `true` is not valid in current Zed (`D-003`).
+
+---
+
+## 3. LSP settings
+
+All keys below belong inside `lsp.restclient-lsp.settings`.
+
+### 3.1 Request execution
+
+| Setting | Type | Default | Status | Description |
+|---|---|---|---|---|
+| `followRedirect` | boolean | `true` | P0 | Follow HTTP redirects. Per-request override: `# @no-redirect`. |
+| `timeoutMs` | number | `30000` | P0 | Total timeout in milliseconds. `0` means no timeout. |
+| `defaultHeaders` | object | `{}` | P0 | Headers added to every request. |
+| `proxy` | string | none | P0 | Explicit proxy URL. Falls back to `http_proxy` / `https_proxy` environment variables. |
+| `excludeHostsForProxy` | array of strings | `[]` | P0 | Hosts that bypass the proxy. |
+| `rejectUnauthorized` | boolean | `true` | P0 | Verify TLS certificates. Disabling is explicit, per-host, and emits a visible warning diagnostic. |
+| `certificates` | object | `{}` | P1 | Per-host client certificates (PEM/PFX) and extra CA files. |
+
+### 3.2 Cookies and history
+
+| Setting | Type | Default | Status | Description |
+|---|---|---|---|---|
+| `rememberCookies` | boolean | `true` | P0 | Persist a cookie jar per workspace. Per-request override: `# @no-cookie-jar`. |
+| `historyEnabled` | boolean | not specified | P1 | Record bounded request history with secret redaction. |
+
+### 3.3 Variables and environments
+
+| Setting | Type | Default | Status | Description |
+|---|---|---|---|---|
+| `environments` | object | `{}` | P0 | Named environments; `$shared` is merged into each one. |
+| `activeEnvironment` | string | none | P0 | Currently selected environment. Can also be changed by a code action or `# @env <name>`. |
+| `autoRunDependencies` | boolean | `false` | P0 | Automatically run a named request referenced by a request variable when it has not been run yet. |
+| `unresolvedVariables` | `"block" \| "warn"` | `"block"` | P0 | Block sending when a variable cannot be resolved, or only warn. |
+
+### 3.4 Response presentation
+
+| Setting | Type | Default | Status | Description |
+|---|---|---|---|---|
+| `presentation` | `"auto" \| "document" \| "message" \| "terminal"` | `"auto"` | P0 | Strategy for showing a response. `document` writes a `.httpresp` file and opens it with `window/showDocument`; `message` shows a summary and path; `terminal` uses the CLI via a Zed task. Auto picks the first available. |
+| `responseDir` | string | `.restclient/responses` | P0 | Directory for generated response files, relative to the workspace root. |
+| `maxResponses` | number | `5` | P0 | Number of recent responses kept per request; older files are rotated out. |
+| `maxBodyBytes` | number | `52428800` (50 MB) | P0 | Maximum response body size. Larger bodies are truncated with a notice. |
+
+### 3.5 Security and files
+
+| Setting | Type | Default | Status | Description |
+|---|---|---|---|---|
+| `allowExternalFiles` | boolean | `false` | P0 | Allow `< ./file` includes to reference paths outside the workspace. Symlink escapes are rejected unless this is enabled. |
+| `confirmHosts` | boolean | `false` | P1 | Prompt before first-time contact with a host (SSRF-like protection for untrusted `.http` files). |
+| Unredacted history opt-in | boolean | off | P1 | Explicit opt-in to storing unredacted secrets in history. The exact key will be fixed when history lands in M9; keep the default off. |
+
+See `SECURITY.md` for the threat model behind these settings.
+
+---
+
+## 4. Per-request overrides
+
+Directives in the `.http` file override settings for a single request:
+
+| Directive | Overrides | Status |
+|---|---|---|
+| `# @no-redirect` | `followRedirect` | P0 |
+| `# @no-cookie-jar` | `rememberCookies` | P0 |
+| `# @env <name>` | `activeEnvironment` (file-level) | P0 |
+| `# @prompt <var> [description]` | Supplies a prompt-style variable | P1 — see `SYNTAX.md` §4 for the Zed limitation |
+
+---
+
+## 5. Complete settings example
+
+Adapted from `prompt.md` §8 with the verified `code_lens` value and collision-free language name:
+
+```jsonc
+// ~/.config/zed/settings.json (macOS/Linux)
+// %APPDATA%/Zed/settings.json (Windows)
+{
+  "code_lens": "on",
+  "file_types": {
+    "HTTP (REST Client)": ["http", "rest"]
+  },
+  "lsp": {
+    "restclient-lsp": {
+      "settings": {
+        "followRedirect": true,
+        "timeoutMs": 30000,
+        "presentation": "document",
+        "responseDir": ".restclient/responses",
+        "maxResponses": 5,
+        "maxBodyBytes": 52428800,
+        "unresolvedVariables": "block",
+        "autoRunDependencies": false,
+        "allowExternalFiles": false,
+        "environments": {
+          "$shared": { "version": "v1" },
+          "dev": { "host": "http://localhost:8080", "token": "dev-token" },
+          "prod": { "host": "https://api.example.com" }
+        },
+        "activeEnvironment": "dev"
+      }
+    }
+  }
+}
+```
+
+Do not put real production secrets in `settings.json` — use `$processEnv`, `$dotenv`, or an untracked environment file (`SECURITY.md`).
+
+---
+
+## 6. Tasks and keybindings (fallback)
+
+Zed runnables give a gutter ▶ per request without code lenses. To customise the command behind the `http-request` tag, add `.zed/tasks.json` to your workspace:
+
+```json
+[
+  {
+    "label": "REST: Send request",
+    "command": "restclient",
+    "args": ["send", "$ZED_FILE", "--line", "$ZED_ROW"],
+    "tags": ["http-request"],
+    "reveal": "always"
+  },
+  {
+    "label": "REST: Send all",
+    "command": "restclient",
+    "args": ["send", "$ZED_FILE", "--all"],
+    "reveal": "always"
+  }
+]
+```
+
+Bind a shortcut to the task in `keymap.json` (verified syntax from `https://zed.dev/docs/tasks.md#custom-keybindings-for-tasks`):
+
+```json
+[
+  {
+    "context": "Workspace",
+    "bindings": {
+      "alt-r": ["task::Spawn", { "task_name": "REST: Send request" }]
+    }
+  }
+]
+```
+
+`$ZED_FILE` (absolute path) and `$ZED_ROW` (current line) are Zed-provided task variables. Quote path variables via `args` — do not embed `$ZED_FILE` unquoted inside a shell command string if paths may contain spaces.
+
+---
+
+## 7. Environment variables
+
+| Variable | Status | Description |
+|---|---|---|
+| `RESTCLIENT_LOG` | P0 | Log level for the native language server (via `tracing`). Logs go to stderr / Zed's LSP log, never stdout. |
+| `http_proxy`, `https_proxy` | P0 | Proxy fallback when `proxy` is not set. |
+
+---
+
+## 8. CLI options
+
+The CLI mirrors the LSP settings where relevant. Full command reference is in `README.md` §"Command line".
+
+| Command | Key options |
+|---|---|
+| `restclient send <file>` | `--line N`, `--name NAME`, `--all`, `--env NAME`, `--format pretty\|raw\|json`, `--output PATH`, `--no-color`, `--fail-on-http-error` |
+| `restclient curl <file>` | `--line N` — print the request as cURL |
+| `restclient check <file>` | Parse and report diagnostics; nonzero exit on errors (CI-friendly) |
+| `restclient envs` | List available environments |
