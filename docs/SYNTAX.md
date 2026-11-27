@@ -194,7 +194,8 @@ Values from `$processEnv` / `$dotenv`, and any variable whose name matches `(?i)
 ### 5.5 Escaping and unresolved variables
 
 - Write `\{{` for a literal `{{` that must not be interpolated.
-- By default an unresolved variable is a diagnostic **and the request is blocked from sending**. Set `unresolvedVariables` to `warn` to allow sending with a warning (`SETTINGS.md`).
+- Lookup precedence is prompt value (P1) → request-variable expression → file variable → active environment → `$shared` → system variable. A prompt value can therefore override a saved request variable, and a file variable can override an environment value (D-046).
+- By default an unresolved variable is a diagnostic **and the request is blocked from sending**. Set `unresolvedVariables` to `warn` to allow sending with a warning (`SETTINGS.md`); interpolation substitutes an empty string, but diagnostics and hard errors (cycles, invalid paths, unexecuted dependencies) are unchanged.
 
 ---
 

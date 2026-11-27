@@ -119,6 +119,15 @@ pub fn parse_request_variable(expression: &str) -> Result<RequestVariable, Resol
     Ok(variable)
 }
 
+/// Returns true when an expression has request-variable syntax.
+///
+/// The resolver uses this to route `{{login.response.body.$.token}}` to the
+/// lazy store lookup before trying file variables and environments.
+#[must_use]
+pub(crate) fn is_request_variable(expression: &str) -> bool {
+    expression.contains(".response.") || expression.contains(".request.")
+}
+
 /// Resolves a parsed request variable against the response store.
 ///
 /// # Errors

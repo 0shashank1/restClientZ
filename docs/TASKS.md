@@ -91,7 +91,8 @@ Gate: resolver fully tested, cycle detection, masking; pure crate verified.
 - [x] M3-T5c XPath extraction for XML bodies (`//item/@id`) using a maintained XML tree crate + documented subset
   - Evidence: pinned `xmloxide = =0.6.0` with `default-features = false`; `BodySelector::XPath` validated at parse time and evaluated lazily with XPath 1.0 node-set/scalar semantics (D-045). Four new unit tests cover attributes, element text, scalar functions, secret masking and typed errors; 48 core tests pass and the full workspace suite is green.
   - Split note: M3-T5 was larger than one focused session (D-042 follow-up); split on 2026-11-28 before starting. Original acceptance is covered by T5a–T5c together; whole-body `*` landed in T5b.
-- [ ] M3-T6 Resolver integration: precedence, unresolved-variable policy, masking
+- [x] M3-T6 Resolver integration: precedence, unresolved-variable policy, masking
+  - Evidence: unified `Resolver` covers prompt → request-variable → file variable → active environment → `$shared` → system precedence; `UnresolvedPolicy` maps `block`/`warn`, `resolve` stays strict for diagnostics, and sensitivity is preserved across layers (D-046). Six new tests cover precedence, lazy store lookups, masking and both policies; 54 core tests pass and the full workspace suite is green.
 - [ ] M3-T7 Variable-interpolation fuzz target and resolver proptest invariants
 - [ ] M3-GATE
   - Acceptance: all P0 variable forms resolve or produce a typed diagnostic; cycles never hang; secrets masked; `restclient-core` stays pure; full suite and both deny checks green.

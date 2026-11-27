@@ -21,7 +21,7 @@ pub use error::ResolveError;
 pub use request_var::{
     parse_request_variable, resolve_request_variable, BodySelector, RequestVariable, Side,
 };
-pub use resolver::Resolver;
+pub use resolver::{Resolver, UnresolvedPolicy};
 pub use response::{
     HeaderSnapshot, RequestSnapshot, ResponseSnapshot, ResponseStore, DEFAULT_MAX_RESPONSES,
 };
