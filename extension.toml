@@ -6,6 +6,12 @@ schema_version = 1
 authors = ["REST Client contributors"]
 repository = "https://github.com/example/restclientzed"
 
+# Grammar for editor highlighting only; request semantics come from the Rust
+# parser in restclient-syntax. Pinned per DECISIONS.md#D-012.
+[grammars.http]
+repository = "https://github.com/rest-nvim/tree-sitter-http"
+rev = "e061995f0caf2fa30f68fa1fdf2c08bcbd4629a8"
+
 [language_servers.restclient-lsp]
 name = "REST Client Language Server"
 languages = ["HTTP (REST Client)"]

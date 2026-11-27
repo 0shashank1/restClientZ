@@ -121,3 +121,11 @@ Alternatives: a bare `task::Spawn` string (rejected: opens the picker instead of
 Consequences: `docs/SETTINGS.md` §6 and `README.md` step 5 use these exact forms.
 Verified (2026-11-27): `https://zed.dev/docs/tasks.md` sections "Custom keybindings for tasks" and "Binding runnable tags to task templates", plus `https://zed.dev/docs/key-bindings.md` (keymap file format and binding syntax). Task variables `ZED_FILE`, `ZED_ROW`, `ZED_SYMBOL` are documented there.
 Status: accepted.
+
+## D-016 Verified extension.toml grammar declaration syntax (2026-11-27, by OpenCode Agent)
+Context: M1-T1 needed the exact Zed manifest syntax for registering a tree-sitter grammar.
+Decision: Use `[grammars.http]` with `repository` and `rev` fields in `extension.toml`. `languages/http/config.toml` (M1-T2) must declare `grammar = "http"` to match this registration name.
+Alternatives: a `file://` repository (rejected: not reproducible for users); a branch or tag instead of an exact commit (rejected: prompt.md requires a pinned rev).
+Consequences: the grammar name `http` is also used by the published Zed `http` extension, but both point to the same repository and commit, so the grammar content is identical; our language name remains `HTTP (REST Client)` (D-004).
+Verified (2026-11-27): `https://zed.dev/docs/extensions/languages.md`, "Grammar" section (`[grammars.gleam] repository = ... rev = "<sha>"`) and "Language Metadata" section (`config.toml` `grammar` must name a registered grammar).
+Status: accepted.

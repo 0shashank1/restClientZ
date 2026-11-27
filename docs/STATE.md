@@ -1,14 +1,15 @@
 # STATE (keep under 60 lines; overwrite fields, don't append history)
 Last updated: 2026-11-27T16:42:34Z by OpenCode Agent
-Current milestone: M0 complete (tag `m0-done`); documentation task DOC-1 complete
-Current task: M1-T1 - Pin tree-sitter HTTP grammar (next; not started)
-Last green commit: 083d356 (M0-GATE); DOC-1 changes verified and committed in this task
+Current milestone: M1 - Language support (M0 complete, tag `m0-done`; DOC-1 complete)
+Current task: M1-T2 - languages/http/config.toml + highlights.scm (next; not started)
+Last green commit: 4e21048 (DOC-1); M1-T1 changes verified and committed in this task
 Baseline: green for all locally runnable checks; wasm + cargo audit unverified locally
 
 ## Current task plan
 - M0-T1 … M0-T7 and M0-GATE: done, committed individually (see git log).
 - DOC-1: complete user documentation (SYNTAX, SETTINGS, SECURITY, QA, README). [done]
-- M1: M1-T1 grammar pin is already decided (D-012); then queries/snippets and M1-GATE.
+- M1-T1: pin tree-sitter HTTP grammar in extension.toml. [done, uncommitted]
+- M1-T2: create languages/http/config.toml + highlights.scm (grammar name must be `http`, D-016). [in progress]
 
 ## Last verification (actual results, 2026-11-27)
 - `cargo check --workspace --all-targets` → clean.

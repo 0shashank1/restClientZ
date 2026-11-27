@@ -27,7 +27,8 @@ Gate: CI skeleton present; all crates compile; wasm target builds (or is explici
 
 ## M1 - Language support (grammar + queries + snippets)
 Gate: dev extension shows highlighting, outline, and a runnable ▶ per request.
-- [ ] M1-T1 Choose & pin tree-sitter HTTP grammar rev in extension.toml (DECISIONS entry)
+- [x] M1-T1 Choose & pin tree-sitter HTTP grammar rev in extension.toml (DECISIONS entry)
+  - Evidence: `[grammars.http]` pins `rest-nvim/tree-sitter-http` at `e061995f0caf2fa30f68fa1fdf2c08bcbd4629a8`; exact manifest syntax verified in D-016; TOML parses; host checks green.
 - [ ] M1-T2 languages/http/config.toml + highlights.scm
 - [ ] M1-T3 outline.scm (requests, @name)
 - [ ] M1-T4 runnables.scm emitting tag `http-request`; document tasks.json
