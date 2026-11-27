@@ -127,8 +127,9 @@ Gate: integration tests vs local server pass; CLI works from tasks.json.
 - [x] M4-T9 CLI end-to-end integration tests vs local server.
   - Acceptance: `send --line`, `--name`, `--all`, `--format`, `--env`, `--output`; tasks.json-style invocation (`send "$ZED_FILE" --line "$ZED_ROW"`) works; `check` exits nonzero on diagnostics; integration tests pass.
   - Evidence: `crates/restclient-cli/tests/cli_e2e.rs` spawns the built binary against a wiremock server in 6 tests: line/name/all selection, JSON/raw/pretty formats, `--env`, stdout and `--output` file/directory, absolute-path `$ZED_FILE` + 1-based `$ZED_ROW` argv, `check` exit 3 with diagnostics, `--fail-on-http-error` exit 4, and redacted cURL output. Full check/fmt/clippy/tests/doc-tests/docs/deny(root+fuzz)/audit green.
-- [ ] M4-GATE
+- [x] M4-GATE
   - Acceptance: all M4 tasks ticked; integration tests vs local server pass; CLI works from tasks.json; clean clone passes full suite, both deny checks and audit; no secrets in logs/response files.
+  - Evidence: M4-T0…T9 are ticked. `crates/restclient-cli/tests/cli_e2e.rs` passes 6 wiremock-backed tests at commit `60d946f`, including tasks.json-style absolute-path + 1-based `$ZED_ROW` argv and exit codes 3/4. Redaction is locked by HTTP formatter/cURL snapshots and CLI e2e assertions (`Authorization`, `Set-Cookie`, URL credentials/query secrets and JSON fields render as `***`). A clean `git clone .` at `60d946f` passed check, fmt, clippy `-D warnings`, workspace tests (19 CLI unit + 6 CLI e2e + 54 core unit + 4 core proptest + 35 http unit + 11 transport integration + 5 format integration + 3 curl integration + 64 syntax + 3 snapshot + 2 syntax proptest + 1 boundary; 0 failed), doc-tests, docs, root + fuzz `deny check` and `cargo audit` (281 locked crates, no vulnerabilities). First clean-clone attempt failed only because `/tmp` ran out of space while linking a fresh 2.4 GB target; rerun with the shared on-disk target directory passed. Locally unverified: WASM build, Zed UI, GitHub Actions, nightly fuzz smoke and real proxy/TLS endpoints.
 
 ## M5 - LSP base
 Gate: LSP transcript tests pass for sync, diagnostics, symbols, folding.
