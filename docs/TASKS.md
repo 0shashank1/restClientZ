@@ -52,7 +52,8 @@ Gate: all P0 syntax parsed; proptest + fuzz smoke clean; snapshot corpus committ
   - Evidence: `crates/restclient-syntax/src/ast.rs` defines `Document`, `Item`, `FileVar`, `RequestBlock`, `Directive`, `Method`, `Header`, `Template`/`TemplatePart`/`VarRef`, `Body`/`Field`/`Part`, all with spans and documented deviations (D-027); four unit tests pass; clippy clean.
 - [x] M2-T3 Block splitter on `###` + comment/directive lexing
   - Evidence: `lexer.rs` classifies lines and parses `#`/`// @directives` with argument spans; `block.rs` splits on `###` with contiguous spans, names and titles (D-028); 20 unit tests pass; clippy clean.
-- [ ] M2-T4 Request line + multi-line URL continuation
+- [x] M2-T4 Request line + multi-line URL continuation
+  - Evidence: `request.rs` parses explicit/implicit methods, custom verbs, trailing `HTTP/x.y` versions and `?`/`&`/whitespace continuations with byte spans; `template.rs` splits `{{vars}}`; 30 unit tests pass (D-029); clippy clean.
 - [ ] M2-T5 Headers + body (raw, form, file include, multipart)
 - [ ] M2-T6 File variables + Template parsing `{{var}}`, escaping
 - [ ] M2-T7 Diagnostics for syntax errors (never panic)

@@ -11,11 +11,15 @@ mod ast;
 mod block;
 mod lexer;
 mod position;
+mod request;
+mod template;
 
 pub use ast::{
     Body, Directive, DirectiveKind, Document, Field, FileVar, Header, Item, Method, Part,
-    RequestBlock, Spanned, Template, TemplatePart, VarRef,
+    RequestBlock, RequestLine, Spanned, Template, TemplatePart, VarRef,
 };
 pub use block::{split_blocks, Block};
 pub use lexer::{lex_lines, line_text, separator_title, Line, LineKind};
 pub use position::{LineIndex, Position, Span};
+pub use request::parse_request_line;
+pub use template::parse_template;

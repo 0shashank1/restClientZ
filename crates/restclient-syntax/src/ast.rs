@@ -97,6 +97,19 @@ impl RequestBlock {
     }
 }
 
+/// The parsed first line of a request, including URL continuations.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RequestLine {
+    /// Span from the request line to the last continuation line.
+    pub span: Span,
+    /// HTTP method; GET when the line starts with a URL.
+    pub method: Spanned<Method>,
+    /// Target URL, with continuation lines appended without separators.
+    pub target: Spanned<Template>,
+    /// Explicit `HTTP/1.1`-style version, when present.
+    pub version: Option<Spanned<String>>,
+}
+
 /// A request-level `# @directive` (or `// @directive`).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Directive {

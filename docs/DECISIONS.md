@@ -223,3 +223,11 @@ Alternatives: regex splitting (rejected: no byte spans); using tree-sitter from 
 Consequences: M2-T4…T7 consume `Block::lines`; M1-T7b can compare `Block::span` with grammar regions. Unknown directive names stay ordinary comments until diagnostics arrive in M2-T7.
 Verified (2026-11-27): 20 `restclient-syntax` unit tests pass, covering LF/CRLF, emoji separator titles, directive spans, contiguous block spans and empty input; clippy `-D warnings` clean.
 Status: accepted.
+
+## D-029 Request-line and URL-continuation semantics (2026-11-27, by OpenCode Agent)
+Context: M2-T4 had to turn a block's first text line into method/target/version while preserving byte spans.
+Decision: Recognised verbs map to `Method`; a first token that looks like a target (`http://`, `/`, `{{`, `?`) implies GET; any other first token is kept as `Method::Custom`. A trailing `HTTP/<digits>[.<digits>]` token is the version. Lines immediately after the request line that start with `?`, `&` or whitespace continue the URL and are concatenated without separators; a blank line, comment or header stops continuation. `RequestLine::span` covers the request and continuation lines; the target span excludes the version and line endings. Unmatched `{{` stays literal until M2-T7 diagnostics.
+Alternatives: split the request line only on whitespace (rejected: breaks templates with spaces such as `{{$randomInt 1 10}}`); let tree-sitter decide (rejected: architecture invariant 7).
+Consequences: M2-T5 consumes the remaining lines as headers/body; M2-T6 extends `parse_template` with `\{{` escaping; M1-T7b can compare request boundaries via block spans.
+Verified (2026-11-27): 30 `restclient-syntax` unit tests pass, including implicit GET, custom verbs, versions, variables, CRLF/emoji, indented and `?`/`&` continuations, and comment-only blocks; clippy `-D warnings` clean.
+Status: accepted.
