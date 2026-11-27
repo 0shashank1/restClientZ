@@ -124,8 +124,9 @@ Gate: integration tests vs local server pass; CLI works from tasks.json.
 - [x] M4-T8 CLI command structure (`clap`) and core commands.
   - Acceptance: `send`, `curl`, `check`, `envs` with flags from `prompt.md` §5.5; documented exit codes; environment loading from settings/JSON/`.env`; `--output`, `--no-color`, `--fail-on-http-error`; argument-parsing unit tests.
   - Evidence: `restclient-cli` implements all four commands with `clap`; `cli.rs` owns flags/exit codes, `settings.rs` merges Zed settings → env JSON → `.env`, `runtime.rs` supplies system variables, `commands.rs` handles selection and dispatch. 19 unit tests cover argv, conflicts, formats, settings shapes, dotenv, merge precedence and selection. Exit codes 0/1/2/3/4 documented in SETTINGS §8 and README; manual smoke against a local server verified all commands and codes 3/4. Full check/fmt/clippy/tests/doc-tests/docs/deny(root+fuzz)/audit green; D-053 records the design.
-- [ ] M4-T9 CLI end-to-end integration tests vs local server.
+- [x] M4-T9 CLI end-to-end integration tests vs local server.
   - Acceptance: `send --line`, `--name`, `--all`, `--format`, `--env`, `--output`; tasks.json-style invocation (`send "$ZED_FILE" --line "$ZED_ROW"`) works; `check` exits nonzero on diagnostics; integration tests pass.
+  - Evidence: `crates/restclient-cli/tests/cli_e2e.rs` spawns the built binary against a wiremock server in 6 tests: line/name/all selection, JSON/raw/pretty formats, `--env`, stdout and `--output` file/directory, absolute-path `$ZED_FILE` + 1-based `$ZED_ROW` argv, `check` exit 3 with diagnostics, `--fail-on-http-error` exit 4, and redacted cURL output. Full check/fmt/clippy/tests/doc-tests/docs/deny(root+fuzz)/audit green.
 - [ ] M4-GATE
   - Acceptance: all M4 tasks ticked; integration tests vs local server pass; CLI works from tasks.json; clean clone passes full suite, both deny checks and audit; no secrets in logs/response files.
 
