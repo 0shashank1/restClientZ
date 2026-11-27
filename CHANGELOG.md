@@ -72,6 +72,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - CLI with `send`, `curl`, `check` and `envs`; environment loading from Zed settings/JSON/`.env`, documented exit codes (0/1/2/3/4), `--output`, `--no-color` and `--fail-on-http-error` (M4-T8, D-053).
 - Six end-to-end CLI tests against a local server covering all selection flags, formats, output files, tasks.json-style argv and exit codes (M4-T9).
 
+### Verified in M4
+- Clean clone at `60d946f` passed check, fmt, clippy `-D warnings`, full workspace tests (0 failed), doc-tests, docs, root + fuzz `deny check` and `cargo audit` (281 locked crates, no vulnerabilities).
+- 11 wiremock transport tests and 6 CLI end-to-end tests cover local HTTP execution, redirects, cookies, cancellation, body caps, all selection flags, formats, output files, tasks.json-style argv and exit codes 3/4.
+- Sensitive headers, URL credentials/query fields and JSON/form fields are asserted redacted in formatter snapshots, cURL snapshots and CLI e2e tests.
+- Nightly fuzz smoke, WASM build, Zed UI, GitHub Actions and real proxy/TLS endpoints remain CI-only in this environment.
+
 ### Verified in M3
 - Clean clone of `078018c` passed check, fmt, clippy `-D warnings`, workspace tests (58 core), doc-tests, docs, root + fuzz `deny check` and `cargo audit`.
 - Cycle detection, precedence, typed diagnostics and masking are covered by unit tests, four `proptest` invariants and two fuzz targets; `restclient-core` remains pure and unsafe-free.
