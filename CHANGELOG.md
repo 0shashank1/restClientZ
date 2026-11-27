@@ -36,6 +36,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `cargo deny check`: `advisories ok, bans ok, licenses ok, sources ok` (two duplicate-version warnings).
 - WASM build not verified locally: `wasm32-wasip2` target is not installed; CI job added.
 
+### Added (M2 - parser)
+- `restclient-syntax` now exposes byte `Span`, LSP `Position` and `LineIndex` for UTF-16 conversion, with emoji/CRLF-safe clamping (D-026).
+
 ### Verified in M1
 - All eight query files compile and match their fixtures with `tree-sitter-cli 0.25.10` (counts in `docs/QA.md` §7; D-021/D-023/D-024).
 - `extension.toml` and both language configs parse as TOML; the snippet file parses as JSON with seven entries.

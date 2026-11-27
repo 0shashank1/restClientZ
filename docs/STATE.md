@@ -1,8 +1,8 @@
 # STATE (keep under 60 lines; overwrite fields, don't append history)
 Last updated: 2026-11-27T18:10:00Z by OpenCode Agent
 Current milestone: M2 - Parser (M0 tag `m0-done`, M1 tag `m1-done`; DOC-1 complete)
-Current task: M2-T1 - Span/Position utilities (next; not started)
-Last green commit: 726cefa (M1-T7b move); M1-GATE changes verified and committed in this task
+Current task: M2-T2 - AST types (next; not started)
+Last green commit: 5840956 (M1-GATE); M2-T1 changes verified and committed in this task
 Baseline: green for all locally runnable checks; wasm + cargo audit unverified locally
 
 ## Current task plan
@@ -17,7 +17,8 @@ Baseline: green for all locally runnable checks; wasm + cargo audit unverified l
 - M1-T7: http-response language via second pinned grammar `http_message` (D-024). [done, uncommitted]
 - M1-T7b: compare tree-sitter and Rust request boundaries over fixtures. [moved to M2 by D-025; parser not yet implemented]
 - M1-GATE: closed with query-level evidence; UI verification still pending a Zed install. [done]
-- M2-T1: byte↔UTF-16 Span/Position utilities with emoji/CRLF tests. [next]
+- M2-T1: byte↔UTF-16 `Span`/`Position`/`LineIndex` with emoji/CRLF tests (D-026). [done, uncommitted]
+- M2-T2: AST types from prompt.md §5.1 (Document, Item, RequestBlock, Template, Body). [next]
 
 ## Last verification (actual results, 2026-11-27)
 - `cargo check --workspace --all-targets` → clean.
@@ -32,6 +33,7 @@ Baseline: green for all locally runnable checks; wasm + cargo audit unverified l
 - `tree-sitter query` (v0.25.10, pinned grammar): highlights 38, outline 10, runnables 10, injections 12, indents 10 captures; brackets 6 on variables fixture; all exited 0 (D-021/D-023).
 - `extension.toml` + both language configs parse as TOML; snippet file parses as JSON with 7 entries.
 - `http_message` grammar (D-024): highlights/injections exit 0 on both response fixtures; 12/2 captures on `response.httpresp`, 6/2 on `response-sniffed.httpresp`.
+- `cargo test -p restclient-syntax` → 6 passed, 0 failed (M2-T1).
 
 ## Blockers
 - None for local Rust checks.

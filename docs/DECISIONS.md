@@ -200,3 +200,11 @@ Decision: Keep the permanent ID `M1-T7b`, but move its checkbox into the M2 list
 Alternatives: implement the M2 block splitter early (rejected: violates milestone ordering); close M1-GATE with an unchecked task (rejected: gate must be truthful).
 Consequences: M2-GATE must not close until M1-T7b passes. No code impact.
 Status: accepted.
+
+## D-026 UTF-16 position conversion semantics (2026-11-27, by OpenCode Agent)
+Context: M2-T1 introduced byte↔LSP position conversion. UTF-16 offsets cannot address half a surrogate pair, and CRLF line endings have no LSP character position of their own.
+Decision: `LineIndex` precomputes line-start byte offsets once per document. Byte offsets clamp down to the preceding UTF-8 char boundary; LSP positions inside a surrogate pair clamp to the start of that character; positions past a line end clamp to the line's content end. `line_byte_range` excludes both `\r` and `\n`. A trailing newline produces one final empty line.
+Alternatives: per-character offset map (rejected: unnecessary memory); using `tower-lsp`'s configurable encoding (rejected: our contract is fixed UTF-16 per prompt.md §5.1).
+Consequences: parser spans must stay on char boundaries; M2-T8 property tests will assert this. Diagnostics/positions are consistent with LSP clients.
+Verified (2026-11-27): six unit tests in `crates/restclient-syntax/src/position.rs` cover emoji (two UTF-16 units), CRLF round-trips, trailing newlines, clamping and inverted spans; `cargo test -p restclient-syntax` passes.
+Status: accepted.

@@ -6,3 +6,7 @@
 //! the semantic source of truth for the LSP and CLI.
 
 #![forbid(unsafe_code)]
+
+mod position;
+
+pub use position::{LineIndex, Position, Span};
