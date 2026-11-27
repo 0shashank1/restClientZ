@@ -69,7 +69,8 @@ Gate: all P0 syntax parsed; proptest + fuzz smoke clean; snapshot corpus committ
 - [x] M2-T8c cargo-fuzz target and 60-second smoke run
   - Evidence: independent `fuzz/` workspace with `parse_document` target, `libfuzzer-sys = "=0.4.13"` and NCSA allow entry (D-037). Target type-checked locally (C++ toolchain absent); `cargo deny --manifest-path fuzz/Cargo.toml check` and root suite green. 60-second nightly smoke delegated to CI and recorded as unverified locally. Split from M2-T8 by AGENTS.md §3.
   - Smoke evidence pending: CI `fuzz-smoke` job output; M2-GATE must confirm it before closing.
-- [ ] M2-T9 criterion benchmark (10k lines)
+- [x] M2-T9 criterion benchmark (10k lines)
+  - Evidence: `criterion = "=0.8.2"` dev-dependency (D-038) and `parse_bench` target timing 1k/10k-line generated documents. Local baseline: 434 µs (1k, budget < 1 ms) and 4.38 ms (10k, budget < 15 ms); full suite green. Benchmark numbers are machine-dependent and recorded in `docs/QA.md` §7.
 - [ ] M2-GATE
 
 ## M3 - Core variables/environments/request variables

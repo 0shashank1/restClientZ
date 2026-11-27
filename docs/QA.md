@@ -162,6 +162,16 @@ cargo +nightly fuzz run parse_document -- -max_total_time=60
 
 The target rejects invalid UTF-8, then applies the same span assertions as the property tests (D-037). Crashes and corpus inputs land in `fuzz/artifacts/` and `fuzz/corpus/`, both gitignored. Locally on 2026-11-27 only type-checking was possible (`cargo check --manifest-path fuzz/Cargo.toml` with `link_libfuzzer` temporarily disabled; no C++ compiler); the 60-second smoke is delegated to the CI `fuzz-smoke` job. Check the fuzz crate's own lockfile with `cargo deny --manifest-path fuzz/Cargo.toml check`.
 
+### Parser throughput (M2-T9)
+
+`crates/restclient-syntax/benches/parse_bench.rs` generates documents from a seven-line request block (with templates, headers and a JSON body) and times `parse_document_with_diagnostics` for 1k and 10k lines (D-038):
+
+```sh
+cargo bench -p restclient-syntax --bench parse_bench
+```
+
+Baseline on 2026-11-27 (local release build, 10 samples, 1 s measurement): `parse_document_1k_lines` 434 µs (budget < 1 ms) and `parse_document_10k_lines` 4.38 ms (budget < 15 ms). Numbers are machine-dependent; a >20% regression needs a DECISIONS entry. Use `--sample-size 10 --measurement-time 1 --warm-up-time 1` for a quick local smoke.
+
 Saved response documents use a second grammar. From a checkout of `x-amz/tree-sitter-http` at `277c2b10257f06f272e5d647acfb19f5b3ef4f4e`, in its `http_message/` directory (D-024):
 
 ```sh

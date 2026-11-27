@@ -296,3 +296,11 @@ Consequences: The 60-second smoke runs only where nightly, cargo-fuzz and a C++ 
 Verified (2026-11-27): `cargo info` reports libfuzzer-sys 0.4.13 (license `(MIT OR Apache-2.0) AND NCSA`) and arbitrary 1.5.0; GitHub APIs show `rust-fuzz/libfuzzer` (pushed 2026-06-04) and `rust-fuzz/arbitrary` (pushed 2026-10-06) are not archived. The target type-checks with `cargo check --manifest-path fuzz/Cargo.toml` when the `link_libfuzzer` default feature is temporarily disabled (no C++ compiler locally); `cargo deny --manifest-path fuzz/Cargo.toml check` and the full root verification suite are green.
 Unverified locally: the 60-second nightly smoke itself — no `rustup`, nightly toolchain, `cargo-fuzz` or C++ compiler in this environment; the CI job will execute it.
 Status: accepted.
+
+## D-038 Add criterion benchmark for parser throughput (2026-11-27, by OpenCode Agent)
+Context: M2-T9 required a reproducible benchmark against the stated budgets (1,000 lines < 1 ms; 10,000 lines < 15 ms) so later parser changes can be checked for >20% regressions.
+Decision: Add `criterion = "=0.8.2"` as a dev-dependency of `restclient-syntax` with `default-features = false, features = ["cargo_bench_support"]` (no plotters or rayon) and a `parse_bench` bench target that generates 1k- and 10k-line documents with variables, headers and JSON bodies and times `parse_document_with_diagnostics`.
+Alternatives: a `std::time::Instant` loop in a unit test (rejected: no statistics or warm-up); default criterion features (rejected: unnecessary plotting/rayon dependencies); committing generated 10k-line fixtures (rejected: large diff for a deterministic generator).
+Consequences: benchmark numbers are machine-dependent; the committed baseline in `docs/QA.md` is a reference, not a hard CI assertion. A >20% regression still requires a DECISIONS entry.
+Verified (2026-11-27): `cargo info criterion` reports 0.8.2, license `Apache-2.0 OR MIT`, rust-version 1.86 (below the workspace MSRV of 1.88); GitHub API shows `bheisler/criterion.rs` is not archived and was pushed 2026-04-23. `cargo deny check` (root and fuzz workspace) and `cargo audit` (1571 advisories, 150 locked crates) are green after the addition.
+Status: accepted.

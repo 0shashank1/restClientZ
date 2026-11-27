@@ -1,8 +1,8 @@
 # STATE (keep under 60 lines; overwrite fields, don't append history)
-Last updated: 2026-11-27T22:15:00Z by OpenCode Agent
+Last updated: 2026-11-27T22:50:00Z by OpenCode Agent
 Current milestone: M2 - Parser (M0 tag `m0-done`, M1 tag `m1-done`; DOC-1 complete)
-Current task: M2-T9 - criterion benchmark for 10k lines (next; not started)
-Last green commit: 44d3943 (M2-T8c); workspace checks green after commit
+Current task: M2-GATE - milestone gate (next; cannot close until CI fuzz smoke is evidenced)
+Last green commit: af1ec78 (M2-T8c handoff); M2-T9 changes verified and committed in this task
 Baseline: green for all locally runnable checks; wasm + Zed UI + nightly fuzz smoke unverified locally
 
 ## Current task plan
@@ -29,7 +29,8 @@ Baseline: green for all locally runnable checks; wasm + Zed UI + nightly fuzz sm
 - M2-T8a: insta snapshots for fixture ASTs/diagnostics and diagnostic order clarification (D-034/D-035). [done, commit a334b2b]
 - M2-T8b: proptest invariants for no panic and in-bounds UTF-8 spans (D-036). [done, commit 8c9e849]
 - M2-T8c: independent fuzz workspace + `parse_document` target, NCSA allow entry (D-037). [done locally, uncommitted; nightly smoke only in CI]
-- M2-T9: criterion benchmark for 10k lines. [next]
+- M2-T9: criterion `parse_bench` for 1k/10k lines; 434 µs / 4.38 ms baseline (D-038). [done, uncommitted]
+- M2-GATE: requires CI fuzz smoke output, clean-tree verification, docs refresh and tag `m2-done`. [next]
 
 ## Last verification (actual results, 2026-11-27)
 - `cargo check --workspace --all-targets` → clean.
@@ -38,7 +39,7 @@ Baseline: green for all locally runnable checks; wasm + Zed UI + nightly fuzz sm
 - `cargo test --workspace` → 0 failed across all targets (64 unit + 3 snapshot + 2 proptest + 1 boundary tests); `cargo test --workspace --doc` → 0 failed.
 - `cargo doc --workspace --no-deps` → clean (benign cdylib doc-test warning).
 - `cargo deny check` → `advisories ok, bans ok, licenses ok, sources ok`; 2 duplicate-version warnings.
-- `cargo audit` → pass: 1571 advisories loaded, 117 locked crates scanned, exit 0.
+- `cargo audit` → pass: 1571 advisories loaded, 150 locked crates scanned, exit 0.
 - `cargo build --release --target wasm32-wasip2 -p restclient-ext` → FAILED locally: E0463, target not installed (D-006); CI job added.
 - Markdown link check: all `docs/*.md` and `README.md` relative links resolve to existing files.
 - `tree-sitter query` (v0.25.10, pinned grammar): highlights 38, outline 10, runnables 10, injections 12, indents 10 captures; brackets 6 on variables fixture; all exited 0 (D-021/D-023).
@@ -46,6 +47,7 @@ Baseline: green for all locally runnable checks; wasm + Zed UI + nightly fuzz sm
 - `http_message` grammar (D-024): highlights/injections exit 0 on both response fixtures; 12/2 captures on `response.httpresp`, 6/2 on `response-sniffed.httpresp`.
 - `cargo test -p restclient-syntax` → 64 unit, 3 snapshot, 2 proptest and 1 boundary tests pass; no `.snap.new`; clippy `-D warnings` clean.
 - `cargo check --manifest-path fuzz/Cargo.toml` → clean when `link_libfuzzer` is temporarily disabled (no C++ compiler locally); `cargo deny --manifest-path fuzz/Cargo.toml check` → all four checks ok.
+- `cargo bench -p restclient-syntax --bench parse_bench` (10 samples, 1 s) → 1k lines 434 µs, 10k lines 4.38 ms; both within budget (D-038).
 
 ## Blockers
 - None for local Rust checks.
