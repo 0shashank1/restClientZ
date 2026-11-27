@@ -2,7 +2,7 @@
 Last updated: 2026-11-27T21:40:00Z by OpenCode Agent
 Current milestone: M2 - Parser (M0 tag `m0-done`, M1 tag `m1-done`; DOC-1 complete)
 Current task: M2-T8c - cargo-fuzz target and 60-second smoke run (next; not started)
-Last green commit: 8b2ee5e (M2-T8a handoff); M2-T8b changes verified and committed in this task
+Last green commit: 8c9e849 (M2-T8b); workspace checks green after commit
 Baseline: green for all locally runnable checks; wasm + Zed UI unverified locally
 
 ## Current task plan
