@@ -2,7 +2,7 @@
 Last updated: 2026-11-27T22:15:00Z by OpenCode Agent
 Current milestone: M2 - Parser (M0 tag `m0-done`, M1 tag `m1-done`; DOC-1 complete)
 Current task: M2-T9 - criterion benchmark for 10k lines (next; not started)
-Last green commit: 3d8ff6c (M2-T8b handoff); M2-T8c changes verified and committed in this task
+Last green commit: 44d3943 (M2-T8c); workspace checks green after commit
 Baseline: green for all locally runnable checks; wasm + Zed UI + nightly fuzz smoke unverified locally
 
 ## Current task plan
