@@ -31,7 +31,8 @@ Gate: dev extension shows highlighting, outline, and a runnable ▶ per request.
   - Evidence: `[grammars.http]` pins `rest-nvim/tree-sitter-http` at `e061995f0caf2fa30f68fa1fdf2c08bcbd4629a8`; exact manifest syntax verified in D-016; TOML parses; host checks green.
 - [x] M1-T2 languages/http/config.toml + highlights.scm
   - Evidence: config declares name `HTTP (REST Client)`, grammar `http`, suffixes http/rest; highlights.scm uses only node names/fields read from pinned grammar.js (D-017); TOML parses; host checks green. Query compilation not verified locally (no tree-sitter/Zed).
-- [ ] M1-T3 outline.scm (requests, @name)
+- [x] M1-T3 outline.scm (requests, @name)
+  - Evidence: outline items anchor on `###` comment nodes with `@name` + `@item` captures; `#match?` predicate verified in D-017/D-018 and capture semantics verified against Zed language docs; host checks green. Query compilation unverified locally (no tree-sitter CLI/Zed)."
 - [ ] M1-T4 runnables.scm emitting tag `http-request`; document tasks.json
 - [ ] M1-T5 injections.scm (JSON/XML/GraphQL by Content-Type)
 - [ ] M1-T6 brackets/indents/folds + snippets/http.json

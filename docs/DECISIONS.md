@@ -137,3 +137,11 @@ Alternatives: anchor on `request` nodes (rejected: the grammar requires a method
 Consequences: `//` comments and requests with an omitted/custom method are understood by the Rust parser but are not highlighted by tree-sitter. This is documented in README "Known limitations" and does not block sending via runnables.
 Verified (2026-11-27): `grammar.js` at the pinned commit `e061995...` defines `document`, `comment` (`token(seq("#", /.*/))`), `request` (mandatory `method` from `OPTIONS|GET|HEAD|POST|PUT|DELETE|TRACE|CONNECT|PATCH|LIST`), `method`, `target_url`, `header` (fields `name`/`value`), `variable`, `variable_declaration`, `query_param` (fields `key`/`value`), `form_data`, `external_body` (field `file_path` aliased to `path`), `json_body`, `xml_body`, `graphql_body`, `status_code`, `status_text`, `http_version`. Source: `https://raw.githubusercontent.com/rest-nvim/tree-sitter-http/e061995f0caf2fa30f68fa1fdf2c08bcbd4629a8/grammar.js`.
 Status: accepted.
+
+## D-018 Verified tree-sitter predicate support for Zed queries (2026-11-27, by OpenCode Agent)
+Context: M1-T3 needed `#match?` to restrict outline items to `###` separators without listing every comment.
+Decision: Use standard tree-sitter predicates (`#eq?`, `#match?`) in our `.scm` files; keep helper captures underscore-prefixed so Zed does not expose them as task variables.
+Alternatives: capture all comments (rejected: directives and notes would pollute the outline); rely only on LSP document symbols (rejected: outline should work without the LSP).
+Consequences: M1-T4 can use the same predicate to anchor ▶ on `###` separators.
+Verified (2026-11-27): Zed's language-extension docs use `#eq?` in their `runnables.scm` example; tree-sitter's predicate documentation defines `#match?`; published Zed extensions (e.g. `zig`) use `#match?` in `highlights.scm`.
+Status: accepted.
