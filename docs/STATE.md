@@ -2,7 +2,7 @@
 Last updated: 2026-11-27T23:10:00Z by OpenCode Agent
 Current milestone: M3 - Core variables/environments (M0 tag `m0-done`, M1 tag `m1-done`, M2 tag `m2-done`; DOC-1 complete)
 Current task: M3-TN - expand M3 from prompt.md §11 (next; not started)
-Last green commit: 989f900 (M2-T9); M2-GATE verified and committed in this task
+Last green commit: 7ccd5d7 (M2-GATE); workspace checks green after commit
 Baseline: green for all locally runnable checks; wasm + Zed UI + nightly fuzz smoke unverified locally
 
 ## Current task plan
