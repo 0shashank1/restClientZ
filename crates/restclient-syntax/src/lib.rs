@@ -7,6 +7,11 @@
 
 #![forbid(unsafe_code)]
 
+mod ast;
 mod position;
 
+pub use ast::{
+    Body, Directive, DirectiveKind, Document, Field, FileVar, Header, Item, Method, Part,
+    RequestBlock, Spanned, Template, TemplatePart, VarRef,
+};
 pub use position::{LineIndex, Position, Span};

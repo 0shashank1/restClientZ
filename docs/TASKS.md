@@ -48,7 +48,8 @@ Gate: dev extension shows highlighting, outline, and a runnable ▶ per request.
 Gate: all P0 syntax parsed; proptest + fuzz smoke clean; snapshot corpus committed.
 - [x] M2-T1 Span, Position (byte↔UTF-16) utilities + tests (emoji, CRLF)
   - Evidence: `crates/restclient-syntax/src/position.rs` exports `Span`, `Position` and `LineIndex`; six unit tests cover emoji surrogate pairs, CRLF round-trips, trailing newlines and clamping (D-026). `cargo test -p restclient-syntax` passes.
-- [ ] M2-T2 AST types (prompt.md §5.1)
+- [x] M2-T2 AST types (prompt.md §5.1)
+  - Evidence: `crates/restclient-syntax/src/ast.rs` defines `Document`, `Item`, `FileVar`, `RequestBlock`, `Directive`, `Method`, `Header`, `Template`/`TemplatePart`/`VarRef`, `Body`/`Field`/`Part`, all with spans and documented deviations (D-027); four unit tests pass; clippy clean.
 - [ ] M2-T3 Block splitter on `###` + comment/directive lexing
 - [ ] M2-T4 Request line + multi-line URL continuation
 - [ ] M2-T5 Headers + body (raw, form, file include, multipart)

@@ -208,3 +208,10 @@ Alternatives: per-character offset map (rejected: unnecessary memory); using `to
 Consequences: parser spans must stay on char boundaries; M2-T8 property tests will assert this. Diagnostics/positions are consistent with LSP clients.
 Verified (2026-11-27): six unit tests in `crates/restclient-syntax/src/position.rs` cover emoji (two UTF-16 units), CRLF round-trips, trailing newlines, clamping and inverted spans; `cargo test -p restclient-syntax` passes.
 Status: accepted.
+
+## D-027 AST representation details (2026-11-27, by OpenCode Agent)
+Context: M2-T2 implemented the AST sketch from `prompt.md` §5.1. The sketch omits some span and ownership details needed by diagnostics and by Clippy's `large_enum_variant` lint.
+Decision: `RequestBlock.body` is `Option<Spanned<Body>>` so diagnostics can point at body bytes; `Item::Request` holds `Box<RequestBlock>` because requests are much larger than file variables; `VarRef` stores the raw inner expression (system-variable arguments and request paths are resolved later in `restclient-core`); `TemplatePart::Text` already has `\{{` escapes removed. All growable enums are `#[non_exhaustive]`.
+Alternatives: follow the sketch literally (rejected: loses body spans; Clippy fails); parse variable expressions into a richer tree here (rejected: belongs to core, not syntax).
+Consequences: parser code in M2-T3…T7 must construct the boxed variant and attach body spans; `Document::requests()` dereferences the box internally.
+Status: accepted.
