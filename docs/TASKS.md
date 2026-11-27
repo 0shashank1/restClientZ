@@ -10,7 +10,8 @@ Gate: CI skeleton present; all crates compile; wasm target builds (or is explici
   - Evidence: `cargo check --workspace --all-targets` finished clean; `cargo test --workspace` 0 failed. rustfmt/clippy are not installed locally (see STATE.md).
 - [x] M0-T3 Empty crates: restclient-{syntax,core,http,lsp,cli} compile (lib.rs/main.rs stubs with docs)
   - Evidence: `cargo check --workspace --all-targets`, `cargo test --workspace` and `cargo doc --workspace --no-deps` clean.
-- [ ] M0-T4 extension.toml + src/lib.rs stub implementing zed::Extension; builds for wasm32-wasip2
+- [x] M0-T4 extension.toml + src/lib.rs stub implementing zed::Extension; builds for wasm32-wasip2
+  - Evidence: host `cargo check/test/doc` clean; wasm build NOT verified locally (target missing, E0463) — see DECISIONS.md#D-006; CI will verify.
 - [ ] M0-T5 deny.toml, LICENSE-MIT, LICENSE-APACHE, README skeleton, .gitignore
 - [ ] M0-T6 CI skeleton (fmt, clippy, test matrix, wasm build)
 - [ ] M0-T7 Spikes + verification of prompt.md §13 questions (1-6); record results in DECISIONS.md

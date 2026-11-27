@@ -1,16 +1,16 @@
 # STATE (keep under 60 lines; overwrite fields, don't append history)
 Last updated: 2026-11-27T16:05:00Z by OpenCode Agent
 Current milestone: M0 - Scaffold & verified facts
-Current task: M0-T4 - extension.toml and WASM extension stub
-Last green commit: cd9d286 (M0-T2; M0-T3 changes are uncommitted)
+Current task: M0-T5 - deny.toml, licenses, README skeleton, .gitignore
+Last green commit: abbaa8e (M0-T3; M0-T4 changes are uncommitted)
 Baseline: green for available checks (cargo check/test); fmt/clippy unavailable locally
 
 ## Current task plan
 - M0-T1: create docs state files and CLI mirror pointers. [done, committed a1c475a]
 - M0-T2: workspace manifest, toolchain, rustfmt/clippy configs, shared lints and pinned deps. [done, uncommitted]
 - M0-T3: create the five library/binary crate stubs and verify. [done, uncommitted]
-- M0-T4: create extension.toml and WASM extension stub implementing zed::Extension. [in progress]
-- M0-T5: deny.toml, licenses, README skeleton, .gitignore.
+- M0-T4: create extension.toml and WASM extension stub implementing zed::Extension. [done, uncommitted]
+- M0-T5: deny.toml, licenses, README skeleton, .gitignore. [in progress]
 - M0-T6: CI skeleton.
 - M0-T7: record verified Zed API facts (research already done; write-up pending).
 - M0-GATE: tick with evidence.
@@ -21,7 +21,7 @@ Baseline: green for available checks (cargo check/test); fmt/clippy unavailable 
 - `cargo doc --workspace --no-deps` → clean, no warnings.
 - `cargo fmt --all -- --check` → NOT RUN: `cargo fmt` is unavailable (`no such command: fmt`; rustfmt component absent).
 - `cargo clippy --workspace --all-targets -- -D warnings` → NOT RUN: cargo-clippy absent.
-- WASM build → NOT RUN: rustup and wasm32-wasip2 target absent.
+- WASM build → FAILED locally with `error[E0463]: can't find crate for core` (`wasm32-wasip2` target absent). Recorded in DECISIONS.md#D-006; CI must verify.
 
 ## Blockers
 - rustfmt and clippy are not installed in this environment; cannot run required lint commands locally. CI will run them.

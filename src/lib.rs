@@ -1,6 +1,49 @@
 //! WASM extension entry point for REST Client in Zed.
 //!
-//! The full `zed::Extension` implementation is added in M0-T4. This module
-//! exists so the workspace can be checked before that task begins.
+//! This crate intentionally stays tiny: it registers the language and language
+//! server through `extension.toml` and locates the native `restclient-lsp`
+//! binary. All request semantics live in the native crates under `crates/`.
 
-#![forbid(unsafe_code)]
+// `zed::register_extension!` generates undocumented WASM export functions.
+#![allow(missing_docs)]
+
+use zed_extension_api as zed;
+use zed::settings::LspSettings;
+
+/// Zed extension implementation for REST Client.
+struct RestClientExtension;
+
+impl zed::Extension for RestClientExtension {
+    fn new() -> Self {
+        Self
+    }
+
+    fn language_server_command(
+        &mut self,
+        language_server_id: &zed::LanguageServerId,
+        worktree: &zed::Worktree,
+    ) -> zed::Result<zed::Command> {
+        // M7 will add cached downloads and checksum verification. For now the
+        // user can point at a binary via settings or install it on PATH.
+        let settings = LspSettings::for_worktree(language_server_id.as_ref(), worktree)?;
+        if let Some(path) = settings.binary.and_then(|binary| binary.path) {
+            return Ok(zed::Command {
+                command: path,
+                args: Vec::new(),
+                env: Vec::new(),
+            });
+        }
+        if let Some(path) = worktree.which("restclient-lsp") {
+            return Ok(zed::Command {
+                command: path,
+                args: Vec::new(),
+                env: Vec::new(),
+            });
+        }
+        Err("restclient-lsp not found: install it on PATH or set \
+             lsp.restclient-lsp.settings.binary.path"
+            .into())
+    }
+}
+
+zed::register_extension!(RestClientExtension);

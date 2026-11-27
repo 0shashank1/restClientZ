@@ -25,3 +25,25 @@ Alternatives: boolean `true` (rejected: not valid).
 Consequences: README/SETTINGS.md must show the string value.
 Verified (2026-11-27): `https://zed.dev/docs/configuring-zed.md` lines 754-769: setting `code_lens`, default `off`, options `off`, `on`, `menu`, example `"code_lens": "on"`.
 Status: accepted (contradicts prompt.md §8 example; reality wins).
+
+## D-004 Language name avoids published collision (2026-11-27, by OpenCode Agent)
+Context: prompt.md §13 Q6 asks whether an existing Zed extension claims `HTTP` or the `http`/`rest` suffixes. The official `zed-industries/extensions` tree lists `extensions/http` (submodule `tie304/zed-http`) whose `languages/http/config.toml` declares `name = "http"` and `path_suffixes = ["http"]`; `extensions/kulala-http` declares language `kulala-http`.
+Decision: Name our language exactly `HTTP (REST Client)` and attach the LSP to that name; keep extension id `rest-client`. Declare `path_suffixes = ["http", "rest"]` in M1.
+Alternatives: reuse `HTTP` / `http` (rejected: collides with the published extension's language name); use `rest-client` id with default language (rejected: two different LSPs would attach to the same language).
+Consequences: README and all `extension.toml`/`config.toml` files must use the exact string `HTTP (REST Client)`.
+Verified (2026-11-27): `https://raw.githubusercontent.com/tie304/zed-http/f550b160.../languages/http/config.toml` and `https://api.github.com/repos/zed-industries/extensions/git/trees/main?recursive=1`.
+Status: accepted.
+
+## D-005 WASM extension scope in M0 (2026-11-27, by OpenCode Agent)
+Context: M0-T4 needs an `extension.toml` and a tiny `zed::Extension` implementation. The published API pin is 0.7.0.
+Decision: Implement only `new()` and `language_server_command()`; resolution order is `LspSettings::for_worktree(...).binary.path` → `worktree.which("restclient-lsp")` → error. Cached downloads/checksum verification are M7. `extension.toml` declares only metadata and `[language_servers.restclient-lsp]`; grammar pins arrive in M1.
+Alternatives: implement download logic now (rejected: task sizing and no release assets yet).
+Consequences: users need `restclient-lsp` on PATH until M7.
+Verified (2026-11-27): docs.rs `zed_extension_api` 0.7.0 docs for `Extension`, `LspSettings::for_worktree(&str, &Worktree)`, `CommandSettings { path, arguments, env }`, `Worktree::which(&str)`, `LanguageServerId: AsRef<str>`.
+Status: accepted.
+
+## D-006 WASM build cannot be verified locally (2026-11-27, by OpenCode Agent)
+Context: AGENTS.md §5 requires `cargo build --release --target wasm32-wasip2` when touching the extension.
+Decision: Record the check as failed/unverified in this environment and rely on CI for the real wasm build.
+Verified (2026-11-27): `cargo build --release --target wasm32-wasip2 -p restclient-ext` → `error[E0463]: can't find crate for core` with note `the wasm32-wasip2 target may not be installed`; `rustup` is not on PATH and the sysroot only contains `x86_64-unknown-linux-gnu`.
+Status: accepted (environment limitation, not a code defect).
