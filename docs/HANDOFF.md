@@ -1,8 +1,8 @@
 # HANDOFF
-Updated: 2026-11-27T20:35:00Z  |  By: OpenCode Agent (OpenCode CLI)  |  Commit: 186cd1e (M2-T7; M1-T7b pending)
+Updated: 2026-11-27T20:45:00Z  |  By: OpenCode Agent (OpenCode CLI)  |  Commit: 61977e6 (M1-T7b task commit; this handoff is the follow-up)
 
 ## Where we are
-Milestone: M2 - Parser   Task: M1-T7b - cross-parser request boundaries   Status: done, verified, pending commit
+Milestone: M2 - Parser   Task: M1-T7b - cross-parser request boundaries   Status: done, committed
 Next task: M2-T8 - insta snapshots, proptest invariants and cargo-fuzz target.
 
 ## What I just did (facts only)
@@ -12,13 +12,12 @@ Next task: M2-T8 - insta snapshots, proptest invariants and cargo-fuzz target.
 - Updated `docs/QA.md` §7 with regeneration commands, plus `docs/DECISIONS.md` (D-033), `docs/TASKS.md`, `docs/STATE.md`, `docs/ARCHITECTURE.md` and `CHANGELOG.md`.
 
 ## Half-finished / uncommitted
-- M1-T7b source, golden fixture and docs changes listed above are verified but not yet committed.
-- No other known half-finished work.
+- None, tree clean.
 
 ## Next 3 steps (concrete, in order)
-1. Commit M1-T7b (`test(syntax): verify parser boundaries [M1-T7b]`).
-2. Start M2-T8: add `insta` snapshots for fixture ASTs/diagnostics, `proptest` invariants (no panic, in-bounds spans) and a `cargo-fuzz` target; record dependency/license justification in DECISIONS.md before adding crates.
-3. Then M2-T9 (criterion benchmark) and M2-GATE. Do not close M2-GATE until snapshots, fuzz smoke, benchmark and full verification are recorded.
+1. Start M2-T8: add `insta` snapshots for fixture ASTs/diagnostics, `proptest` invariants (no panic, in-bounds spans) and a `cargo-fuzz` target; record dependency/license justification in DECISIONS.md before adding crates.
+2. Then M2-T9 (criterion benchmark).
+3. Close M2-GATE only after snapshots, fuzz smoke, benchmark and full verification are recorded.
 
 ## Gotchas learned this session
 - `tree-sitter query` must run from the pinned grammar checkout (or have parser directories configured); from another cwd it silently produced no rows in this check.
