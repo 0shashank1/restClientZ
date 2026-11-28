@@ -197,7 +197,25 @@ Gate: send from code lens opens .httpresp; message/terminal fallback verified; c
 
 ## M7 - WASM binary management + release workflow
 Gate: fresh machine installs and runs LSP automatically on all OSes; checksum verification tested.
-- [ ] M7-TN Expand M7 from prompt.md §11 before starting (docs(tasks) commit).
+- [x] M7-T0 Expand M7 from prompt.md §11 before starting (docs(tasks) commit).
+  - Acceptance: M7 split into verifiable tasks with acceptance criteria; committed as `docs(tasks): expand M7`.
+  - Evidence: expanded into T1 (verified Zed API + SHA-256 choice), T2 (platform/asset naming), T3 (resolution order), T4 (download + checksum), T5 (settings forwarding), T6 (release workflow), T7 (user docs) and GATE. API hook names checked against the pinned `zed_extension_api 0.7.0` source before writing criteria.
+- [ ] M7-T1 Verify Zed API surface and SHA-256 dependency.
+  - Acceptance: against `zed_extension_api = 0.7.0` source/docs, verify exact signatures for `LspSettings::for_worktree`, `Worktree::which`, `current_platform`, `latest_github_release`, `download_file`, `make_file_executable`, `set_language_server_installation_status`, `DownloadedFileType`, `LanguageServerInstallationStatus`, and the initialization-options/workspace-configuration hooks; choose the SHA-256 approach (add `sha2` with maintained/license justification, or document the fallback); record `Verified (2026-11-28)` entries in DECISIONS. No invented APIs or versions.
+- [ ] M7-T2 Platform → asset naming contract.
+  - Acceptance: a pure mapping from `(Os, Architecture)` to release target triple, archive extension and `DownloadedFileType`, with shared constants documented for `release.yml`; unit tests cover darwin x86_64/aarch64, linux gnu + musl x86_64/aarch64, windows msvc x86_64/aarch64 and reject unsupported pairs without panicking; asset names match prompt.md §5.6 exactly.
+- [ ] M7-T3 Language server resolution order.
+  - Acceptance: `language_server_command` resolves in order (1) user override via `LspSettings::for_worktree(...).binary.path`, (2) `worktree.which("restclient-lsp")`, (3) cached verified install in the extension directory; emits value-free `LanguageServerInstallationStatus` updates; pure selection helpers unit-tested; WASM crate stays tiny with no heavy deps and no `unsafe`.
+- [ ] M7-T4 Download with checksum verification.
+  - Acceptance: `latest_github_release` (require assets, exclude pre-releases) selects the asset matching M7-T2; `SHA256SUMS` is downloaded as uncompressed text, the exact asset line is matched and the SHA-256 verified before extraction; uses `download_file` with the correct `DownloadedFileType`, `make_file_executable`, deletes superseded cached versions, and reports `CheckingForUpdate`/`Downloading`/`Failed` status transitions; unit tests for SHA256SUMS parsing, matching and mismatch/corrupt cases with canned fixtures, no network in tests.
+- [ ] M7-T5 Forward LSP settings from Zed.
+  - Acceptance: `language_server_initialization_options` / `language_server_workspace_configuration` pass `lsp.restclient-lsp.settings` to the native server using the signatures verified in M7-T1; unit tests cover extraction/normalization of the settings JSON; no secret values are logged or embedded in command arguments.
+- [ ] M7-T6 Release workflow and asset contract.
+  - Acceptance: `.github/workflows/release.yml` triggers on `v*` tags, builds `restclient-lsp` (and `restclient`) for every M7-T2 target triple with all GitHub Actions pinned by SHA, packages `restclient-lsp-<version>-<target-triple>.{tar.gz|zip}`, generates `SHA256SUMS` covering those assets, and uploads both to the GitHub release; workflow YAML validated locally; names match the extension's contract byte-for-byte.
+- [ ] M7-T7 User documentation for automatic install.
+  - Acceptance: README install section describes automatic download/verification and the `binary.path` override; SETTINGS and ARCHITECTURE updated; known limitations (targets without release assets, offline/PATH fallback, first-run network access) documented in README; CHANGELOG entry added.
+- [ ] M7-GATE
+  - Acceptance: all M7 tasks ticked; WASM build and fresh-machine install verified in CI (locally unverifiable target recorded); clean clone passes full suite, root + fuzz deny checks and audit; docs/CHANGELOG/ARCHITECTURE current; local `m7-done` tag.
 
 ## M8 - Completion/hover/navigation/code actions
 Gate: golden tests + latency benchmarks.
