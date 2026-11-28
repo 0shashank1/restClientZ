@@ -110,20 +110,43 @@ async fn send_and_open_last_response_reveal_redacted_documents() {
             }),
         )
         .await;
-    let answer = transcript.recv().await;
+    let (answer, mut events) = transcript.recv_response_with_events(2).await;
     let id = request_id(DOCUMENT_URI, 0);
     assert_eq!(answer["result"], json!({"id": id, "queued": 1}));
 
     wait_for(|| !presenter.labels().is_empty()).await;
     assert_eq!(presenter.labels(), ["login"]);
-    let request = transcript.recv().await;
-    assert_eq!(request["method"], "window/showDocument");
+    if !events
+        .iter()
+        .any(|event| event["method"] == "window/showDocument")
+    {
+        events.extend(
+            transcript
+                .recv_until(|event| event["method"] == "window/showDocument")
+                .await,
+        );
+    }
+    let request = events
+        .iter()
+        .find(|event| event["method"] == "window/showDocument")
+        .expect("response document reveal");
     assert_eq!(request["params"]["uri"], RESPONSE_URI);
     assert_eq!(request["params"]["external"], false);
     assert_eq!(request["params"]["takeFocus"], true);
-    let show_id = request["id"].clone();
     assert!(!request.to_string().contains("top-secret"));
-    transcript.respond(show_id, json!({"success": true})).await;
+    if !events
+        .iter()
+        .any(|event| event["method"] == "window/showMessage")
+    {
+        events.extend(
+            transcript
+                .recv_until(|event| event["method"] == "window/showMessage")
+                .await,
+        );
+    }
+    assert!(events
+        .iter()
+        .any(|event| event["method"] == "window/showMessage"));
 
     let record = transcript
         .execution()
@@ -143,14 +166,12 @@ async fn send_and_open_last_response_reveal_redacted_documents() {
         )
         .await;
     // The command handler waits for showDocument before returning its answer.
-    let request = transcript.recv().await;
-    assert_eq!(request["method"], "window/showDocument");
-    transcript
-        .respond(request["id"].clone(), json!({"success": true}))
-        .await;
+    let (answer, events) = transcript.recv_response_with_events(3).await;
+    assert!(events
+        .iter()
+        .any(|event| event["method"] == "window/showDocument"));
     wait_for(|| presenter.labels().len() == 2).await;
     assert_eq!(presenter.labels(), ["login", "login"]);
-    let answer = transcript.recv().await;
     assert_eq!(answer["id"], 3);
     assert_eq!(
         answer["result"],
@@ -158,13 +179,13 @@ async fn send_and_open_last_response_reveal_redacted_documents() {
     );
 
     transcript.request(4, "shutdown", Value::Null).await;
-    assert_eq!(transcript.recv().await["id"], 4);
+    assert_eq!(transcript.recv_response(4).await["id"], 4);
     transcript.notify("exit", json!({})).await;
     transcript.finish().await;
 }
 
 #[tokio::test]
-async fn message_presentation_does_not_write_a_document() {
+async fn message_presentation_writes_but_does_not_reveal_a_document() {
     let transport = MockTransport::new();
     transport.push_response(RawResponse::new(200, "OK", "HTTP/1.1", "hello"));
     let presenter = Arc::new(RecordingPresenter::default());
@@ -189,7 +210,7 @@ async fn message_presentation_does_not_write_a_document() {
             }),
         )
         .await;
-    assert_eq!(transcript.recv().await["error"]["code"], -32602);
+    assert_eq!(transcript.recv_response(2).await["error"]["code"], -32602);
 
     transcript
         .notify(
@@ -227,17 +248,17 @@ async fn message_presentation_does_not_write_a_document() {
             }),
         )
         .await;
-    let answer = transcript.recv().await;
+    let answer = transcript.recv_response(3).await;
     let id = request_id(DOCUMENT_URI, 0);
     assert_eq!(answer["result"], json!({"id": id, "queued": 1}));
     wait_for(|| transcript.execution().record(&id).is_some()).await;
     for _ in 0..10 {
         tokio::task::yield_now().await;
     }
-    assert_eq!(presenter.labels(), Vec::<String>::new());
+    assert_eq!(presenter.labels(), ["L1"]);
 
     transcript.request(4, "shutdown", Value::Null).await;
-    assert_eq!(transcript.recv().await["id"], 4);
+    assert_eq!(transcript.recv_response(4).await["id"], 4);
     transcript.notify("exit", json!({})).await;
     transcript.finish().await;
 }

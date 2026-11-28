@@ -73,7 +73,7 @@ async fn send_by_index_records_and_open_last_response_reports_summary() {
             }),
         )
         .await;
-    let answer = transcript.recv().await;
+    let answer = transcript.recv_response(2).await;
     assert_eq!(answer["id"], 2);
     let id = request_id(DOCUMENT_URI, 0);
     assert_eq!(answer["result"], json!({"id": id, "queued": 1}));
@@ -97,7 +97,7 @@ async fn send_by_index_records_and_open_last_response_reports_summary() {
             }),
         )
         .await;
-    let answer = transcript.recv().await;
+    let answer = transcript.recv_response(3).await;
     assert_eq!(answer["id"], 3);
     assert_eq!(
         answer["result"],
@@ -105,7 +105,7 @@ async fn send_by_index_records_and_open_last_response_reports_summary() {
     );
 
     transcript.request(4, "shutdown", Value::Null).await;
-    assert_eq!(transcript.recv().await["id"], 4);
+    assert_eq!(transcript.recv_response(4).await["id"], 4);
     transcript.notify("exit", json!({})).await;
     transcript.finish().await;
 }
@@ -134,7 +134,7 @@ async fn send_by_line_and_send_all_queue_the_expected_requests() {
             }),
         )
         .await;
-    let answer = transcript.recv().await;
+    let answer = transcript.recv_response(2).await;
     assert_eq!(
         answer["result"],
         json!({"id": request_id(DOCUMENT_URI, 1), "queued": 1})
@@ -148,7 +148,7 @@ async fn send_by_line_and_send_all_queue_the_expected_requests() {
             json!({"command": SEND_ALL, "arguments": [{"uri": DOCUMENT_URI}]}),
         )
         .await;
-    let answer = transcript.recv().await;
+    let answer = transcript.recv_response(3).await;
     assert_eq!(answer["result"], json!({"queued": 2}));
     wait_for(|| transcript.execution().records().len() == 3).await;
     assert_eq!(
@@ -166,7 +166,7 @@ async fn send_by_line_and_send_all_queue_the_expected_requests() {
     );
 
     transcript.request(4, "shutdown", Value::Null).await;
-    assert_eq!(transcript.recv().await["id"], 4);
+    assert_eq!(transcript.recv_response(4).await["id"], 4);
     transcript.notify("exit", json!({})).await;
     transcript.finish().await;
 }
@@ -191,14 +191,14 @@ async fn copy_as_curl_returns_a_redacted_command() {
             }),
         )
         .await;
-    let answer = transcript.recv().await;
+    let answer = transcript.recv_response(2).await;
     let curl = answer["result"].as_str().expect("cURL string result");
     assert!(curl.starts_with("curl -X POST 'https://example.test/login'"));
     assert!(curl.contains("-H 'Authorization: ***'"));
     assert!(!curl.contains("top-secret"));
 
     transcript.request(3, "shutdown", Value::Null).await;
-    assert_eq!(transcript.recv().await["id"], 3);
+    assert_eq!(transcript.recv_response(3).await["id"], 3);
     transcript.notify("exit", json!({})).await;
     transcript.finish().await;
 }
@@ -219,7 +219,7 @@ async fn invalid_arguments_unknown_commands_and_cancel_errors_are_value_free() {
             }),
         )
         .await;
-    let answer = transcript.recv().await;
+    let answer = transcript.recv_response(2).await;
     assert_eq!(answer["error"]["code"], -32602);
 
     transcript
@@ -229,7 +229,7 @@ async fn invalid_arguments_unknown_commands_and_cancel_errors_are_value_free() {
             json!({"command": "restclient.switchEnvironment", "arguments": [{}]}),
         )
         .await;
-    let answer = transcript.recv().await;
+    let answer = transcript.recv_response(3).await;
     assert_eq!(answer["error"]["code"], -32601);
     assert!(!answer["error"]["message"]
         .as_str()
@@ -243,13 +243,13 @@ async fn invalid_arguments_unknown_commands_and_cancel_errors_are_value_free() {
             json!({"command": CANCEL, "arguments": [{"id": "missing-id"}]}),
         )
         .await;
-    let answer = transcript.recv().await;
+    let answer = transcript.recv_response(4).await;
     assert_eq!(answer["error"]["code"], -32602);
     assert!(!answer.to_string().contains("missing-id"));
 
     // An unknown command must not tear down the message loop.
     transcript.request(5, "shutdown", Value::Null).await;
-    assert_eq!(transcript.recv().await["id"], 5);
+    assert_eq!(transcript.recv_response(5).await["id"], 5);
     transcript.notify("exit", json!({})).await;
     transcript.finish().await;
 }
@@ -290,7 +290,7 @@ async fn cancel_dispatches_to_the_execution_service() {
             }),
         )
         .await;
-    let answer = transcript.recv().await;
+    let answer = transcript.recv_response(2).await;
     let id = request_id(DOCUMENT_URI, 0);
     assert_eq!(answer["result"], json!({"id": id, "queued": 1}));
     wait_for(|| transcript.execution().is_running(&id)).await;
@@ -302,12 +302,12 @@ async fn cancel_dispatches_to_the_execution_service() {
             json!({"command": CANCEL, "arguments": [{"id": id}]}),
         )
         .await;
-    let answer = transcript.recv().await;
+    let answer = transcript.recv_response(3).await;
     assert_eq!(answer["result"], json!({"id": id, "cancelled": true}));
     wait_for(|| !transcript.execution().is_running(&id)).await;
 
     transcript.request(4, "shutdown", Value::Null).await;
-    assert_eq!(transcript.recv().await["id"], 4);
+    assert_eq!(transcript.recv_response(4).await["id"], 4);
     transcript.notify("exit", json!({})).await;
     transcript.finish().await;
 }

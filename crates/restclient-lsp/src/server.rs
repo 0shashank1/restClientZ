@@ -3,7 +3,14 @@
 //! stdout is reserved for the LSP message stream. All diagnostics use
 //! `tracing`, which is configured to write to stderr in [`crate::init_logging`].
 
-use std::{path::PathBuf, str::FromStr, sync::Arc};
+use std::{
+    path::{Path, PathBuf},
+    str::FromStr,
+    sync::{
+        atomic::{AtomicBool, Ordering},
+        Arc,
+    },
+};
 
 use restclient_http::{to_curl, RequestPreparer, ReqwestTransport, SharedTransport};
 use restclient_syntax::{parse_document, RequestBlock};
@@ -14,9 +21,10 @@ use tower_lsp_server::{
         CodeLens, CodeLensParams, DidChangeConfigurationParams, DidChangeTextDocumentParams,
         DidCloseTextDocumentParams, DidOpenTextDocumentParams, DocumentSymbolParams,
         DocumentSymbolResponse, ExecuteCommandParams, FoldingRange, FoldingRangeParams,
-        InitializeParams, InitializeResult, ServerInfo, ShowDocumentParams, Uri,
+        InitializeParams, InitializeResult, MessageType, ProgressToken, ServerInfo,
+        ShowDocumentParams, Uri,
     },
-    Client, LanguageServer,
+    Bounded, Cancellable, Client, LanguageServer, OngoingProgress,
 };
 
 use crate::{
@@ -25,10 +33,12 @@ use crate::{
     dispatch::{select_request, Selector},
     document_symbols, folding_ranges, has_settings, parse_command, request_code_lenses,
     request_label, resolver_for, settings_from_value, spawn_refresh, supports_configuration,
-    workspace_root, CommandRequest, Diagnostics, DocumentPresenter, DocumentSnapshot,
-    DocumentStore, ExecutionError, ExecutionRecord, ExecutionService, Presentation,
-    ResponsePresenter, SettingsStore, DEFAULT_MAX_RECORDS,
+    supports_work_done_progress, workspace_root, CommandRequest, Diagnostics, DocumentPresenter,
+    DocumentSnapshot, DocumentStore, ExecutionError, ExecutionRecord, ExecutionService,
+    Presentation, ResponsePresenter, SettingsStore, DEFAULT_MAX_RECORDS,
 };
+
+type ProgressHandle = OngoingProgress<Bounded, Cancellable>;
 
 /// The language server backend.
 #[derive(Debug)]
@@ -39,6 +49,7 @@ pub struct Backend {
     settings: SettingsStore,
     execution: ExecutionService,
     presenter: Option<Arc<dyn ResponsePresenter>>,
+    progress_supported: Arc<AtomicBool>,
 }
 
 impl Backend {
@@ -74,6 +85,7 @@ impl Backend {
             settings: SettingsStore::new(),
             execution: ExecutionService::new(transport, DEFAULT_MAX_RECORDS),
             presenter,
+            progress_supported: Arc::new(AtomicBool::new(false)),
         }
     }
 
@@ -114,12 +126,36 @@ impl Backend {
         let presenter = self.presenter.clone();
         let settings = self.settings.clone();
         let client = self.client.clone();
+        let progress = self.progress_supported.load(Ordering::Relaxed);
         tokio::spawn(async move {
+            let progress = begin_progress(&client, &id, progress).await;
             match service.send(&id, &preparer, &block).await {
                 Ok(record) => {
-                    present_record(presenter, settings, client, &record, &label).await;
+                    if let Some(progress) = &progress {
+                        progress
+                            .report_with_message("response received", 50, None)
+                            .await;
+                    }
+                    let path = present_record(presenter, settings, &client, &record, &label).await;
+                    if let Some(progress) = progress {
+                        progress.finish_with_message("done").await;
+                    }
+                    client
+                        .show_message(
+                            summary_type(&record),
+                            summary_message(&record, path.as_deref()),
+                        )
+                        .await;
                 }
-                Err(error) => tracing::warn!("request execution failed: {error}"),
+                Err(error) => {
+                    if let Some(progress) = progress {
+                        progress.finish_with_message("failed").await;
+                    }
+                    client
+                        .show_message(MessageType::ERROR, "request failed")
+                        .await;
+                    tracing::warn!("request execution failed: {error}");
+                }
             }
         });
     }
@@ -146,21 +182,69 @@ fn execution_error(error: &ExecutionError) -> Error {
     }
 }
 
-/// Writes a response through the selected strategy and asks the editor to reveal it.
+/// Starts client-side progress when the client advertised work-done support.
+async fn begin_progress(client: &Client, id: &str, enabled: bool) -> Option<ProgressHandle> {
+    if !enabled {
+        return None;
+    }
+    let token = ProgressToken::String(id.to_owned());
+    if client
+        .create_work_done_progress(token.clone())
+        .await
+        .is_err()
+    {
+        tracing::warn!("client rejected window/workDoneProgress/create");
+        return None;
+    }
+    Some(
+        client
+            .progress(token, "Sending REST request")
+            .with_percentage(0)
+            .with_cancel_button()
+            .with_message("sending")
+            .begin()
+            .await,
+    )
+}
+
+/// Selects the notice level from the numeric status only; no server text is echoed.
+fn summary_type(record: &ExecutionRecord) -> MessageType {
+    if record.response.status < 400 {
+        MessageType::INFO
+    } else {
+        MessageType::WARNING
+    }
+}
+
+/// Builds a value-free final summary; the response path is user-facing, not a secret.
+fn summary_message(record: &ExecutionRecord, path: Option<&Path>) -> String {
+    let summary = format!(
+        "request completed: status {}, {}ms, {}B",
+        record.response.status,
+        record.response.timing.total.as_millis(),
+        record.response.body.len()
+    );
+    match path {
+        Some(path) => format!("{summary}; response: {}", path.display()),
+        None => summary,
+    }
+}
+
+/// Writes a response document and reveals it only for the `document` strategy.
 ///
-/// Returns the written path when presentation succeeded. Only the `document`
-/// (and resolved `auto`) strategy writes during M6-T6; message and terminal
-/// fallbacks arrive in M6-T7.
+/// `message` still writes the file so the user can open it manually, while
+/// `terminal` deliberately leaves output to the M1 tasks.json runnable.
 async fn present_record(
     presenter: Option<Arc<dyn ResponsePresenter>>,
     settings_store: SettingsStore,
-    client: Client,
+    client: &Client,
     record: &ExecutionRecord,
     label: &str,
 ) -> Option<PathBuf> {
     let presenter = presenter?;
     let settings = settings_store.settings().await;
-    if settings.presentation.resolve() != Presentation::Document {
+    let presentation = settings.presentation.resolve();
+    if !matches!(presentation, Presentation::Document | Presentation::Message) {
         return None;
     }
     let root = settings_store.workspace_root().await.unwrap_or_default();
@@ -171,6 +255,9 @@ async fn present_record(
             return None;
         }
     };
+    if presentation != Presentation::Document {
+        return Some(path);
+    }
     let Some(uri) = Uri::from_file_path(&path) else {
         return Some(path);
     };
@@ -200,6 +287,8 @@ impl LanguageServer for Backend {
         self.settings
             .set_configuration_supported(supports_configuration)
             .await;
+        self.progress_supported
+            .store(supports_work_done_progress(&params), Ordering::Relaxed);
         if supports_configuration {
             spawn_refresh(self.client.clone(), self.settings.clone());
         }
@@ -318,7 +407,7 @@ impl LanguageServer for Backend {
                     present_record(
                         self.presenter.clone(),
                         self.settings.clone(),
-                        self.client.clone(),
+                        &self.client,
                         record,
                         &label,
                     )

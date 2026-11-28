@@ -89,7 +89,7 @@ Core exposes this as `UnresolvedPolicy`: `block` returns a typed `Unresolved` er
 | `maxResponses` | number | `5` | P0 | Number of recent responses kept per request; older files are rotated out. |
 | `maxBodyBytes` | number | `52428800` (50 MB) | P0 | Maximum response body size. Larger bodies are truncated with a notice. |
 
-Response files are written only when `presentation` resolves to `document`; the server never edits `.gitignore` automatically because there is no consent setting yet. Add `.restclient/` yourself if you do not want generated files tracked.
+Response files are written when `presentation` resolves to `document` or `message`. `document` also opens the file with `window/showDocument`; `message` shows a status/time/size summary with the response path so the user can open it manually. `terminal` writes no response file and instead uses the CLI runnable from `tasks.json` (section 6). The server never edits `.gitignore` automatically because there is no consent setting yet. Add `.restclient/` yourself if you do not want generated files tracked.
 
 ### 3.5 Security and files
 

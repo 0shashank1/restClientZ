@@ -127,6 +127,50 @@ impl Transcript {
         response
     }
 
+    /// Reads framed messages until the matching response arrives, ignoring
+    /// interleaved notifications and answering server-to-client requests.
+    pub async fn recv_response(&mut self, expected_id: u64) -> Value {
+        self.recv_response_with_events(expected_id).await.0
+    }
+
+    /// Like [`Self::recv_response`], but also returns every read message.
+    pub async fn recv_response_with_events(&mut self, expected_id: u64) -> (Value, Vec<Value>) {
+        let events = self
+            .recv_until(|message| {
+                message["method"].is_null() && message["id"].as_u64() == Some(expected_id)
+            })
+            .await;
+        let response = events.last().expect("matching response").clone();
+        (response, events)
+    }
+
+    /// Reads framed messages until `done` matches, answering progress and
+    /// document requests so the server can continue. Returns all messages.
+    pub async fn recv_until<F>(&mut self, mut done: F) -> Vec<Value>
+    where
+        F: FnMut(&Value) -> bool,
+    {
+        let mut events = Vec::new();
+        loop {
+            let message = self.recv().await;
+            match message["method"].as_str() {
+                Some("window/workDoneProgress/create") => {
+                    self.respond(message["id"].clone(), Value::Null).await;
+                }
+                Some("window/showDocument") => {
+                    self.respond(message["id"].clone(), json!({"success": true}))
+                        .await;
+                }
+                _ => {}
+            }
+            let matched = done(&message);
+            events.push(message);
+            if matched {
+                return events;
+            }
+        }
+    }
+
     /// Sends a successful response to a server-to-client request.
     pub async fn respond(&mut self, id: Value, result: Value) {
         self.send(json!({"jsonrpc": "2.0", "id": id, "result": result}))

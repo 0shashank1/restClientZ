@@ -7,8 +7,8 @@ use std::time::Duration;
 use restclient_core::UnresolvedPolicy;
 use restclient_http::ProxyConfig;
 use restclient_lsp::{
-    settings_from_value, supports_configuration, workspace_root, Presentation, Settings,
-    SettingsStore, UnresolvedVariables,
+    settings_from_value, supports_configuration, supports_work_done_progress, workspace_root,
+    Presentation, Settings, SettingsStore, UnresolvedVariables,
 };
 use serde_json::{json, Value};
 use tower_lsp_server::ls_types::InitializeParams;
@@ -288,4 +288,20 @@ fn configuration_support_is_only_assumed_when_advertised() {
         "capabilities": {"workspace": {"configuration": false}}
     }));
     assert!(!supports_configuration(&params));
+}
+
+#[test]
+fn progress_support_is_only_assumed_when_advertised() {
+    let params = init_params(json!({"capabilities": {}}));
+    assert!(!supports_work_done_progress(&params));
+
+    let params = init_params(json!({
+        "capabilities": {"window": {"workDoneProgress": true}}
+    }));
+    assert!(supports_work_done_progress(&params));
+
+    let params = init_params(json!({
+        "capabilities": {"window": {"workDoneProgress": false}}
+    }));
+    assert!(!supports_work_done_progress(&params));
 }

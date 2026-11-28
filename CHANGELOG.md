@@ -101,10 +101,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Code lens and command capabilities: four value-free lenses per request for Send/Copy as cURL/Cancel/Open Last Response, with UTF-16 ranges and stable argument shapes (M6-T4, D-060).
 - `workspace/executeCommand` dispatch for all five commands: off-loop sends, cancellation, redacted copy-as-cURL via `to_curl`, cached-response summaries and fixed JSON-RPC errors (M6-T5, D-061).
 - Response presentation via `ResponsePresenter`/`DocumentPresenter`: redacted `.httpresp` files under `responseDir`, sanitized labels, last-N rotation and `window/showDocument` reveal; `presentation: auto` now resolves to `document` and `maxResponses` defaults to 5 (M6-T6, D-062).
+- Capability-gated `window/workDoneProgress` around each send and a final value-free `window/showMessage` with status, time, size and response path; `presentation: message` writes the response but skips opening it, while `terminal` stays the tasks.json fallback (M6-T7, D-063).
 
 ### Verified in M6 so far
 - Full workspace check, fmt, clippy `-D warnings`, tests, `deny check` and `audit` are green (300 locked crates, no vulnerabilities).
-- LSP coverage includes 41 unit tests and 38 integration/protocol tests (including 2 new response-presentation transcripts); no network is used in LSP tests.
+- LSP coverage includes 41 unit tests and 41 integration/protocol tests (including response-presentation and progress/message transcripts); no network is used in LSP tests.
 
 ### Verified in M3
 - Clean clone of `078018c` passed check, fmt, clippy `-D warnings`, workspace tests (58 core), doc-tests, docs, root + fuzz `deny check` and `cargo audit`.

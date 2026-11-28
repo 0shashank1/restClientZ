@@ -182,8 +182,9 @@ Gate: send from code lens opens .httpresp; message/terminal fallback verified; c
 - [x] M6-T6 `ResponsePresenter` document strategy.
   - Acceptance: trait plus `.httpresp` writer under `responseDir` with `<name-or-line>-<timestamp>` filenames and last-N rotation; status/timing/size/header/body layout from `format_httpresp`; redacted output; `window/showDocument` (external false, takeFocus true) per D-008; unit tests for layout, rotation and no secret leakage.
   - Evidence: `presenter.rs` provides the `ResponsePresenter` seam and `DocumentPresenter` with sanitized `@name`/`L<line>` labels, nanosecond filenames, last-N rotation and redacted `format_httpresp` output; `Presentation::Auto` resolves to `Document` and `maxResponses` defaults to 5 (D-062). Sends and `openLastResponse` reveal files via `window/showDocument`; 4 unit tests plus 2 `tests/presenter.rs` transcripts pass and full check/fmt/clippy/tests/deny/audit are green.
-- [ ] M6-T7 Progress, final summary and message fallback.
+- [x] M6-T7 Progress, final summary and message fallback.
   - Acceptance: `window/workDoneProgress` create/update/end around each send; final `window/showMessage` with status, time and size; `presentation=message` emits a summary plus response path instead of opening a document; `presentation=terminal` is documented and selected via tasks.json (M1); transcript assertions for progress and message.
+  - Evidence: D-063; `tests/progress.rs` (2 transcripts) + settings capability test; workspace check/fmt/clippy/tests/deny/audit green (300 crates, 41 LSP unit + 41 LSP integration/protocol tests).
 - [ ] M6-T8 Cancellation.
   - Acceptance: `restclient.cancel {id}` cancels the in-flight token, ends progress as cancelled, emits a summary, and leaves the message loop responsive; tests with a deliberately slow mock transport.
 - [ ] M6-T9 Full execution transcripts and redaction.
