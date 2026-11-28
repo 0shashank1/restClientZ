@@ -8,11 +8,13 @@
 
 #![forbid(unsafe_code)]
 
+mod diagnostics;
 mod documents;
 mod logging;
 mod position;
 mod server;
 
+pub use diagnostics::{compute_diagnostics, DiagnosticEvent, Diagnostics, DEBOUNCE};
 pub use documents::{DocumentSnapshot, DocumentStore};
 pub use logging::{init_logging, log_filter, DEFAULT_LOG_FILTER};
 pub use position::{

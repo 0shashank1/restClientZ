@@ -46,6 +46,19 @@ impl Transcript {
         }
     }
 
+    /// Performs the initialize/initialized handshake and returns its response.
+    pub async fn handshake(&mut self) -> Value {
+        self.request(
+            1,
+            "initialize",
+            json!({"processId": null, "rootUri": null, "capabilities": {}, "trace": "off"}),
+        )
+        .await;
+        let response = self.recv().await;
+        self.notify("initialized", json!({})).await;
+        response
+    }
+
     /// Sends a JSON-RPC notification.
     pub async fn notify(&mut self, method: &str, params: Value) {
         self.send(json!({"jsonrpc": "2.0", "method": method, "params": params}))

@@ -14,23 +14,24 @@ use tower_lsp_server::{
     Client, LanguageServer,
 };
 
-use crate::{base_capabilities, DocumentStore};
+use crate::{base_capabilities, Diagnostics, DocumentStore};
 
 /// The language server backend.
 #[derive(Debug)]
 pub struct Backend {
-    #[allow(dead_code)] // client notifications are added by M5-T4
-    client: Client,
     documents: Arc<DocumentStore>,
+    diagnostics: Diagnostics,
 }
 
 impl Backend {
     /// Creates a backend bound to the given protocol client.
     #[must_use]
     pub fn new(client: Client) -> Self {
+        let documents = Arc::new(DocumentStore::new());
+        let diagnostics = Diagnostics::spawn(client, Arc::clone(&documents));
         Self {
-            client,
-            documents: Arc::new(DocumentStore::new()),
+            documents,
+            diagnostics,
         }
     }
 
@@ -56,15 +57,23 @@ impl LanguageServer for Backend {
     }
 
     async fn did_open(&self, params: DidOpenTextDocumentParams) {
+        let uri = params.text_document.uri.clone();
+        let version = params.text_document.version;
         self.documents.open(&params);
+        self.diagnostics.changed(uri, version);
     }
 
     async fn did_change(&self, params: DidChangeTextDocumentParams) {
+        let uri = params.text_document.uri.clone();
+        let version = params.text_document.version;
         let _ = self.documents.change(&params);
+        self.diagnostics.changed(uri, version);
     }
 
     async fn did_close(&self, params: DidCloseTextDocumentParams) {
+        let uri = params.text_document.uri.clone();
         let _ = self.documents.close(&params);
+        self.diagnostics.closed(uri);
     }
 
     async fn shutdown(&self) -> Result<()> {

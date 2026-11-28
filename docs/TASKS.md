@@ -144,8 +144,9 @@ Gate: LSP transcript tests pass for sync, diagnostics, symbols, folding.
 - [x] M5-T3 Document store with incremental text sync and UTF-16 mapping.
   - Acceptance: `didOpen`/`didChange`/`didClose` maintain versioned text; incremental ranges apply in order without panics on out-of-bounds edits; UTF-16 conversion uses `LineIndex`; unit tests with emoji and CRLF.
   - Evidence: `DocumentStore` handles open/change/close with an `RwLock`-backed map and per-change version updates; `DocumentSnapshot` carries cloned text plus `LineIndex`, and `position.rs` wraps byte↔UTF-16 conversions with tests for emoji and CRLF. Backend wires all three notifications. Out-of-bounds, reversed and surrogate-split edits are tested to clamp instead of panicking. Full check/fmt/clippy/tests/deny/audit green.
-- [ ] M5-T4 Diagnostics publishing with ~150 ms debounce.
+- [x] M5-T4 Diagnostics publishing with ~150 ms debounce.
   - Acceptance: syntax diagnostics from `parse_document_with_diagnostics` and typed unresolved-variable diagnostics are mapped to LSP ranges/codes/severities; stale versions are discarded; `didClose` clears diagnostics; secret values never appear in messages; unit tests.
+  - Evidence: `diagnostics.rs` batches events for 150 ms in a worker task (close wins, stale versions dropped), maps syntax `DiagnosticCode::as_str()` and typed `ResolveError`s to stable string codes/ranges/severities, and uses fixed value-free messages. Unit tests cover syntax codes/emoji offsets, secret non-disclosure, stale versions, batching and saved-request skipping; `tests/diagnostics.rs` verifies publish/clear over the transcript. D-055 records the settings/env scope. Full check/fmt/clippy/tests/deny/audit green.
 - [ ] M5-T5 Document symbols (outline) for requests.
   - Acceptance: one `DocumentSymbol` per request, named from `# @name` or method/path, with selection/full ranges in UTF-16; unit tests.
 - [ ] M5-T6 Folding ranges for request blocks.
