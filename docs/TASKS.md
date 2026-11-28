@@ -162,7 +162,28 @@ Gate: LSP transcript tests pass for sync, diagnostics, symbols, folding.
 
 ## M6 - LSP execution
 Gate: send from code lens opens .httpresp; message/terminal fallback verified; cancel and progress tested.
-- [ ] M6-TN Expand M6 from prompt.md §11 before starting (docs(tasks) commit).
+- [x] M6-T0 Expand M6 from prompt.md §11 before starting (docs(tasks) commit).
+  - Evidence: expanded into T1 (settings/workspace context), T2 (mock-transport execution service), T3 (native transport wiring), T4 (code lens/commands), T5 (executeCommand dispatch), T6 (document presenter), T7 (progress/message fallback), T8 (cancellation), T9 (full transcripts) and GATE, each with acceptance criteria. Committed as `docs(tasks): expand M6`.
+- [ ] M6-T1 LSP settings and workspace context.
+  - Acceptance: typed `Settings` parsed from `workspace/configuration` section `restclient` with defaults for every prompt.md §5.4 key; workspace root resolved from `initialize`; environments built without blocking the message loop; unit tests for JSON parsing/defaults; DECISIONS entry for the fetch/refresh behaviour.
+- [ ] M6-T2 Off-loop execution service with an injected transport.
+  - Acceptance: `ExecutionService` prepares a parsed request via `RequestPreparer`, sends through `Transport` (mock in tests), keeps a bounded response record cache, owns cancellation tokens keyed by id, and returns typed errors; unit tests cover success, prepare/transport errors, cancellation and eviction; no network in tests.
+- [ ] M6-T3 Native transport and settings wiring.
+  - Acceptance: `ReqwestTransport` used by the server; `followRedirect`/`timeoutMs`/`defaultHeaders`/`proxy`/`excludeHostsForProxy`/`rejectUnauthorized`/`maxBodyBytes` map into `SendOptions`; `Resolver` uses loaded environments plus an I/O-backed system provider; settings refresh on `workspace/didChangeConfiguration` without blocking; tests assert the mapping.
+- [ ] M6-T4 Code lens and command capabilities.
+  - Acceptance: `codeLensProvider { resolveProvider: false }` and `executeCommandProvider` with the M6 command ids; one lens per request for Send, Copy as cURL, Cancel and Open Last Response, anchored on the request line with UTF-16 ranges; unit + transcript tests.
+- [ ] M6-T5 `workspace/executeCommand` dispatch.
+  - Acceptance: `restclient.send {uri,requestIndex|line}`, `sendAll`, `cancel`, `copyAsCurl`, `openLastResponse` dispatch to the execution service; invalid params and unknown commands return JSON-RPC errors; copy-as-cURL reuses `restclient-http::to_curl` with redaction; transcript tests. Switch-environment/clear-cookies/clear-history commands are deferred to M8.
+- [ ] M6-T6 `ResponsePresenter` document strategy.
+  - Acceptance: trait plus `.httpresp` writer under `responseDir` with `<name-or-line>-<timestamp>` filenames and last-N rotation; status/timing/size/header/body layout from `format_httpresp`; redacted output; `window/showDocument` (external false, takeFocus true) per D-008; unit tests for layout, rotation and no secret leakage.
+- [ ] M6-T7 Progress, final summary and message fallback.
+  - Acceptance: `window/workDoneProgress` create/update/end around each send; final `window/showMessage` with status, time and size; `presentation=message` emits a summary plus response path instead of opening a document; `presentation=terminal` is documented and selected via tasks.json (M1); transcript assertions for progress and message.
+- [ ] M6-T8 Cancellation.
+  - Acceptance: `restclient.cancel {id}` cancels the in-flight token, ends progress as cancelled, emits a summary, and leaves the message loop responsive; tests with a deliberately slow mock transport.
+- [ ] M6-T9 Full execution transcripts and redaction.
+  - Acceptance: scripted initialize → didOpen → codeLens → executeCommand send → progress → showDocument/showMessage → cancel → shutdown with golden JSON; no secret values in notifications, logs or response files; no stdout logging; full workspace verification.
+- [ ] M6-GATE
+  - Acceptance: all M6 tasks ticked; send from lens opens `.httpresp`; message/terminal fallback verified; cancel and progress tested; clean clone passes full suite, both deny checks and audit; docs/CHANGELOG/ARCHITECTURE current; local `m6-done` tag.
 
 ## M7 - WASM binary management + release workflow
 Gate: fresh machine installs and runs LSP automatically on all OSes; checksum verification tested.

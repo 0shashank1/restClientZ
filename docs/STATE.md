@@ -1,20 +1,21 @@
 # STATE (keep under 60 lines; overwrite fields, don't append history)
-Last updated: 2026-11-28T07:55:00Z by OpenCode Agent
-Current milestone: M5 - LSP base complete (M0-M5 tagged `m0-done`…`m5-done`)
-Current task: M5-GATE done; next M6 - LSP execution (expand tasks first)
-Last green commit: current HEAD (M5-GATE docs; clean clone at `f063b92` green)
+Last updated: 2026-11-28T08:00:00Z by OpenCode Agent
+Current milestone: M6 - LSP execution (M0-M5 tagged `m0-done`…`m5-done`)
+Current task: M6-T0 - expansion done; next M6-T1 (settings/workspace context)
+Last green commit: `0907484` (M5-GATE docs; clean clone at `f063b92` green)
 Baseline: green for all locally runnable checks; wasm + Zed UI + GitHub Actions + nightly fuzz smoke unverified locally
 
-## Current task plan (M5-GATE, all done)
-- All M5-T0…T7 ticked with evidence; CHANGELOG and ARCHITECTURE refreshed for the completed LSP base.
-- Clean clone at `f063b92`: check/fmt/clippy/tests/docs/doc-tests/root+fuzz deny/audit all green.
-- Local `m5-done` tag created; next milestone is M6 (expand tasks in a `docs(tasks)` commit before starting).
+## Current task plan (M6-T0, all done)
+- Expanded M6 into T1…T9 + GATE from `prompt.md` §11 with focused acceptance criteria.
+- Deferred switch-environment/clear-cookies/clear-history commands to M8 to keep M6 scoped to send/cancel/progress/presentation.
+- Next: M6-T1 typed settings from `workspace/configuration` and workspace root capture.
 
 ## Completed milestones / tasks
 - M0/M1/M2/M3 gates: done, tagged `m0-done`, `m1-done`, `m2-done`, `m3-done`.
 - M4: T0 `47448e2` … T9 `60d946f`, GATE `98b19b3`; tagged `m4-done` (merge `10cf13e` adds no content).
-- M5: T0 `666a99a`, T1 `34809dc`, T2 `713ff01`, T3 `36b9cc0`, T4 `0ea2588`, T5 `fb79a3f`, T6 `7e5b690`, T7 `f063b92`, GATE current HEAD; tagged `m5-done`.
+- M5: T0 `666a99a`, T1 `34809dc`, T2 `713ff01`, T3 `36b9cc0`, T4 `0ea2588`, T5 `fb79a3f`, T6 `7e5b690`, T7 `f063b92`, GATE `0907484`; tagged `m5-done`.
 - M5-GATE verification: clean clone at `f063b92` passed check/fmt/clippy/tests/docs/doc-tests/root+fuzz deny/audit; 24 LSP unit tests + 6 LSP transcripts pass.
+- M6: T0 current HEAD (expansion only, no code changes).
 
 ## Last verification (actual results, 2026-11-28, M4-GATE clean clone at 60d946f)
 - `cargo check --workspace --all-targets` → clean.
