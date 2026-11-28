@@ -16,6 +16,7 @@ mod checksum;
 mod install;
 mod platform;
 mod resolve;
+mod settings;
 
 /// Zed extension implementation for REST Client.
 struct RestClientExtension;
@@ -72,6 +73,24 @@ impl zed::Extension for RestClientExtension {
             args: Vec::new(),
             env: Vec::new(),
         })
+    }
+
+    fn language_server_initialization_options(
+        &mut self,
+        _language_server_id: &zed::LanguageServerId,
+        worktree: &zed::Worktree,
+    ) -> zed::Result<Option<zed::serde_json::Value>> {
+        let value = settings::settings_value(worktree)?;
+        Ok(Some(settings::normalize_configuration(value)))
+    }
+
+    fn language_server_workspace_configuration(
+        &mut self,
+        _language_server_id: &zed::LanguageServerId,
+        worktree: &zed::Worktree,
+    ) -> zed::Result<Option<zed::serde_json::Value>> {
+        let value = settings::settings_value(worktree)?;
+        Ok(Some(settings::normalize_configuration(value)))
     }
 }
 

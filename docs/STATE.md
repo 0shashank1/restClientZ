@@ -1,27 +1,27 @@
 # STATE (keep under 60 lines; overwrite fields, don't append history)
 Last updated: 2026-11-28T08:42:00Z by OpenCode Agent
 Current milestone: M7 - WASM binary management (M0-M6 tagged `m0-done`…`m6-done`)
-Current task: M7-T4 - done; next M7-T5 (forward LSP settings)
-Last green commit: current HEAD (M7-T4; full suite green)
+Current task: M7-T5 - done; next M7-T6 (release workflow and asset contract)
+Last green commit: current HEAD (M7-T5; full suite green)
 Baseline: green for all locally runnable checks; wasm + Zed UI + GitHub Actions + nightly fuzz smoke unverified locally
 
-## Current task plan (M7-T4, all done)
-- `src/install.rs` (D-069) implements CheckingForUpdate → asset/SHA256SUMS selection → uncompressed archive hash → verified extraction → executable + marker + stale cleanup, with ten fixed value-free failure statuses.
-- `src/checksum.rs` strictly parses exact `SHA256SUMS` lines and rejects corrupt/missing/duplicate/malformed inputs; Zed's host API requires two requests because it extracts archives immediately (verified from Zed source).
-- Workspace check/fmt/clippy/tests (311 passed, 0 failed) green; no new dependencies or `unsafe`. Automatic install awaits OQ-006 repository URL.
+## Current task plan (M7-T5, all done)
+- `src/settings.rs` (D-070) normalizes `lsp.restclient-lsp.settings` into Zed's `workspace/configuration` shape (`{ "restclient": ... }`); both extension hooks return it with no logging and no command args/env.
+- Verified from Zed source that the extension hook's object is indexed by the requested section; native `settings_from_value` accepts the normalized shape.
+- Workspace check/fmt/clippy/tests (317 passed, 0 failed) green. Automatic install still awaits OQ-006 repository URL.
 
 ## Completed milestones / tasks
 - M0/M1/M2/M3 gates: done, tagged `m0-done`, `m1-done`, `m2-done`, `m3-done`.
 - M4: T0 `47448e2` … T9 `60d946f`, GATE `98b19b3`; tagged `m4-done` (merge `10cf13e` adds no content).
 - M5: T0 `666a99a`, T1 `34809dc`, T2 `713ff01`, T3 `36b9cc0`, T4 `0ea2588`, T5 `fb79a3f`, T6 `7e5b690`, T7 `f063b92`, GATE `0907484`; tagged `m5-done`.
 - M5-GATE verification: clean clone at `f063b92` passed check/fmt/clippy/tests/docs/doc-tests/root+fuzz deny/audit; 24 LSP unit tests + 6 LSP transcripts pass.
-- M6: T0 `41f2cb1`, T1 `2eab482`, T2 `e34a2ba`, T3 `3c40c8c`, T4 `ba1a401`, T5 `e5e3cae`, T6 `24ac23d`, T7 `ccc8b9f` (merged as `2a63376`), T8 `f1a8e62`, T9 `be24600`, GATE `ef91661`; tagged `m6-done`. M7-T0 `213b457`, T1 `ddb0a37`, T2 `0a5c7f3`, T3 `bdcc471`, T4 current HEAD; next M7-T5.
+- M6: T0 `41f2cb1`, T1 `2eab482`, T2 `e34a2ba`, T3 `3c40c8c`, T4 `ba1a401`, T5 `e5e3cae`, T6 `24ac23d`, T7 `ccc8b9f` (merged as `2a63376`), T8 `f1a8e62`, T9 `be24600`, GATE `ef91661`; tagged `m6-done`. M7-T0 `213b457`, T1 `ddb0a37`, T2 `0a5c7f3`, T3 `bdcc471`, T4 `99a0ead`, T5 current HEAD; next M7-T6.
 
-## Last verification (actual results, 2026-11-28, M7-T4 working tree)
+## Last verification (actual results, 2026-11-28, M7-T5 working tree)
 - `cargo check --workspace --all-targets` → clean.
 - `cargo fmt --all -- --check` → clean.
 - `cargo clippy --workspace --all-targets -- -D warnings` → clean.
-- `cargo test --workspace` → 311 passed, 0 failed; 41 LSP unit + 43 LSP integration/protocol + 20 extension tests.
+- `cargo test --workspace` → 317 passed, 0 failed; 41 LSP unit + 43 LSP integration/protocol + 26 extension tests.
 - `cargo deny check` (root + fuzz) → advisories ok, bans ok, licenses ok, sources ok.
 - `cargo audit` → 1571 advisories, 306 locked crates, exit 0 (no vulnerabilities).
 - Prior M6-GATE clean clone at `be24600` also passed docs, doc-tests, root + fuzz deny and audit (300 crates).
