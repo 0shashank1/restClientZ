@@ -147,6 +147,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Known limitation (M8)
 - `# @env <name>` is recognised by the parser but is not applied by the LSP; switch environments through settings, a code action or `restclient.switchEnvironment`. `restclient.clearHistory` clears cached records but leaves already-written `.httpresp` files and in-flight requests alone.
 
+### M8-GATE
+- Clean clone at `540d930` passed check, fmt `--check`, clippy `-D warnings`, 362 workspace tests, docs and doc-tests (0 failed), including the combined M8 corpus.
+- Root + fuzz `cargo deny check` returned `advisories ok, bans ok, licenses ok, sources ok`; `cargo audit` scanned 306 crates against 1571 advisories with exit 0. Four packaging tests and release.yml YAML parse pass.
+- Tagged locally `m8-done` (not pushed). WASM build, Zed UI, GitHub Actions, cross compilation, nightly fuzz smoke and real download remain CI-only.
+
 ### Verified in M3
 - Clean clone of `078018c` passed check, fmt, clippy `-D warnings`, workspace tests (58 core), doc-tests, docs, root + fuzz `deny check` and `cargo audit`.
 - Cycle detection, precedence, typed diagnostics and masking are covered by unit tests, four `proptest` invariants and two fuzz targets; `restclient-core` remains pure and unsafe-free.

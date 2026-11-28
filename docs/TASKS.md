@@ -258,8 +258,9 @@ Gate: golden tests + latency benchmarks.
   - Acceptance: one golden LSP transcript covering completion → hover → definition/references/rename → codeActions → executeCommand; criterion completion benchmark on a 5k-line file with recorded p95 and no >20% regression; README/SETTINGS/ARCHITECTURE/QA/CHANGELOG updated for the new editor features and limitations (completion/hover are editor-visible only through Zed's LSP support).
   - Evidence: D-078; `tests/m8_corpus.rs` drives one in-process server from initialize through completion, hover, definition/references/prepareRename/rename, codeActions, switchEnvironment/clearCommands and shutdown, auditing all responses for three secret values. Release 5k-line benchmark: 198.12 µs mean, 173.58 µs p95 (baseline ~204/~180 µs; budget < 20 ms). User docs now state Zed LSP visibility limits, that `# @env` is parsed but not applied, and that history clearing leaves `.httpresp` files. Workspace check/fmt/clippy/tests green (362 passed, 0 failed); docs and doc-tests clean.
 
-- [ ] M8-GATE
+- [x] M8-GATE
   - Acceptance: all M8 tasks ticked; golden tests + latency benchmarks green; clean clone passes full suite, root + fuzz deny and audit; docs current; local `m8-done` tag.
+  - Evidence: clean clone of `540d930` with `CARGO_TARGET_DIR` under `/home` passed check, fmt `--check`, clippy `-D warnings`, 362 workspace tests, docs and doc-tests (0 failed), including `tests/m8_corpus.rs`; 5k-line benchmark p95 173.58 µs. Root + fuzz `cargo deny check` both ended `advisories ok, bans ok, licenses ok, sources ok`; `cargo audit` scanned 306 crates against 1571 advisories with exit 0. Four packaging tests and release.yml YAML parse pass. Docs match code. Tagged locally `m8-done`; not pushed. WASM build, Zed UI, GitHub Actions, nightly fuzz smoke and real download remain CI-only.
 
 ## M9 - P1 features
 Gate: per-feature integration tests for auth (digest/AWS/client certs), GraphQL, cURL import, history, prompts.

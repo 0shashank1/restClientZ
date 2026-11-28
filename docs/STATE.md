@@ -1,14 +1,14 @@
 # STATE (keep under 60 lines; overwrite fields, don't append history)
-Last updated: 2026-11-28T12:03:32Z by OpenCode Agent
-Current milestone: M8 - Completion/hover/navigation/code actions (M0-M7 tagged `m0-done`…`m7-done`)
-Current task: M8-GATE - final milestone gate (not started)
-Last green commit: M8-T7 tree (hash added after commit)
+Last updated: 2026-11-28T12:20:00Z by OpenCode Agent
+Current milestone: M9 - P1 features (M0-M8 tagged `m0-done`…`m8-done`)
+Current task: M9-TN - expand M9 from prompt.md §11 (not started)
+Last green commit: 540d930 (M8-T7; clean-clone gate source)
 Baseline: green for all locally runnable checks; wasm + Zed UI + GitHub Actions + nightly fuzz smoke unverified locally
 
-## Current task plan (M8-GATE, not started)
-- Run the full suite on a clean clone with `CARGO_TARGET_DIR` under `/home`, including doc/doc-test and golden tests.
-- Re-run root + fuzz `cargo deny check` and `cargo audit`; confirm no dependency changes since M8-T2.
-- Confirm docs match code, refresh HANDOFF, tick the gate and tag locally `m8-done` (no push).
+## Current task plan (M9-TN, not started)
+- Read prompt.md §11 and expand M9 into atomic tasks with acceptance criteria in docs/TASKS.md.
+- Commit the expansion as `docs(tasks): expand M9` before starting any M9 implementation.
+- Keep M9 strictly ordered; do not begin feature work before the expansion commit.
 
 ## Completed milestones / tasks
 - M0/M1/M2/M3 gates: done, tagged `m0-done`, `m1-done`, `m2-done`, `m3-done`.
@@ -17,17 +17,15 @@ Baseline: green for all locally runnable checks; wasm + Zed UI + GitHub Actions 
 - M5-GATE verification: clean clone at `f063b92` passed check/fmt/clippy/tests/docs/doc-tests/root+fuzz deny/audit; 24 LSP unit tests + 6 LSP transcripts pass.
 - M6: T0 `41f2cb1`, T1 `2eab482`, T2 `e34a2ba`, T3 `3c40c8c`, T4 `ba1a401`, T5 `e5e3cae`, T6 `24ac23d`, T7 `ccc8b9f` (merged as `2a63376`), T8 `f1a8e62`, T9 `be24600`, GATE `ef91661`; tagged `m6-done`.
 - M7: T0 `213b457`, T1 `ddb0a37`, T2 `0a5c7f3`, T3 `bdcc471`, T4 `99a0ead`, T5 `9f4d77a`, T6 `7acfdda`, T7 `8cb9f5b`, GATE `fc803cc`; tagged `m7-done` (no push).
-- M8-TN `f2a66a5`, T1 `e140f64`, T2 `23567ed`, T3 `74544ff`, T4 `4e9653a`, T5 `8d46c8d`, T6 `41160d3`, T7 this tree; next M8-GATE.
+- M8-TN `f2a66a5`, T1 `e140f64`, T2 `23567ed`, T3 `74544ff`, T4 `4e9653a`, T5 `8d46c8d`, T6 `41160d3`, T7 `540d930`, GATE tagged `m8-done`; next M9-TN.
+- M8-GATE: clean clone `540d930` passed check/fmt/clippy/tests/docs/doc-tests (362 passed, 0 failed), root + fuzz deny, audit, 4 packaging tests and release.yml YAML parse. No push.
 
-## Last verification (actual results, 2026-11-28, M8-T7 tree)
-- `cargo check --workspace --all-targets` → clean.
-- `cargo fmt --all -- --check` → clean.
-- `cargo clippy --workspace --all-targets -- -D warnings` → clean.
-- `cargo test --workspace` → 362 passed, 0 failed (includes `tests/m8_corpus.rs`).
-- `cargo doc --workspace --no-deps` → clean; `cargo test --workspace --doc` → 0 failed.
+## Last verification (actual results, 2026-11-28, M8-GATE)
+- Clean clone at `540d930`: `cargo check --workspace --all-targets`, `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets -- -D warnings` → clean.
+- `cargo test --workspace` → 362 passed, 0 failed (includes `tests/m8_corpus.rs`); `cargo doc --workspace --no-deps` → clean; `cargo test --workspace --doc` → 0 failed.
 - `cargo bench -p restclient-lsp --bench completion_bench -- --sample-size 10 --measurement-time 1 --warm-up-time 1` → 198.12 µs mean, 173.58 µs p95; no >20% regression from ~204/~180 µs baseline.
-- No dependency changes in M8-T7; root + fuzz `deny check` and `cargo audit` results from M8-T2 remain applicable until GATE.
-- Logs: `target/agent-logs/m8-t7-final-tests.log`, `target/agent-logs/m8-t7-completion-bench-final.log`, `target/agent-logs/m8-t7-corpus.log`.
+- Root + fuzz `cargo deny check` → `advisories ok, bans ok, licenses ok, sources ok`; `cargo audit` → exit 0, 306 crates, 1571 advisories.
+- Logs: `target/agent-logs/m8-gate-clean-{check,fmt,clippy,tests,doc,doc-tests,deny-root,deny-fuzz,audit,packaging}.log`.
 - Nightly fuzz smoke and WASM build are CI-only here (no nightly/target); use `CARGO_TARGET_DIR` under `/home` — `/tmp` is a 7.7G tmpfs that exhausted linking in an earlier run.
 
 ## Blockers
