@@ -1,15 +1,19 @@
-//! Code actions for request commands, environment switching and extraction (M8-T5).
+//! Code actions for request commands, environment switching, extraction and
+//! cURL import (M8-T5, M9-T2).
 //!
 //! Request actions mirror the M6 code lenses exactly, so their arguments pass
 //! the same [`crate::dispatch::parse_command`] validation. Environment actions
 //! carry names only, and extraction edits contain only the user's selected
 //! text plus a deterministic generated name — never resolved setting values.
-//! Every range is converted through [`DocumentSnapshot::byte_range`], so LSP
-//! UTF-16 units are used even when the source contains multibyte characters.
+//! cURL conversion edits replace the user's selected command with generated
+//! `.http` text; the title is fixed and import errors are never surfaced as
+//! diagnostics. Every range is converted through [`DocumentSnapshot::byte_range`],
+//! so LSP UTF-16 units are used even when the source contains multibyte
+//! characters.
 
 use std::collections::{BTreeSet, HashMap};
 
-use restclient_syntax::{parse_document, Span};
+use restclient_syntax::{curl_to_http, parse_document, Span};
 use serde_json::{json, Value};
 use tower_lsp_server::ls_types::{
     CodeAction, CodeActionKind, CodeActionOrCommand, CodeActionResponse, Command, Range, TextEdit,
@@ -26,7 +30,8 @@ use crate::{
 ///
 /// Request actions come first in source order, then configured environments in
 /// sorted name order, then a single extraction action when the selection is a
-/// non-empty single-line text span.
+/// non-empty single-line text span, then cURL conversion when the selection is
+/// a parseable `curl` command.
 #[must_use]
 pub fn code_actions_at(
     snapshot: &DocumentSnapshot,
@@ -37,6 +42,9 @@ pub fn code_actions_at(
     let mut actions = request_actions(snapshot, uri, range);
     actions.extend(environment_actions(environment_names));
     if let Some(action) = extract_action(snapshot, uri, range) {
+        actions.push(action);
+    }
+    if let Some(action) = curl_action(snapshot, uri, range) {
         actions.push(action);
     }
     actions
@@ -133,6 +141,39 @@ fn extract_action(
         }),
         ..CodeAction::default()
     }))
+}
+
+fn curl_action(
+    snapshot: &DocumentSnapshot,
+    uri: &Uri,
+    range: Range,
+) -> Option<CodeActionOrCommand> {
+    let selected = lsp_range_to_byte_span(snapshot.line_index(), snapshot.text(), range);
+    if selected.start == selected.end {
+        return None;
+    }
+    let raw = snapshot.text().get(selected.start..selected.end)?;
+    let command = raw.trim();
+    if !starts_with_curl(command) {
+        return None;
+    }
+    let imported = curl_to_http(command).ok()?;
+    let replace = TextEdit::new(snapshot.byte_range(selected), imported);
+    Some(CodeActionOrCommand::CodeAction(CodeAction {
+        title: "Convert cURL to request".to_owned(),
+        edit: Some(WorkspaceEdit {
+            changes: Some(HashMap::from([(uri.clone(), vec![replace])])),
+            ..WorkspaceEdit::default()
+        }),
+        ..CodeAction::default()
+    }))
+}
+
+fn starts_with_curl(text: &str) -> bool {
+    let Some(rest) = text.strip_prefix("curl") else {
+        return false;
+    };
+    rest.is_empty() || rest.starts_with(char::is_whitespace)
 }
 
 fn next_variable_name(text: &str) -> String {
@@ -334,6 +375,43 @@ mod tests {
         assert_eq!(
             code_actions_at(&invalid_document, &uri, multiline, &[]),
             Vec::new()
+        );
+    }
+
+    #[test]
+    fn curl_import_uses_utf16_ranges_and_a_fixed_title() {
+        let source = "# 😀\ncurl -X POST \\\n  -H 'X-Value: yes' \\\n  -d 'name=value' \\\n  https://example.test/send\n";
+        let document = snapshot(source);
+        let uri = Uri::from_str(URI).expect("valid uri");
+        let start = source.find("curl").expect("selection");
+        let end = source.len() - 1;
+        let expected_range = document.byte_range(Span::new(start, end));
+        let actions = code_actions_at(&document, &uri, expected_range, &[]);
+        let CodeActionOrCommand::CodeAction(action) = actions
+            .iter()
+            .find(|action| matches!(action, CodeActionOrCommand::CodeAction(candidate) if candidate.title == "Convert cURL to request"))
+            .expect("curl action")
+        else {
+            panic!("expected a code action");
+        };
+        assert_eq!(action.kind, None);
+        assert!(!action.title.contains("yes"));
+
+        let changes = action
+            .edit
+            .as_ref()
+            .expect("edit")
+            .changes
+            .as_ref()
+            .expect("changes");
+        let edits = changes.get(&uri).expect("uri edits");
+        assert_eq!(edits.len(), 1);
+        assert_eq!(edits[0].range, expected_range);
+        assert_eq!(edits[0].range.start, Position::new(1, 0));
+        assert_eq!(edits[0].range.end.line, 4);
+        assert_eq!(
+            edits[0].new_text,
+            "POST https://example.test/send\nX-Value: yes\nContent-Type: application/x-www-form-urlencoded\n\nname=value\n"
         );
     }
 }

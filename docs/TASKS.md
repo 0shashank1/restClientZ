@@ -272,8 +272,9 @@ Gate: per-feature integration tests for auth (digest/AWS/client certs), GraphQL,
 - [x] M9-T1 GraphQL request preparation.
   - Acceptance: a request with `X-Request-Type: GraphQL` accepts a JSON body containing `query` and optional `variables`, produces a valid `application/json` request, rejects malformed GraphQL bodies with fixed typed errors, and is verified by a local-server integration test. `docs/SYNTAX.md` stays authoritative.
   - Evidence: D-081. `RequestPreparer` validates the resolved JSON envelope and returns fixed `invalid-graphql-*` error codes without echoing body values; `application/json` is added only when no explicit `Content-Type` is set. Unit tests cover valid, explicit-content-type and four malformed-body cases; `reqwest_transport.rs` sends the exact body through a local wiremock server. Workspace check, fmt `--check`, clippy `-D warnings`, 369 tests, docs and doc-tests green.
-- [ ] M9-T2 cURL import.
+- [x] M9-T2 cURL import.
   - Acceptance: a pure parser converts pasted `curl` commands (method, URL, headers, cookies, form/raw body, basic user/password) into an equivalent `.http` request; `Convert cURL to request` appears as a code action and replaces the selected command with UTF-16-safe edits; no secret value reaches a title or log. Parser unit tests + golden code-action transcript.
+  - Evidence: D-082. `restclient-syntax::curl_to_http` handles quoting, continuations, headers, cookies, data/form bodies and basic credentials with fixed value-free errors. The LSP emits a fixed-title workspace edit through `byte_range`; parser unit tests plus a UTF-16 golden transcript pass. Workspace check, fmt `--check`, clippy `-D warnings`, 379 tests, docs and doc-tests green.
 - [ ] M9-T3 Bounded persistent request history.
   - Acceptance: `historyEnabled` records request metadata and redacted response summaries under the configured response directory with bounded entry count, `0600` files / `0700` directory on Unix, and an explicit default-off opt-in for unredacted storage; no secret appears in default history. Core stays pure; I/O lives in the LSP or HTTP layer. Unit + integration tests.
 - [ ] M9-T4 Digest authentication.

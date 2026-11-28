@@ -237,7 +237,7 @@ The body must be a JSON object with a non-empty string `query`; `variables`, whe
 ## 8. cURL
 
 - **Copy request as cURL** — P0. Zed has no clipboard API for extensions, so `restclient.copyAsCurl` opens a scratch document with the command; the CLI `restclient curl <file> --line N` prints it to stdout (`DECISIONS.md#D-011`).
-- **Paste a `curl ...` command as a request** — P1 import (`Convert cURL to request` code action).
+- **Paste a `curl ...` command as a request** — P1 import. Select the command in the editor and choose `Convert cURL to request`; the pure importer in `restclient-syntax` replaces the selection with `.http` text using UTF-16-safe edits. It understands `-X/--request`, `-H/--header`, `-b/--cookie`, `-u/--user`, `-d/--data*`, `-F/--form`, `-A/--user-agent`, `-e/--referer`, `-I/--head`, shell quoting and `\`-continued lines. `-u user:password` emits `Authorization: Basic user:password` for the preparer to encode. Cookie jar files (`-b @file`) and unknown options are rejected with fixed, value-free errors; the action title never contains pasted values (`DECISIONS.md#D-082`).
 
 ---
 

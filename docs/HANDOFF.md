@@ -1,30 +1,30 @@
 # HANDOFF
-Updated: 2026-11-28T13:35:00Z  |  By: OpenCode Agent (OpenCode CLI)  |  Commit: M9-T1 commit
+Updated: 2026-11-28T14:10:00Z  |  By: OpenCode Agent (OpenCode CLI)  |  Commit: M9-T2 tree
 
 ## Where we are
-Milestone: M9 - P1 features   Task: M9-T2 - cURL import   Status: not started
-M0-M8 gates are closed and tagged locally (`m0-done`…`m8-done`); M9-T0 is committed. Nothing has been pushed.
+Milestone: M9 - P1 features   Task: M9-T3 - bounded persistent request history   Status: not started
+M0-M8 gates are closed and tagged locally (`m0-done`…`m8-done`); M9-T0/T1 are committed. Nothing has been pushed.
 
 ## What I just did (facts only)
-- M9-T1 validates `X-Request-Type: GraphQL` bodies in `crates/restclient-http/src/prepare.rs` against the documented JSON `query`/`variables` envelope, with four fixed typed `PrepareError` variants and stable LSP error codes.
-- `Content-Type: application/json` is added only when the request does not already set one; the `X-Request-Type` header is retained.
-- Unit tests cover valid, explicit-content-type, malformed-JSON, non-object, missing-query and bad-variables bodies; `reqwest_transport.rs` proves the exact body is sent to a local wiremock server.
-- SYNTAX documents the validation rules, CHANGELOG records M9-T1, and D-081 records the JSON-envelope decision.
-- Workspace check, fmt `--check`, clippy `-D warnings`, 369 tests, docs and doc-tests are green. Logs: `target/agent-logs/m9-t1-*`.
+- M9-T2 adds `restclient_syntax::curl_to_http`, a pure tokenizer/parser for pasted cURL commands with quoted arguments, `$'...'` escapes, line continuations, headers, cookies, basic auth, raw/form bodies and fixed value-free errors.
+- The LSP emits `Convert cURL to request` as a fixed-title workspace edit through `DocumentSnapshot::byte_range`; no new capability kind or dispatch command was added.
+- Parser unit tests and a golden transcript assert canonical output, exact UTF-16 ranges after an emoji, and absence of setting secrets in responses.
+- SYNTAX, README, ARCHITECTURE, CHANGELOG and D-082 document the supported arguments and limitations.
+- Workspace check, fmt `--check`, clippy `-D warnings`, 379 tests, docs and doc-tests are green. Logs: `target/agent-logs/m9-t2-*`.
 
 ## Half-finished / uncommitted
-- The M9-T1 tree is being committed as one task; no implementation work is in progress.
+- The M9-T2 tree is being committed as one task; no implementation work is in progress.
 
 ## Next 3 steps (concrete, in order)
-1. Add a pure cURL parser (method, URL, headers, cookies, raw/form bodies, basic user/password) that renders canonical `.http` text without secret-bearing diagnostics.
-2. Add a `Convert cURL to request` code action with UTF-16-safe selected-range edits and value-free titles/arguments; add parser tests and a golden transcript.
-3. Update docs/CHANGELOG, run full verification and commit as M9-T2.
+1. Inspect `historyEnabled`, `ExecutionService`, `DocumentPresenter` and `format_httpresp` to design a bounded persistent history store with redacted summaries.
+2. Add Unix restrictive permissions, a default-off unredacted opt-in, and history deletion through `restclient.clearHistory`; keep I/O out of core.
+3. Add unit/integration tests, update docs, run full verification and commit as M9-T3.
 
 ## Gotchas learned this session
-- GraphQL is detected from the resolved `PreparedRequest` header, not the raw `Template`; header values may contain variables.
-- Body text from a trailing blank line includes a final newline; the wiremock fixture omits it so exact-body matching is meaningful.
-- Serde JSON parse errors are used only as fixed diagnostics and never echo request bodies.
-- D-081 keeps `tests/fixtures/http/queries.http` raw-query text for parser snapshots only; SYNTAX remains authoritative for execution.
+- Blank-line body parsing preserves a trailing newline in raw bodies; exact-body wiremock fixtures must omit the final source newline.
+- Code-action titles and errors must stay value-free, but the replacement edit legitimately contains the user's selected cURL text.
+- Using `kind: None` for the cURL action avoids changing capability assertions and keeps D-076's value-free contract.
+- Clippy in this workspace denies `while_let_loop`, `if_not_else`, `assert_is_empty` and `expect_used`; test modules need explicit allows for panic-style assertions.
 
 ## Unverified / assumptions
 - WASM build (`wasm32-wasip2` target missing), Zed dev-extension install/UI, GitHub Actions execution, `cross` and a real release download remain CI-only.
@@ -37,4 +37,4 @@ M0-M8 gates are closed and tagged locally (`m0-done`…`m8-done`); M9-T0 is comm
 - OQ-007: optional dedicated security contact for `docs/SECURITY.md`.
 
 ## State of the build
-cargo check: pass  clippy: pass  fmt: pass  tests: 369 passed, 0 failed  docs/doc-tests: pass  wasm build: not run locally  deny/audit: last green at M8-GATE (no dependency changes since)  fuzz smoke: CI only
+cargo check: pass  clippy: pass  fmt: pass  tests: 379 passed, 0 failed  docs/doc-tests: pass  wasm build: not run locally  deny/audit: last green at M8-GATE (no dependency changes since)  fuzz smoke: CI only
