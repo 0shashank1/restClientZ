@@ -1,21 +1,21 @@
 # STATE (keep under 60 lines; overwrite fields, don't append history)
-Last updated: 2026-11-28T06:15:00Z by OpenCode Agent
+Last updated: 2026-11-28T06:25:00Z by OpenCode Agent
 Current milestone: M5 - LSP base (M0-M4 tagged `m0-done`…`m4-done`)
-Current task: M5-T1 - dependencies/spike done; next M5-T2 (server skeleton)
-Last green commit: current HEAD (M5-T1; workspace check/fmt/clippy/tests/deny/audit green)
+Current task: M5-T2 - skeleton done; next M5-T3 (document store + incremental sync)
+Last green commit: current HEAD (M5-T2; workspace check/fmt/clippy/tests/deny/audit green)
 Baseline: green for all locally runnable checks; wasm + Zed UI + GitHub Actions + nightly fuzz smoke unverified locally
 
-## Current task plan (M5-T1, all done)
-- Kept the pinned `tower-lsp-server = "=0.23.0"` stack and verified its `LspService`/`Server`/`ClientSocket` API on docs.rs plus a passing in-memory spike test.
-- Cargo resolves `ls-types v0.0.6` (MIT) through the server crate's `^0.0` requirement; license and API facts are recorded in D-054.
-- Added the LSP crate `[lib]` target and existing pinned dependencies; `base_capabilities()` advertises only incremental sync, document symbols and folding.
-- Full check/fmt/clippy/tests/deny/audit green; next M5-T2 server skeleton and stderr logging.
+## Current task plan (M5-T2, all done)
+- Added `Backend` with `initialize`/`shutdown`, server metadata with `offset_encoding: None` (UTF-16 default; recorded in D-054), and a tokio stdio binary entry point.
+- `logging.rs` installs `RESTCLIENT_LOG`-driven `EnvFilter` tracing to stderr only; capabilities still expose only sync, symbols and folding.
+- Added a reusable in-memory LSP transcript helper and an initialize/shutdown transcript test; malformed message and no-stdout-logging assertions are parked for M5-T7.
+- Full workspace check/fmt/clippy/tests/deny/audit green; next M5-T3 document store.
 
 ## Completed milestones / tasks
 - M0/M1/M2/M3 gates: done, tagged `m0-done`, `m1-done`, `m2-done`, `m3-done`.
 - M4: T0 `47448e2` … T9 `60d946f`, GATE `98b19b3`; tagged `m4-done` (merge `10cf13e` adds no content).
-- M5: T0 `666a99a`, T1 current HEAD; next M5-T2.
-- M5-T1 verification: check/fmt/clippy/tests green, `deny check` green, `audit` green with 300 locked crates/no vulnerabilities; LSP spike test passes.
+- M5: T0 `666a99a`, T1 `34809dc`, T2 current HEAD; next M5-T3.
+- M5-T2 verification: check/fmt/clippy/tests green, `deny check` green, `audit` green with 300 locked crates/no vulnerabilities; initialize/shutdown transcript passes.
 
 ## Last verification (actual results, 2026-11-28, M4-GATE clean clone at 60d946f)
 - `cargo check --workspace --all-targets` → clean.

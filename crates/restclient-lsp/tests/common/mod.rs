@@ -1,0 +1,114 @@
+#![allow(
+    dead_code,
+    unreachable_pub,
+    clippy::expect_used,
+    clippy::panic,
+    clippy::unwrap_used
+)]
+
+//! Minimal LSP JSON-RPC framing for in-process transcript tests.
+//!
+//! tower-lsp-server keeps its `LanguageServerCodec` private, so these helpers
+//! frame `Content-Length` messages over a tokio duplex stream by hand.
+
+use std::time::Duration;
+
+use restclient_lsp::Backend;
+use serde_json::{json, Value};
+use tokio::{
+    io::{split, AsyncReadExt, AsyncWriteExt, DuplexStream},
+    task::JoinHandle,
+    time::timeout,
+};
+use tower_lsp_server::{LspService, Server};
+
+/// Drives one real LSP server over an in-memory stdio-like transport.
+pub struct Transcript {
+    client_read: tokio::io::ReadHalf<DuplexStream>,
+    client_write: tokio::io::WriteHalf<DuplexStream>,
+    task: JoinHandle<()>,
+}
+
+impl Transcript {
+    /// Starts a server with the production `Backend`.
+    #[must_use]
+    pub fn start() -> Self {
+        let (client_io, server_io) = tokio::io::duplex(64 * 1024);
+        let (server_read, server_write) = split(server_io);
+        let (client_read, client_write) = split(client_io);
+        let (service, socket) = LspService::new(Backend::new);
+        let server = Server::new(server_read, server_write, socket);
+        let task = tokio::spawn(async move { server.serve(service).await });
+        Self {
+            client_read,
+            client_write,
+            task,
+        }
+    }
+
+    /// Sends a JSON-RPC notification.
+    pub async fn notify(&mut self, method: &str, params: Value) {
+        self.send(json!({"jsonrpc": "2.0", "method": method, "params": params}))
+            .await;
+    }
+
+    /// Sends a JSON-RPC request with the given id.
+    pub async fn request(&mut self, id: u64, method: &str, params: Value) {
+        self.send(json!({"jsonrpc": "2.0", "id": id, "method": method, "params": params}))
+            .await;
+    }
+
+    /// Sends a raw JSON-RPC message.
+    pub async fn send(&mut self, message: Value) {
+        let body = serde_json::to_string(&message).expect("test message is serializable");
+        let frame = format!("Content-Length: {}\r\n\r\n{body}", body.len());
+        self.client_write
+            .write_all(frame.as_bytes())
+            .await
+            .expect("write framed LSP message");
+        self.client_write.flush().await.expect("flush LSP message");
+    }
+
+    /// Reads one framed JSON-RPC message from the server.
+    pub async fn recv(&mut self) -> Value {
+        let mut headers = Vec::new();
+        loop {
+            let mut byte = [0_u8; 1];
+            timeout(
+                Duration::from_secs(5),
+                self.client_read.read_exact(&mut byte),
+            )
+            .await
+            .expect("server sends a framed message")
+            .expect("read LSP header byte");
+            headers.push(byte[0]);
+            if headers.ends_with(b"\r\n\r\n") {
+                break;
+            }
+        }
+        let headers = String::from_utf8(headers).expect("LSP headers are ASCII");
+        let length = headers
+            .lines()
+            .find_map(|line| line.strip_prefix("Content-Length: "))
+            .expect("Content-Length header")
+            .trim()
+            .parse::<usize>()
+            .expect("numeric Content-Length");
+        let mut body = vec![0_u8; length];
+        self.client_read
+            .read_exact(&mut body)
+            .await
+            .expect("read LSP body");
+        serde_json::from_slice(&body).expect("server body is JSON")
+    }
+
+    /// Closes the client side and waits for the server task to exit.
+    pub async fn finish(self) {
+        drop(self.client_read);
+        drop(self.client_write);
+        timeout(Duration::from_secs(5), self.task)
+            .await
+            .expect("server exits after EOF")
+            .expect("server task does not panic");
+    }
+}

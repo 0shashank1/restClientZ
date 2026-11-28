@@ -8,6 +8,12 @@
 
 #![forbid(unsafe_code)]
 
+mod logging;
+mod server;
+
+pub use logging::{init_logging, log_filter, DEFAULT_LOG_FILTER};
+pub use server::Backend;
+
 use tower_lsp_server::ls_types::{
     FoldingRangeProviderCapability, OneOf, ServerCapabilities, TextDocumentSyncCapability,
     TextDocumentSyncKind, TextDocumentSyncOptions,
@@ -35,45 +41,32 @@ pub fn base_capabilities() -> ServerCapabilities {
 }
 
 #[cfg(test)]
-#[allow(clippy::expect_used, clippy::panic, clippy::unused_async_trait_impl)] // fixed protocol fixtures must fail loudly; trait futures are intentionally trivial
+#[allow(clippy::expect_used, clippy::panic)] // fixed protocol fixtures must fail loudly
 mod tests {
-    use tower_lsp_server::{
-        jsonrpc::Result, ls_types::InitializeParams, ls_types::InitializeResult, LanguageServer,
-        LspService, Server,
+    use tower_lsp_server::ls_types::{
+        TextDocumentSyncCapability, TextDocumentSyncKind, TextDocumentSyncOptions,
     };
 
     use super::base_capabilities;
 
-    #[derive(Debug)]
-    struct Stub;
-
-    impl LanguageServer for Stub {
-        async fn initialize(&self, _: InitializeParams) -> Result<InitializeResult> {
-            Ok(InitializeResult {
-                capabilities: base_capabilities(),
-                ..InitializeResult::default()
-            })
-        }
-
-        async fn shutdown(&self) -> Result<()> {
-            Ok(())
-        }
-    }
-
-    #[tokio::test]
-    async fn in_memory_server_api_works() {
-        let capabilities = base_capabilities();
-        assert!(capabilities.text_document_sync.is_some());
-        assert!(capabilities.document_symbol_provider.is_some());
-        assert!(capabilities.folding_range_provider.is_some());
-
-        let (service, socket) = LspService::new(|_client| Stub);
-        let (server_io, client_io) = tokio::io::duplex(1024);
-        let (server_read, server_write) = tokio::io::split(server_io);
-        let server = Server::new(server_read, server_write, socket);
-        let task = tokio::spawn(async move { server.serve(service).await });
-
-        drop(client_io);
-        let _ = task.await;
+    #[test]
+    fn base_capabilities_advertise_only_m5_features() {
+        let caps = base_capabilities();
+        assert!(matches!(
+            &caps.text_document_sync,
+            Some(TextDocumentSyncCapability::Options(
+                TextDocumentSyncOptions {
+                    open_close: Some(true),
+                    change: Some(TextDocumentSyncKind::INCREMENTAL),
+                    ..
+                }
+            ))
+        ));
+        assert!(caps.document_symbol_provider.is_some());
+        assert!(caps.folding_range_provider.is_some());
+        assert!(caps.completion_provider.is_none());
+        assert!(caps.hover_provider.is_none());
+        assert!(caps.code_action_provider.is_none());
+        assert!(caps.code_lens_provider.is_none());
     }
 }
