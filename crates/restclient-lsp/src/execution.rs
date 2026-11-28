@@ -256,6 +256,10 @@ fn prepare_code(error: &PrepareError) -> &'static str {
         PrepareError::Io { .. } => "include-io",
         PrepareError::UnsupportedEncoding(_) => "unsupported-encoding",
         PrepareError::InvalidText { .. } => "invalid-text",
+        PrepareError::InvalidGraphQlBody => "invalid-graphql-body",
+        PrepareError::InvalidGraphQlJson { .. } => "invalid-graphql-json",
+        PrepareError::MissingGraphQlQuery => "missing-graphql-query",
+        PrepareError::InvalidGraphQlVariables => "invalid-graphql-variables",
         PrepareError::UnsupportedBody => "unsupported-body",
         _ => "other",
     }

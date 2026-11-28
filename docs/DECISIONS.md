@@ -649,3 +649,11 @@ Decision: CLI `send` accepts repeatable `--prompt NAME=VALUE` (secret) and `--pu
 Alternatives: a free-text LSP prompt (rejected by D-010); marking prompt values public by default (rejected: violates the secret-by-default security rule); parsing prompt values from arbitrary environment variables (rejected: broad and hard to reason about).
 Consequences: no new dependency or architecture invariant changed. Prompt values can still override any same-named file variable, which is the existing core precedence contract. Unresolved prompts continue to obey `unresolvedVariables` (`block` by default), and no prompt value is written to logs, command arguments, titles or debug output.
 Status: accepted.
+
+## D-081 GraphQL JSON envelope (2026-11-28, by OpenCode Agent)
+Context: M9-T1 required P1 GraphQL support. `docs/SYNTAX.md` already documented a JSON envelope with `query` and optional `variables`, but the executor treated it as opaque raw text, and one committed fixture used raw GraphQL text instead.
+Verified (2026-11-28): preparation now detects `X-Request-Type: GraphQL` case-insensitively, validates the resolved body with `serde_json`, and returns fixed typed errors (`InvalidGraphQlBody`, `InvalidGraphQlJson`, `MissingGraphQlQuery`, `InvalidGraphQlVariables`) that never echo the body. A wiremock test confirms the prepared request is sent with `Content-Type: application/json` and the exact JSON body.
+Decision: `docs/SYNTAX.md` remains authoritative: GraphQL requests use a JSON object with a non-empty string `query` and an optional object `variables`. An explicit `Content-Type` is preserved; otherwise `application/json` is added. The `X-Request-Type` header is retained.
+Alternatives: accepting raw GraphQL query text (rejected: contradicts the documented envelope and would need a separate variables channel); silently coercing malformed JSON (rejected: hides user errors).
+Consequences: the existing `queries.http` parser fixture still contains raw GraphQL text; it is used only for parser snapshots, not execution. No new dependency or architecture invariant changed. LSP execution errors expose stable codes (`invalid-graphql-*`).
+Status: accepted.

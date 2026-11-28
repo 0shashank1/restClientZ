@@ -230,6 +230,8 @@ X-Request-Type: GraphQL
 }
 ```
 
+The body must be a JSON object with a non-empty string `query`; `variables`, when present, must be an object. Preparation rejects malformed GraphQL bodies with typed errors and supplies `Content-Type: application/json` unless the request already sets one. The `X-Request-Type: GraphQL` header is retained on the wire.
+
 ---
 
 ## 8. cURL

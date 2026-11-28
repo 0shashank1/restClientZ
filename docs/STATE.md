@@ -1,14 +1,14 @@
 # STATE (keep under 60 lines; overwrite fields, don't append history)
-Last updated: 2026-11-28T13:05:00Z by OpenCode Agent
+Last updated: 2026-11-28T13:35:00Z by OpenCode Agent
 Current milestone: M9 - P1 features (M0-M8 tagged `m0-done`…`m8-done`)
-Current task: M9-T1 - GraphQL request preparation (not started)
-Last green commit: M9-T0 commit (M9-T0)
+Current task: M9-T2 - cURL import (not started)
+Last green commit: M9-T1 commit
 Baseline: green for all locally runnable checks; wasm + Zed UI + GitHub Actions + nightly fuzz smoke unverified locally
 
-## Current task plan (M9-T1, not started)
-- Add typed preparation errors and validate JSON bodies with `query`/optional `variables` when `X-Request-Type: GraphQL` is present.
-- Ensure `Content-Type: application/json` is set without overwriting an explicit header.
-- Add local-server integration tests and update SYNTAX/SETTINGS docs; verify and commit separately.
+## Current task plan (M9-T2, not started)
+- Implement a pure cURL command parser covering method, URL, headers, cookies, raw/form bodies and basic user/password; emit canonical `.http` text with no secret-bearing diagnostic text.
+- Add the `Convert cURL to request` code action using UTF-16-safe selection edits and value-free titles/arguments.
+- Add parser unit tests and a golden code-action transcript, update SYNTAX/CHANGELOG, verify and commit separately.
 
 ## Completed milestones / tasks
 - M0/M1/M2/M3 gates: done, tagged `m0-done`, `m1-done`, `m2-done`, `m3-done`.
@@ -19,13 +19,13 @@ Baseline: green for all locally runnable checks; wasm + Zed UI + GitHub Actions 
 - M7: T0 `213b457`, T1 `ddb0a37`, T2 `0a5c7f3`, T3 `bdcc471`, T4 `99a0ead`, T5 `9f4d77a`, T6 `7acfdda`, T7 `8cb9f5b`, GATE `fc803cc`; tagged `m7-done` (no push).
 - M8-TN `f2a66a5`, T1 `e140f64`, T2 `23567ed`, T3 `74544ff`, T4 `4e9653a`, T5 `8d46c8d`, T6 `41160d3`, T7 `540d930`, GATE tagged `m8-done`; next M9-TN.
 - M8-GATE: clean clone `540d930` passed check/fmt/clippy/tests/docs/doc-tests (362 passed, 0 failed), root + fuzz deny, audit, 4 packaging tests and release.yml YAML parse. No push.
-- M9-TN `055495c` (task expansion, D-079); M9-T0 `M9-T0 commit` (D-080); next M9-T1.
+- M9-TN `055495c` (task expansion, D-079); M9-T0 `f112878` (D-080); M9-T1 tree (D-081); next M9-T2.
 
-## Last verification (actual results, 2026-11-28, M9-T0 tree)
+## Last verification (actual results, 2026-11-28, M9-T1 tree)
 - `cargo fmt --all -- --check`, `cargo check --workspace --all-targets`, `cargo clippy --workspace --all-targets -- -D warnings` → clean.
-- `cargo test --workspace` → 366 passed, 0 failed (includes new prompt CLI e2e and unit tests); `cargo doc --workspace --no-deps` → clean; `cargo test --workspace --doc` → 0 failed.
-- No dependency changes in M9-T0; M8-GATE root+fuzz deny and audit remain applicable.
-- Logs: `target/agent-logs/m9-t0-{tests,doc,doc-tests}.log`.
+- `cargo test --workspace` → 369 passed, 0 failed (includes GraphQL unit + local-server tests); `cargo doc --workspace --no-deps` → clean; `cargo test --workspace --doc` → 0 failed.
+- No dependency changes in M9-T1; M8-GATE root+fuzz deny and audit remain applicable.
+- Logs: `target/agent-logs/m9-t1-{tests,doc,doc-tests}.log`.
 - Nightly fuzz smoke and WASM build are CI-only here (no nightly/target); use `CARGO_TARGET_DIR` under `/home` — `/tmp` is a 7.7G tmpfs that exhausted linking in an earlier run.
 
 ## Blockers

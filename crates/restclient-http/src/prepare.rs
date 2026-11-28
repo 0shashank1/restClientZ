@@ -123,6 +123,25 @@ pub enum PrepareError {
         message: String,
     },
 
+    /// A GraphQL request's body was not a JSON object.
+    #[error("GraphQL body must be a JSON object")]
+    InvalidGraphQlBody,
+
+    /// A GraphQL request's JSON body was malformed.
+    #[error("GraphQL body is not valid JSON: {message}")]
+    InvalidGraphQlJson {
+        /// Fixed parser diagnostic; never includes the body text.
+        message: String,
+    },
+
+    /// A GraphQL request omitted or mistyped the `query` field.
+    #[error("GraphQL body must contain a non-empty string 'query'")]
+    MissingGraphQlQuery,
+
+    /// A GraphQL request supplied a non-object `variables` field.
+    #[error("GraphQL 'variables' must be a JSON object")]
+    InvalidGraphQlVariables,
+
     /// A future body kind that this version cannot encode.
     #[error("unsupported body kind")]
     UnsupportedBody,
@@ -283,15 +302,25 @@ impl RequestPreparer {
             };
             request = request.with_header(header.name.value.clone(), value);
         }
+        let graphql = request
+            .header("x-request-type")
+            .is_some_and(|value| value.trim().eq_ignore_ascii_case("graphql"));
+        if graphql {
+            validate_graphql_body(&body)?;
+        }
         if !body.is_empty() && request.content_type().is_none() {
-            let content_type = match block.body.as_ref().map(|body| &body.value) {
-                Some(Body::Form(_)) => "application/x-www-form-urlencoded",
-                Some(Body::Multipart { boundary, .. }) => {
-                    &format!("multipart/form-data; boundary={boundary}")
+            let content_type = if graphql {
+                Some("application/json".to_owned())
+            } else {
+                match block.body.as_ref().map(|body| &body.value) {
+                    Some(Body::Form(_)) => Some("application/x-www-form-urlencoded".to_owned()),
+                    Some(Body::Multipart { boundary, .. }) => {
+                        Some(format!("multipart/form-data; boundary={boundary}"))
+                    }
+                    _ => None,
                 }
-                _ => "",
             };
-            if !content_type.is_empty() {
+            if let Some(content_type) = content_type {
                 request = request.with_header("Content-Type", content_type);
             }
         }
@@ -512,6 +541,27 @@ fn error_span(template: &Template, error: &ResolveError) -> Option<Span> {
     })
 }
 
+fn validate_graphql_body(body: &[u8]) -> Result<(), PrepareError> {
+    let value: serde_json::Value =
+        serde_json::from_slice(body).map_err(|error| PrepareError::InvalidGraphQlJson {
+            message: error.to_string(),
+        })?;
+    let object = value.as_object().ok_or(PrepareError::InvalidGraphQlBody)?;
+    let query = object
+        .get("query")
+        .and_then(serde_json::Value::as_str)
+        .ok_or(PrepareError::MissingGraphQlQuery)?;
+    if query.trim().is_empty() {
+        return Err(PrepareError::MissingGraphQlQuery);
+    }
+    if let Some(variables) = object.get("variables") {
+        if !variables.is_null() && !variables.is_object() {
+            return Err(PrepareError::InvalidGraphQlVariables);
+        }
+    }
+    Ok(())
+}
+
 fn basic_auth(value: &str) -> Result<String, PrepareError> {
     let Some((scheme, credentials)) = value.split_once(' ') else {
         return Ok(value.to_owned());
@@ -628,6 +678,61 @@ mod tests {
             Some("Basic dXNlcjpwYXNz")
         );
         assert_eq!(requests[2].header("authorization"), Some("Bearer token123"));
+    }
+
+    #[test]
+    fn graphql_body_gets_json_content_type() {
+        let source = r#"POST https://example.com/graphql
+X-Request-Type: GraphQL
+
+{"query":"query { user(id: 1) { name } }","variables":{"id":1}}
+"#;
+        let preparer = setup(source, PathBuf::from("/workspace"));
+        let request = preparer
+            .prepare_request(&first_block(source))
+            .expect("valid GraphQL body");
+        assert_eq!(request.content_type(), Some("application/json"));
+        assert_eq!(request.header("x-request-type"), Some("GraphQL"));
+        assert!(request.body_text().contains("user(id: 1)"));
+
+        let explicit = "###\nPOST https://example.com/graphql\nX-Request-Type: GraphQL\nContent-Type: application/graphql+json\n\n{\"query\":\"q\"}";
+        let request = setup(explicit, PathBuf::from("/workspace"))
+            .prepare_request(&first_block(explicit))
+            .expect("explicit content type");
+        assert_eq!(request.content_type(), Some("application/graphql+json"));
+    }
+
+    #[test]
+    fn graphql_bodies_have_fixed_typed_errors() {
+        let invalid_json =
+            "###\nPOST https://example.com/graphql\nX-Request-Type: GraphQL\n\nnot json";
+        let preparer = setup(invalid_json, PathBuf::from("/workspace"));
+        assert!(matches!(
+            preparer.prepare_request(&first_block(invalid_json)),
+            Err(PrepareError::InvalidGraphQlJson { .. })
+        ));
+
+        let not_object = "###\nPOST https://example.com/graphql\nX-Request-Type: GraphQL\n\n[]";
+        assert!(matches!(
+            setup(not_object, PathBuf::from("/workspace"))
+                .prepare_request(&first_block(not_object)),
+            Err(PrepareError::InvalidGraphQlBody)
+        ));
+
+        let missing_query =
+            "###\nPOST https://example.com/graphql\nX-Request-Type: GraphQL\n\n{\"query\":42}";
+        assert!(matches!(
+            setup(missing_query, PathBuf::from("/workspace"))
+                .prepare_request(&first_block(missing_query)),
+            Err(PrepareError::MissingGraphQlQuery)
+        ));
+
+        let bad_variables = "###\nPOST https://example.com/graphql\nX-Request-Type: GraphQL\n\n{\"query\":\"q\",\"variables\":\"secret-value\"}";
+        let error = setup(bad_variables, PathBuf::from("/workspace"))
+            .prepare_request(&first_block(bad_variables))
+            .expect_err("invalid variables");
+        assert!(matches!(error, PrepareError::InvalidGraphQlVariables));
+        assert!(!error.to_string().contains("secret-value"));
     }
 
     #[test]

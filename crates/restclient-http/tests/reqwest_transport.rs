@@ -1,14 +1,17 @@
 //! Integration tests for the real reqwest transport against a local HTTP server.
 
-use std::{io::Write, sync::Arc, time::Duration};
+use std::{io::Write, path::PathBuf, sync::Arc, time::Duration};
 
 use flate2::{write::GzEncoder, Compression};
+use restclient_core::{EnvironmentSet, Resolver};
 use restclient_http::{
-    CookieJar, PreparedRequest, ProxyConfig, RawResponse, SendErrorKind, SendOptions, Transport,
+    CookieJar, PreparedRequest, ProxyConfig, RawResponse, RequestPreparer, SendErrorKind,
+    SendOptions, Transport,
 };
+use restclient_syntax::parse_document;
 use tokio_util::sync::CancellationToken;
 use wiremock::{
-    matchers::{header, method, path},
+    matchers::{body_string, header, method, path},
     Mock, MockServer, ResponseTemplate,
 };
 
@@ -56,6 +59,42 @@ async fn captures_status_headers_and_body() {
     assert_eq!(response.body_len(), 11);
     assert!(response.is_success());
     assert!(!response.truncated);
+}
+
+#[tokio::test]
+#[allow(clippy::expect_used)]
+async fn graphql_request_is_sent_as_json() {
+    let server = MockServer::start().await;
+    let body = r#"{"query":"query { me { id } }","variables":{"id":1}}"#;
+    Mock::given(method("POST"))
+        .and(path("/graphql"))
+        .and(header("content-type", "application/json"))
+        .and(body_string(body))
+        .respond_with(ResponseTemplate::new(200).set_body_string("ok"))
+        .expect(1)
+        .mount(&server)
+        .await;
+
+    let source = format!(
+        "POST {}/graphql\nX-Request-Type: GraphQL\n\n{}",
+        server.uri(),
+        body
+    );
+    let document = parse_document(&source);
+    let preparer = RequestPreparer::new(
+        PathBuf::from("/workspace"),
+        Resolver::from_document(&document, EnvironmentSet::new()),
+    );
+    let ready = preparer
+        .prepare(document.requests().next().expect("request"))
+        .expect("prepare GraphQL");
+    assert_eq!(ready.request.body_text(), body);
+    let transport = restclient_http::ReqwestTransport::new();
+    let response = send(&transport, &ready.request, &ready.options)
+        .await
+        .expect("response");
+    assert_eq!(response.body_text(), "ok");
+    server.verify().await;
 }
 
 #[tokio::test]
