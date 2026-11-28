@@ -1,21 +1,21 @@
 # STATE (keep under 60 lines; overwrite fields, don't append history)
-Last updated: 2026-11-28T07:20:00Z by OpenCode Agent
+Last updated: 2026-11-28T07:40:00Z by OpenCode Agent
 Current milestone: M5 - LSP base (M0-M4 tagged `m0-done`…`m4-done`)
-Current task: M5-T6 - folding done; next M5-T7 (full transcript)
-Last green commit: current HEAD (M5-T6; workspace check/fmt/clippy/tests/deny/audit green)
+Current task: M5-T7 - transcripts done; next M5-GATE (clean clone, docs, tag)
+Last green commit: current HEAD (M5-T7; workspace check/fmt/clippy/tests/deny/audit green)
 Baseline: green for all locally runnable checks; wasm + Zed UI + GitHub Actions + nightly fuzz smoke unverified locally
 
-## Current task plan (M5-T6, all done)
-- Added `folding_ranges()` and wired `textDocument/foldingRange` through the shared `DocumentStore`.
-- Each `###` block folds from its separator line to the last non-blank block line; trailing blanks, separator-less leading regions and single-line blocks are skipped.
-- Line numbers come from the shared `LineIndex`, so CRLF and UTF-8 content are handled; six unit tests cover non-overlap, CRLF and edge cases.
-- Full workspace check/fmt/clippy/tests/deny/audit green; next M5-T7 transcript tests.
+## Current task plan (M5-T7, all done)
+- Added a golden full transcript: initialize → didOpen → incremental didChange → diagnostics → documentSymbol → foldingRange → shutdown/exit.
+- Added malformed-frame (`-32700`, clean exit per D-056) and unknown-method (`-32601`, server keeps serving) transcripts.
+- Added a subprocess test proving the real binary logs to stderr and writes only framed LSP messages to stdout.
+- Full workspace check/fmt/clippy/tests/deny/audit green; next M5-GATE.
 
 ## Completed milestones / tasks
 - M0/M1/M2/M3 gates: done, tagged `m0-done`, `m1-done`, `m2-done`, `m3-done`.
 - M4: T0 `47448e2` … T9 `60d946f`, GATE `98b19b3`; tagged `m4-done` (merge `10cf13e` adds no content).
-- M5: T0 `666a99a`, T1 `34809dc`, T2 `713ff01`, T3 `36b9cc0`, T4 `0ea2588`, T5 `fb79a3f`, T6 current HEAD; next M5-T7.
-- M5-T6 verification: check/fmt/clippy/tests green, `deny check` green, `audit` green with 300 locked crates/no vulnerabilities; 24 LSP unit tests + 2 LSP transcripts pass.
+- M5: T0 `666a99a`, T1 `34809dc`, T2 `713ff01`, T3 `36b9cc0`, T4 `0ea2588`, T5 `fb79a3f`, T6 `7e5b690`, T7 current HEAD; next M5-GATE.
+- M5-T7 verification: check/fmt/clippy/tests green, `deny check` green, `audit` green with 300 locked crates/no vulnerabilities; 24 LSP unit tests + 6 LSP transcripts pass.
 
 ## Last verification (actual results, 2026-11-28, M4-GATE clean clone at 60d946f)
 - `cargo check --workspace --all-targets` → clean.

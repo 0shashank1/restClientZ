@@ -71,6 +71,16 @@ impl Transcript {
             .await;
     }
 
+    /// Sends an intentionally malformed JSON-RPC body for tolerance tests.
+    pub async fn send_raw_body(&mut self, body: &str) {
+        let frame = format!("Content-Length: {}\r\n\r\n{body}", body.len());
+        self.client_write
+            .write_all(frame.as_bytes())
+            .await
+            .expect("write malformed LSP frame");
+        self.client_write.flush().await.expect("flush LSP frame");
+    }
+
     /// Sends a raw JSON-RPC message.
     pub async fn send(&mut self, message: Value) {
         let body = serde_json::to_string(&message).expect("test message is serializable");
