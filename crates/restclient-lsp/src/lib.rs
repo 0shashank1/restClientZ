@@ -13,6 +13,7 @@ mod documents;
 mod logging;
 mod position;
 mod server;
+mod symbols;
 
 pub use diagnostics::{compute_diagnostics, DiagnosticEvent, Diagnostics, DEBOUNCE};
 pub use documents::{DocumentSnapshot, DocumentStore};
@@ -22,6 +23,7 @@ pub use position::{
     to_lsp_position,
 };
 pub use server::Backend;
+pub use symbols::document_symbols;
 
 use tower_lsp_server::ls_types::{
     FoldingRangeProviderCapability, OneOf, ServerCapabilities, TextDocumentSyncCapability,

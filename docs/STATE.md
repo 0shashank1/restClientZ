@@ -1,21 +1,21 @@
 # STATE (keep under 60 lines; overwrite fields, don't append history)
-Last updated: 2026-11-28T06:50:00Z by OpenCode Agent
+Last updated: 2026-11-28T07:05:00Z by OpenCode Agent
 Current milestone: M5 - LSP base (M0-M4 tagged `m0-done`…`m4-done`)
-Current task: M5-T4 - diagnostics done; next M5-T5 (document symbols)
-Last green commit: current HEAD (M5-T4; workspace check/fmt/clippy/tests/deny/audit green)
+Current task: M5-T5 - symbols done; next M5-T6 (folding ranges)
+Last green commit: current HEAD (M5-T5; workspace check/fmt/clippy/tests/deny/audit green)
 Baseline: green for all locally runnable checks; wasm + Zed UI + GitHub Actions + nightly fuzz smoke unverified locally
 
-## Current task plan (M5-T4, all done)
-- Added a 150 ms debounced diagnostics worker: change events coalesce per URI, close wins, stale versions are skipped, and `didClose` clears diagnostics.
-- Syntax codes/ranges/severities and typed resolver errors map to stable LSP diagnostics; messages are fixed strings so no secret values are echoed (D-055).
-- System expressions and saved-request variables are skipped until settings/response loading exist; recorded as a known M5 limitation.
-- Unit tests plus a publish/clear transcript pass; full workspace check/fmt/clippy/tests/deny/audit green.
+## Current task plan (M5-T5, all done)
+- Added `document_symbols()` and wired `textDocument/documentSymbol` through `DocumentSymbolResponse::Nested`.
+- One `METHOD` symbol per request, named from `# @name` or `METHOD /path`; full/selection ranges convert through `LineIndex` and variable expressions remain literal.
+- Unit tests cover named/unnamed requests, emoji UTF-16 offsets, CRLF, empty documents, file-variable exclusion and secret redaction.
+- Full workspace check/fmt/clippy/tests/deny/audit green; next M5-T6 folding.
 
 ## Completed milestones / tasks
 - M0/M1/M2/M3 gates: done, tagged `m0-done`, `m1-done`, `m2-done`, `m3-done`.
 - M4: T0 `47448e2` … T9 `60d946f`, GATE `98b19b3`; tagged `m4-done` (merge `10cf13e` adds no content).
-- M5: T0 `666a99a`, T1 `34809dc`, T2 `713ff01`, T3 `36b9cc0`, T4 current HEAD; next M5-T5.
-- M5-T4 verification: check/fmt/clippy/tests green, `deny check` green, `audit` green with 300 locked crates/no vulnerabilities; 13 LSP unit tests + 2 LSP transcripts pass.
+- M5: T0 `666a99a`, T1 `34809dc`, T2 `713ff01`, T3 `36b9cc0`, T4 `0ea2588`, T5 current HEAD; next M5-T6.
+- M5-T5 verification: check/fmt/clippy/tests green, `deny check` green, `audit` green with 300 locked crates/no vulnerabilities; 18 LSP unit tests + 2 LSP transcripts pass.
 
 ## Last verification (actual results, 2026-11-28, M4-GATE clean clone at 60d946f)
 - `cargo check --workspace --all-targets` → clean.

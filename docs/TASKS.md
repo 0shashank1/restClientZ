@@ -147,8 +147,9 @@ Gate: LSP transcript tests pass for sync, diagnostics, symbols, folding.
 - [x] M5-T4 Diagnostics publishing with ~150 ms debounce.
   - Acceptance: syntax diagnostics from `parse_document_with_diagnostics` and typed unresolved-variable diagnostics are mapped to LSP ranges/codes/severities; stale versions are discarded; `didClose` clears diagnostics; secret values never appear in messages; unit tests.
   - Evidence: `diagnostics.rs` batches events for 150 ms in a worker task (close wins, stale versions dropped), maps syntax `DiagnosticCode::as_str()` and typed `ResolveError`s to stable string codes/ranges/severities, and uses fixed value-free messages. Unit tests cover syntax codes/emoji offsets, secret non-disclosure, stale versions, batching and saved-request skipping; `tests/diagnostics.rs` verifies publish/clear over the transcript. D-055 records the settings/env scope. Full check/fmt/clippy/tests/deny/audit green.
-- [ ] M5-T5 Document symbols (outline) for requests.
+- [x] M5-T5 Document symbols (outline) for requests.
   - Acceptance: one `DocumentSymbol` per request, named from `# @name` or method/path, with selection/full ranges in UTF-16; unit tests.
+  - Evidence: `symbols.rs` parses the snapshot and emits one `SymbolKind::METHOD` per request with `DocumentSymbolResponse::Nested`; named requests use `# @name` spans and unnamed ones use `METHOD /path`, with all ranges converted through `LineIndex`. Variable expressions stay literal and secret values never enter symbol names. Tests cover named/unnamed, emoji UTF-16 offsets, CRLF, file-variable exclusion, empty documents and redaction. Full check/fmt/clippy/tests/deny/audit green.
 - [ ] M5-T6 Folding ranges for request blocks.
   - Acceptance: one non-overlapping range per block from the separator line through the last block line; unit tests for CRLF/trailing blank lines.
 - [ ] M5-T7 LSP transcript integration tests over the in-process transport.

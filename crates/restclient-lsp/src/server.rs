@@ -9,12 +9,13 @@ use tower_lsp_server::{
     jsonrpc::Result,
     ls_types::{
         DidChangeTextDocumentParams, DidCloseTextDocumentParams, DidOpenTextDocumentParams,
-        InitializeParams, InitializeResult, ServerInfo,
+        DocumentSymbolParams, DocumentSymbolResponse, InitializeParams, InitializeResult,
+        ServerInfo,
     },
     Client, LanguageServer,
 };
 
-use crate::{base_capabilities, Diagnostics, DocumentStore};
+use crate::{base_capabilities, document_symbols, Diagnostics, DocumentStore};
 
 /// The language server backend.
 #[derive(Debug)]
@@ -74,6 +75,18 @@ impl LanguageServer for Backend {
         let uri = params.text_document.uri.clone();
         let _ = self.documents.close(&params);
         self.diagnostics.closed(uri);
+    }
+
+    async fn document_symbol(
+        &self,
+        params: DocumentSymbolParams,
+    ) -> Result<Option<DocumentSymbolResponse>> {
+        let Some(snapshot) = self.documents.snapshot(&params.text_document.uri) else {
+            return Ok(None);
+        };
+        Ok(Some(DocumentSymbolResponse::Nested(document_symbols(
+            &snapshot,
+        ))))
     }
 
     async fn shutdown(&self) -> Result<()> {
