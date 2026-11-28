@@ -156,8 +156,9 @@ Gate: LSP transcript tests pass for sync, diagnostics, symbols, folding.
 - [x] M5-T7 LSP transcript integration tests over the in-process transport.
   - Acceptance: scripted initialize → didOpen → incremental didChange → diagnostics → documentSymbol → foldingRange → shutdown with golden assertions; malformed message and no stdout logging verified.
   - Evidence: `tests/transcript.rs` drives the full sequence with golden JSON for the empty and unresolved-variable diagnostics, two symbols and two folding ranges. `tests/malformed.rs` verifies `-32700` on a bad frame (clean exit, D-056) and `-32601` with continued service for unknown methods. `tests/stdout.rs` spawns the real binary and proves logs go to stderr while stdout carries only framed responses. Full check/fmt/clippy/tests/deny/audit green.
-- [ ] M5-GATE
+- [x] M5-GATE
   - Acceptance: all M5 tasks ticked; transcript tests pass; clean clone passes full suite, both deny checks and audit; docs/CHANGELOG/ARCHITECTURE current; local `m5-done` tag.
+  - Evidence: all M5-T0…T7 ticked. Clean clone at `f063b92` with `CARGO_TARGET_DIR` under the repo passed check, fmt `--check`, clippy `-D warnings`, workspace tests (0 failed; 24 LSP unit + 6 LSP transcripts), docs, doc-tests, root + fuzz `deny check`, and `cargo audit` (300 locked crates, no vulnerabilities). CHANGELOG/ARCHITECTURE/STATE/HANDOFF refreshed; local tag `m5-done` created. Remaining CI-only: nightly fuzz smoke, WASM build, Zed UI, GitHub Actions.
 
 ## M6 - LSP execution
 Gate: send from code lens opens .httpresp; message/terminal fallback verified; cancel and progress tested.

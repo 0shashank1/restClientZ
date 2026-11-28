@@ -78,6 +78,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Sensitive headers, URL credentials/query fields and JSON/form fields are asserted redacted in formatter snapshots, cURL snapshots and CLI e2e tests.
 - Nightly fuzz smoke, WASM build, Zed UI, GitHub Actions and real proxy/TLS endpoints remain CI-only in this environment.
 
+### Added (M5 - LSP base)
+- Native `restclient-lsp` binary on pinned `tower-lsp-server 0.23.0` / `ls-types 0.0.6`, advertising only incremental text sync, document symbols and folding until later milestones implement more features (D-054).
+- Versioned `DocumentStore` with in-order full/incremental edits, clamped malformed ranges and UTF-16-safe document snapshots shared with the parser (D-026).
+- Debounced (150 ms) syntax and variable diagnostics with stale-version suppression, `didClose` clearing and fixed value-free messages (D-055).
+- Document symbols for requests (`# @name` or `METHOD /path`) and one folding range per `###` block, with all ranges converted through `LineIndex`.
+- Stderr-only `RESTCLIENT_LOG` tracing; stdout remains protocol-only, verified against the real binary in a subprocess transcript.
+- In-process LSP transcripts for initialize/shutdown, diagnostics publish/clear, the full sync→diagnostics→symbols→folding→shutdown flow and malformed input handling (D-056).
+
+### Known limitation (M5)
+- Diagnostics currently use an empty environment set: variables defined only in settings/environment files are reported as unresolved until a later milestone wires those loaders. System expressions and saved-request response variables are skipped rather than falsely reported.
+
+### Verified in M5
+- Full workspace check, fmt, clippy `-D warnings`, tests, root + fuzz `deny check` and `cargo audit` (300 locked crates, no vulnerabilities).
+- 24 LSP unit tests plus 6 transcript tests cover protocol framing, sync, diagnostics, symbols, folding, malformed input and stderr-only logging.
+- Nightly fuzz smoke, WASM build, Zed UI, GitHub Actions and real proxy/TLS endpoints remain CI-only in this environment.
+
 ### Verified in M3
 - Clean clone of `078018c` passed check, fmt, clippy `-D warnings`, workspace tests (58 core), doc-tests, docs, root + fuzz `deny check` and `cargo audit`.
 - Cycle detection, precedence, typed diagnostics and masking are covered by unit tests, four `proptest` invariants and two fuzz targets; `restclient-core` remains pure and unsafe-free.

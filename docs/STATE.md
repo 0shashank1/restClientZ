@@ -1,21 +1,20 @@
 # STATE (keep under 60 lines; overwrite fields, don't append history)
-Last updated: 2026-11-28T07:40:00Z by OpenCode Agent
-Current milestone: M5 - LSP base (M0-M4 tagged `m0-done`…`m4-done`)
-Current task: M5-T7 - transcripts done; next M5-GATE (clean clone, docs, tag)
-Last green commit: current HEAD (M5-T7; workspace check/fmt/clippy/tests/deny/audit green)
+Last updated: 2026-11-28T07:55:00Z by OpenCode Agent
+Current milestone: M5 - LSP base complete (M0-M5 tagged `m0-done`…`m5-done`)
+Current task: M5-GATE done; next M6 - LSP execution (expand tasks first)
+Last green commit: current HEAD (M5-GATE docs; clean clone at `f063b92` green)
 Baseline: green for all locally runnable checks; wasm + Zed UI + GitHub Actions + nightly fuzz smoke unverified locally
 
-## Current task plan (M5-T7, all done)
-- Added a golden full transcript: initialize → didOpen → incremental didChange → diagnostics → documentSymbol → foldingRange → shutdown/exit.
-- Added malformed-frame (`-32700`, clean exit per D-056) and unknown-method (`-32601`, server keeps serving) transcripts.
-- Added a subprocess test proving the real binary logs to stderr and writes only framed LSP messages to stdout.
-- Full workspace check/fmt/clippy/tests/deny/audit green; next M5-GATE.
+## Current task plan (M5-GATE, all done)
+- All M5-T0…T7 ticked with evidence; CHANGELOG and ARCHITECTURE refreshed for the completed LSP base.
+- Clean clone at `f063b92`: check/fmt/clippy/tests/docs/doc-tests/root+fuzz deny/audit all green.
+- Local `m5-done` tag created; next milestone is M6 (expand tasks in a `docs(tasks)` commit before starting).
 
 ## Completed milestones / tasks
 - M0/M1/M2/M3 gates: done, tagged `m0-done`, `m1-done`, `m2-done`, `m3-done`.
 - M4: T0 `47448e2` … T9 `60d946f`, GATE `98b19b3`; tagged `m4-done` (merge `10cf13e` adds no content).
-- M5: T0 `666a99a`, T1 `34809dc`, T2 `713ff01`, T3 `36b9cc0`, T4 `0ea2588`, T5 `fb79a3f`, T6 `7e5b690`, T7 current HEAD; next M5-GATE.
-- M5-T7 verification: check/fmt/clippy/tests green, `deny check` green, `audit` green with 300 locked crates/no vulnerabilities; 24 LSP unit tests + 6 LSP transcripts pass.
+- M5: T0 `666a99a`, T1 `34809dc`, T2 `713ff01`, T3 `36b9cc0`, T4 `0ea2588`, T5 `fb79a3f`, T6 `7e5b690`, T7 `f063b92`, GATE current HEAD; tagged `m5-done`.
+- M5-GATE verification: clean clone at `f063b92` passed check/fmt/clippy/tests/docs/doc-tests/root+fuzz deny/audit; 24 LSP unit tests + 6 LSP transcripts pass.
 
 ## Last verification (actual results, 2026-11-28, M4-GATE clean clone at 60d946f)
 - `cargo check --workspace --all-targets` → clean.
