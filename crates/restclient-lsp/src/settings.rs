@@ -497,3 +497,14 @@ pub fn supports_configuration(params: &InitializeParams) -> bool {
         .and_then(|workspace| workspace.configuration)
         .unwrap_or(false)
 }
+
+/// Whether the client advertised `window/workDoneProgress` support.
+#[must_use]
+pub fn supports_work_done_progress(params: &InitializeParams) -> bool {
+    params
+        .capabilities
+        .window
+        .as_ref()
+        .and_then(|window| window.work_done_progress)
+        .unwrap_or(false)
+}

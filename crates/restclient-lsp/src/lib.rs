@@ -45,8 +45,8 @@ pub use runtime::{
 pub use server::Backend;
 pub use settings::{
     fetch_settings, has_settings, settings_from_value, spawn_refresh, supports_configuration,
-    workspace_root, Presentation, Settings, SettingsError, SettingsStore, UnresolvedVariables,
-    DEFAULT_RESPONSE_FILES,
+    supports_work_done_progress, workspace_root, Presentation, Settings, SettingsError,
+    SettingsStore, UnresolvedVariables, DEFAULT_RESPONSE_FILES,
 };
 pub use symbols::document_symbols;
 
