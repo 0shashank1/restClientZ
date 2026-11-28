@@ -144,7 +144,7 @@ impl CompletionVariables {
     }
 }
 
-fn is_identifier(value: &str) -> bool {
+pub(crate) fn is_identifier(value: &str) -> bool {
     !value.is_empty()
         && value
             .bytes()

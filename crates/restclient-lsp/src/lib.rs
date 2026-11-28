@@ -19,6 +19,7 @@ mod execution;
 mod folding;
 mod hover;
 mod logging;
+mod navigation;
 mod position;
 mod presenter;
 mod runtime;
@@ -38,6 +39,7 @@ pub use execution::{ExecutionError, ExecutionRecord, ExecutionService, DEFAULT_M
 pub use folding::folding_ranges;
 pub use hover::hover_at;
 pub use logging::{init_logging, log_filter, DEFAULT_LOG_FILTER};
+pub use navigation::{definition_at, is_valid_rename, prepare_rename_at, references_at, rename_at};
 pub use position::{
     byte_span_to_lsp_range, byte_to_lsp_position, from_lsp_position, lsp_range_to_byte_span,
     to_lsp_position,
@@ -56,14 +58,15 @@ pub use symbols::document_symbols;
 
 use tower_lsp_server::ls_types::{
     CodeLensOptions, CompletionOptions, ExecuteCommandOptions, FoldingRangeProviderCapability,
-    HoverProviderCapability, OneOf, ServerCapabilities, TextDocumentSyncCapability,
+    HoverProviderCapability, OneOf, RenameOptions, ServerCapabilities, TextDocumentSyncCapability,
     TextDocumentSyncKind, TextDocumentSyncOptions, WorkDoneProgressOptions,
 };
 
-/// Capabilities implemented by the M5/M6 server plus M8 static completion.
+/// Capabilities implemented by the M5/M6 server plus M8 completion, hover and
+/// navigation.
 ///
-/// Hover, navigation and code actions are intentionally omitted until their
-/// implementing milestones so clients never advertise unsupported features.
+/// Code actions are intentionally omitted until M8-T5 so clients never
+/// advertise unsupported features.
 #[must_use]
 pub fn base_capabilities() -> ServerCapabilities {
     ServerCapabilities {
@@ -77,6 +80,12 @@ pub fn base_capabilities() -> ServerCapabilities {
         document_symbol_provider: Some(OneOf::Left(true)),
         folding_range_provider: Some(FoldingRangeProviderCapability::Simple(true)),
         hover_provider: Some(HoverProviderCapability::Simple(true)),
+        definition_provider: Some(OneOf::Left(true)),
+        references_provider: Some(OneOf::Left(true)),
+        rename_provider: Some(OneOf::Right(RenameOptions {
+            prepare_provider: Some(true),
+            work_done_progress_options: WorkDoneProgressOptions::default(),
+        })),
         completion_provider: Some(CompletionOptions {
             trigger_characters: Some(
                 ["{", "$", ".", " ", ":"]
@@ -104,7 +113,8 @@ pub fn base_capabilities() -> ServerCapabilities {
 #[allow(clippy::expect_used, clippy::panic)] // fixed protocol fixtures must fail loudly
 mod tests {
     use tower_lsp_server::ls_types::{
-        TextDocumentSyncCapability, TextDocumentSyncKind, TextDocumentSyncOptions,
+        OneOf, RenameOptions, TextDocumentSyncCapability, TextDocumentSyncKind,
+        TextDocumentSyncOptions,
     };
 
     use super::{base_capabilities, M6_COMMANDS};
@@ -130,6 +140,15 @@ mod tests {
             Some(["{", "$", ".", " ", ":"].map(str::to_owned).to_vec())
         );
         assert!(caps.hover_provider.is_some());
+        assert_eq!(caps.definition_provider, Some(OneOf::Left(true)));
+        assert_eq!(caps.references_provider, Some(OneOf::Left(true)));
+        assert!(matches!(
+            caps.rename_provider,
+            Some(OneOf::Right(RenameOptions {
+                prepare_provider: Some(true),
+                ..
+            }))
+        ));
         assert!(caps.code_action_provider.is_none());
         assert_eq!(
             caps.code_lens_provider

@@ -1,7 +1,7 @@
 # ARCHITECTURE (living document)
 
 Derived from `prompt.md`. This file tracks the code as it exists, not only as planned.
-Last updated: 2026-11-28T13:15:00Z (M8-T3: masked hover and response previews).
+Last updated: 2026-11-28T14:10:00Z (M8-T4: definition, references and rename).
 
 ## Planned crate graph
 
@@ -47,6 +47,7 @@ root package src/lib.rs   (WASM cdylib: language registration + LSP binary looku
 - M8-T1 adds `completion.rs` (D-072): pure static tables for HTTP methods, common header names and per-header values, with a line classifier and UTF-16 `TextEdit` ranges through `LineIndex`. `base_capabilities()` advertises `{`, `$`, `.`, ` ` and `:`.
 - M8-T2 extends it (D-073): `CompletionVariables` scans declaration names only; `Settings::visible_variable_names()` exposes active/`$shared` keys without values; `SYSTEM_VARIABLES` comes from `restclient-core`. Interpolation completions append `}}` only when absent and use UTF-16 edit ranges. Snapshot, golden and criterion benchmark coverage lives in `crates/restclient-lsp/tests/completion_variables.rs`, `tests/completion.rs` and `benches/completion_bench.rs`.
 - M8-T3 adds `hover.rs` (D-074): `hoverProvider: true` resolves the hovered `{{...}}` expression through `restclient-core`, masks every secret via `ResolvedValue::masked()`, documents common headers and system variables, and shows named-request response metadata with all body scalars redacted to `***`. Unresolved tokens and absent records yield no hover. `LineIndex` supplies the hover range; eight unit tests with five `insta` snapshots and one golden transcript cover the behavior.
+- M8-T4 adds `navigation.rs` (D-075): definition/references/rename collect source-order occurrences for `@name = value`, `# @name`/`// @name` and `{{...}}` request-variable references, keeping file variables and request names in distinct namespaces. Definition targets the first declaration; references/rename include all matches through UTF-16 `LineIndex` ranges, and all payloads carry names/ranges only. The server advertises `definitionProvider`, `referencesProvider` and `renameProvider` with `prepareProvider: true`; seven unit tests and one golden transcript cover duplicates, emoji offsets, prepare failure and invalid rename.
 - CI has jobs for lint, tests (3 OS), MSRV, wasm, docs, fuzz smoke and coverage; audit/deny run in a separate scheduled workflow. `release.yml` runs on `v*` tags and uploads checksummed binaries; packaging has stdlib-only Python tests and a Rust workflow-contract test.
 - `deny.toml` allow-list covers the pinned dependency graph; root and fuzz `cargo deny check` both pass locally.
 

@@ -21,9 +21,10 @@ use tower_lsp_server::{
         CodeLens, CodeLensParams, CompletionParams, CompletionResponse,
         DidChangeConfigurationParams, DidChangeTextDocumentParams, DidCloseTextDocumentParams,
         DidOpenTextDocumentParams, DocumentSymbolParams, DocumentSymbolResponse,
-        ExecuteCommandParams, FoldingRange, FoldingRangeParams, Hover, HoverParams,
-        InitializeParams, InitializeResult, MessageType, ProgressToken, ServerInfo,
-        ShowDocumentParams, Uri,
+        ExecuteCommandParams, FoldingRange, FoldingRangeParams, GotoDefinitionParams,
+        GotoDefinitionResponse, Hover, HoverParams, InitializeParams, InitializeResult, Location,
+        MessageType, PrepareRenameResponse, ProgressToken, ReferenceParams, RenameParams,
+        ServerInfo, ShowDocumentParams, TextDocumentPositionParams, Uri, WorkspaceEdit,
     },
     Bounded, Cancellable, Client, LanguageServer, OngoingProgress,
 };
@@ -31,13 +32,14 @@ use tower_lsp_server::{
 use crate::{
     base_capabilities,
     commands::request_id,
+    definition_at,
     dispatch::{select_request, Selector},
-    document_symbols, folding_ranges, has_settings, hover_at, parse_command, request_code_lenses,
-    request_label, resolver_for, settings_from_value, spawn_refresh, static_completions,
-    supports_configuration, supports_work_done_progress, workspace_root, CommandRequest,
-    CompletionVariables, Diagnostics, DocumentPresenter, DocumentSnapshot, DocumentStore,
-    ExecutionError, ExecutionRecord, ExecutionService, Presentation, ResponsePresenter,
-    SettingsStore, DEFAULT_MAX_RECORDS,
+    document_symbols, folding_ranges, has_settings, hover_at, is_valid_rename, parse_command,
+    prepare_rename_at, references_at, rename_at, request_code_lenses, request_label, resolver_for,
+    settings_from_value, spawn_refresh, static_completions, supports_configuration,
+    supports_work_done_progress, workspace_root, CommandRequest, CompletionVariables, Diagnostics,
+    DocumentPresenter, DocumentSnapshot, DocumentStore, ExecutionError, ExecutionRecord,
+    ExecutionService, Presentation, ResponsePresenter, SettingsStore, DEFAULT_MAX_RECORDS,
 };
 
 type ProgressHandle = OngoingProgress<Bounded, Cancellable>;
@@ -362,6 +364,60 @@ impl LanguageServer for Backend {
             params.text_document_position_params.position,
             &settings,
             &records,
+        ))
+    }
+
+    async fn goto_definition(
+        &self,
+        params: GotoDefinitionParams,
+    ) -> Result<Option<GotoDefinitionResponse>> {
+        let uri = &params.text_document_position_params.text_document.uri;
+        let Some(snapshot) = self.documents.snapshot(uri) else {
+            return Ok(None);
+        };
+        Ok(definition_at(
+            &snapshot,
+            uri,
+            params.text_document_position_params.position,
+        ))
+    }
+
+    async fn references(&self, params: ReferenceParams) -> Result<Option<Vec<Location>>> {
+        let uri = &params.text_document_position.text_document.uri;
+        let Some(snapshot) = self.documents.snapshot(uri) else {
+            return Ok(None);
+        };
+        Ok(references_at(
+            &snapshot,
+            uri,
+            params.text_document_position.position,
+            params.context.include_declaration,
+        ))
+    }
+
+    async fn prepare_rename(
+        &self,
+        params: TextDocumentPositionParams,
+    ) -> Result<Option<PrepareRenameResponse>> {
+        let Some(snapshot) = self.documents.snapshot(&params.text_document.uri) else {
+            return Ok(None);
+        };
+        Ok(prepare_rename_at(&snapshot, params.position))
+    }
+
+    async fn rename(&self, params: RenameParams) -> Result<Option<WorkspaceEdit>> {
+        let uri = &params.text_document_position.text_document.uri;
+        if !is_valid_rename(&params.new_name) {
+            return Err(Error::invalid_params("invalid rename name"));
+        }
+        let Some(snapshot) = self.documents.snapshot(uri) else {
+            return Ok(None);
+        };
+        Ok(rename_at(
+            &snapshot,
+            uri,
+            params.text_document_position.position,
+            &params.new_name,
         ))
     }
 

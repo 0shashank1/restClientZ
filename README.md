@@ -4,7 +4,7 @@ Write `.http` / `.rest` files, send requests from the editor, and inspect respon
 
 Inspired by [Huachao/vscode-restclient](https://github.com/Huachao/vscode-restclient). This project is written from documented behaviour and does not copy its source code.
 
-> **Status: milestone M8 — editor completion/navigation.** The parser, HTTP executor, LSP execution features, CLI and automatic checksum-verified language-server download are complete (M7 tagged `m7-done`); completion for methods, headers/values and `{{...}}` variables and request paths plus masked hover for variables, headers and saved responses are available, with the rest of M8 in progress. The "Available in" column tells you which milestone unlocked each step. Progress is tracked in [`docs/TASKS.md`](docs/TASKS.md) and [`docs/STATE.md`](docs/STATE.md).
+> **Status: milestone M8 — editor completion/navigation.** The parser, HTTP executor, LSP execution features, CLI and automatic checksum-verified language-server download are complete (M7 tagged `m7-done`); completion for methods, headers/values and `{{...}}` variables and request paths, masked hover, and definition/references/rename for file variables and `@name` requests are available, with code actions still in progress. The "Available in" column tells you which milestone unlocked each step. Progress is tracked in [`docs/TASKS.md`](docs/TASKS.md) and [`docs/STATE.md`](docs/STATE.md).
 
 ---
 

@@ -134,6 +134,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added completion snapshots, a secret-leak golden transcript and a criterion benchmark (5k lines: ~180 µs p95, well under the 20 ms budget).
 - `hoverProvider` now resolves variables with secrets masked, documents common headers and system variables, and previews named requests with redacted response bodies; unresolved tokens return no hover (M8-T3, D-074).
 - Added hover snapshots and a golden transcript that sends through a scripted transport and asserts neither environment, response-body nor cookie secrets appear in hover payloads.
+- `definitionProvider`, `referencesProvider` and `renameProvider` (`prepareProvider: true`) now navigate and rename file variables and `@name` requests with UTF-16 ranges, deterministic duplicate handling and value-free payloads (M8-T4, D-075).
+- Added navigation unit tests and a golden transcript covering prepare failure, invalid rename and secret-free responses.
 
 ### Verified in M3
 - Clean clone of `078018c` passed check, fmt, clippy `-D warnings`, workspace tests (58 core), doc-tests, docs, root + fuzz `deny check` and `cargo audit`.
