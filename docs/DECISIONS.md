@@ -634,3 +634,10 @@ Decision: `tests/m8_corpus.rs` is a single secret-audited session: initialize �
 Alternatives: relying on the separate per-feature transcripts (rejected: they do not prove one server session composes correctly); wiring `# @env` inside T7 (rejected: a behaviour change outside the docs/benchmark task; it can be tracked separately); leaving the existing directive claim in place (rejected: contradicted by the code).
 Consequences: no new dependency or production code changed in this task. Benchmark numbers are machine-dependent and a future >20% regression still requires a new decision. Zed UI acceptance remains manual; `# @env` remains a known P0 gap until explicitly implemented.
 Status: accepted.
+
+## D-079 M9 task split and P1 scope (2026-11-28, by OpenCode Agent)
+Context: M9 must deliver the `prompt.md` §11 P1 features with per-feature integration tests. §6.5 also marks `confirmHosts` as a P1 security control, while §13 Q3/D-010 restricts editor prompts to env/CLI fallbacks.
+Decision: expand M9 into M9-T0 prompts, T1 GraphQL, T2 cURL import, T3 persistent history, T4 digest auth, T5 AWS SigV4, T6 client certificates/custom CA, T7 first-contact host confirmation, T8 combined docs/corpus, then GATE. Each feature gets its own acceptance criteria and commit; strict order is followed except where a task explicitly depends on an earlier seam.
+Alternatives: bundling all auth into one task (rejected: challenge/response, signing and TLS configuration have different dependencies and test surfaces); deferring `confirmHosts` to M10 (rejected: it is a P1 security requirement in §6.5 and fits the LSP transcript pattern); adding a free-text Zed prompt (rejected: contradicted by D-010).
+Consequences: new runtime dependencies may be needed for digest and SigV4; each must be verified, added to `deny.toml` if necessary, and justified in its task decision. `# @env` remains a known M8 limitation unless an M9 task explicitly changes it. No architecture invariant is changed.
+Status: accepted.

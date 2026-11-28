@@ -1,14 +1,14 @@
 # STATE (keep under 60 lines; overwrite fields, don't append history)
-Last updated: 2026-11-28T12:20:00Z by OpenCode Agent
+Last updated: 2026-11-28T12:35:00Z by OpenCode Agent
 Current milestone: M9 - P1 features (M0-M8 tagged `m0-done`…`m8-done`)
-Current task: M9-TN - expand M9 from prompt.md §11 (not started)
-Last green commit: 540d930 (M8-T7; clean-clone gate source)
+Current task: M9-T0 - prompt variables with CLI/editor fallbacks (not started)
+Last green commit: M9-TN expansion tree (hash after commit)
 Baseline: green for all locally runnable checks; wasm + Zed UI + GitHub Actions + nightly fuzz smoke unverified locally
 
-## Current task plan (M9-TN, not started)
-- Read prompt.md §11 and expand M9 into atomic tasks with acceptance criteria in docs/TASKS.md.
-- Commit the expansion as `docs(tasks): expand M9` before starting any M9 implementation.
-- Keep M9 strictly ordered; do not begin feature work before the expansion commit.
+## Current task plan (M9-T0, not started)
+- Verify the existing `Resolver::with_prompt` seam and CLI settings/env loading; add repeatable `--prompt NAME=VALUE` and stdin `NAME=VALUE` lines without logging values.
+- Wire LSP prompt values from settings/environment only, keeping unresolved prompts blocked by default and values sensitive.
+- Add unit + CLI integration tests, update README/SETTINGS/SYNTAX for the Zed prompt limitation, verify and commit separately.
 
 ## Completed milestones / tasks
 - M0/M1/M2/M3 gates: done, tagged `m0-done`, `m1-done`, `m2-done`, `m3-done`.

@@ -263,8 +263,29 @@ Gate: golden tests + latency benchmarks.
   - Evidence: clean clone of `540d930` with `CARGO_TARGET_DIR` under `/home` passed check, fmt `--check`, clippy `-D warnings`, 362 workspace tests, docs and doc-tests (0 failed), including `tests/m8_corpus.rs`; 5k-line benchmark p95 173.58 µs. Root + fuzz `cargo deny check` both ended `advisories ok, bans ok, licenses ok, sources ok`; `cargo audit` scanned 306 crates against 1571 advisories with exit 0. Four packaging tests and release.yml YAML parse pass. Docs match code. Tagged locally `m8-done`; not pushed. WASM build, Zed UI, GitHub Actions, nightly fuzz smoke and real download remain CI-only.
 
 ## M9 - P1 features
-Gate: per-feature integration tests for auth (digest/AWS/client certs), GraphQL, cURL import, history, prompts.
-- [ ] M9-TN Expand M9 from prompt.md §11 before starting (docs(tasks) commit).
+Gate: per-feature integration tests for auth (digest/AWS/client certs), GraphQL, cURL import, history, prompts; docs and dependency checks current; local `m9-done` tag.
+- [x] M9-TN Expand M9 from prompt.md §11 before starting (docs(tasks) commit).
+  - Evidence: D-079; M9 split into T0 prompts, T1 GraphQL, T2 cURL import, T3 persistent history, T4 digest, T5 AWS SigV4, T6 TLS certificates/custom CA, T7 host confirmation, T8 combined corpus/docs and GATE. Expansion tree passed fmt `--check` and `cargo check --workspace --all-targets`; no feature work began before this commit.
+- [ ] M9-T0 Prompt variables with CLI/editor fallbacks.
+  - Acceptance: `# @prompt var [description]` values can be supplied non-interactively through CLI `--prompt NAME=VALUE` (repeatable) or `NAME=VALUE` stdin lines and through environment/settings variables in the LSP; unresolved prompt variables still block sends by default; prompt values are treated as sensitive unless explicitly overridden; docs state that Zed cannot render a free-text LSP prompt (D-010). Unit + CLI integration tests.
+- [ ] M9-T1 GraphQL request preparation.
+  - Acceptance: a request with `X-Request-Type: GraphQL` accepts a JSON body containing `query` and optional `variables`, produces a valid `application/json` request, rejects malformed GraphQL bodies with fixed typed errors, and is verified by a local-server integration test. `docs/SYNTAX.md` stays authoritative.
+- [ ] M9-T2 cURL import.
+  - Acceptance: a pure parser converts pasted `curl` commands (method, URL, headers, cookies, form/raw body, basic user/password) into an equivalent `.http` request; `Convert cURL to request` appears as a code action and replaces the selected command with UTF-16-safe edits; no secret value reaches a title or log. Parser unit tests + golden code-action transcript.
+- [ ] M9-T3 Bounded persistent request history.
+  - Acceptance: `historyEnabled` records request metadata and redacted response summaries under the configured response directory with bounded entry count, `0600` files / `0700` directory on Unix, and an explicit default-off opt-in for unredacted storage; no secret appears in default history. Core stays pure; I/O lives in the LSP or HTTP layer. Unit + integration tests.
+- [ ] M9-T4 Digest authentication.
+  - Acceptance: `Authorization: Digest user:pass` and `Digest user pass` trigger a challenge/response retry using `WWW-Authenticate` parameters, with stable redacted errors and no secret in logs/history. Local challenge-response integration test; new dependency (if any) justified in DECISIONS and denied/audited.
+- [ ] M9-T5 AWS Signature V4.
+  - Acceptance: `Authorization: AWS <access> <secret> [token:..] [region:..] [service:..]` signs the prepared request with canonical headers, payload hash and SigV4 derivation; optional token, region and service overrides work; local-server test verifies the signature and no secret appears in logs/history. Dependency decisions recorded.
+- [ ] M9-T6 Client certificates and custom CA bundles.
+  - Acceptance: `certificates` supports per-host PEM client cert/key and extra CA files; PFX/PKCS#12 is documented as unsupported under the pinned rustls-only feature set. TLS verification stays on by default, and `rejectUnauthorized: false` is honoured only when explicitly configured with a visible LSP warning diagnostic. Config unit tests + local TLS integration test where the environment permits; limitations recorded honestly.
+- [ ] M9-T7 First-contact host confirmation.
+  - Acceptance: `confirmHosts: true` asks once per host through `window/showMessageRequest` with fixed Allow/Block actions before a user-initiated send, remembers decisions in a bounded in-memory allow-list for the session, and never blocks the LSP loop. Golden transcript + docs.
+- [ ] M9-T8 Combined P1 corpus and user docs.
+  - Acceptance: one secret-audited golden transcript covers the P1 additions that can run without real TLS/network, per-feature integration evidence is indexed, and README/SYNTAX/SETTINGS/SECURITY/QA/ARCHITECTURE/CHANGELOG describe all P1 features and limitations.
+- [ ] M9-GATE
+  - Acceptance: all M9 tasks ticked; clean clone passes full suite, root + fuzz `deny check`, `cargo audit`, docs and doc-tests; local `m9-done` tag.
 
 ## M10 - Hardening & 1.0 RC
 Gate: prompt.md §10 satisfied; docs complete; QA matrix; security checklist.
