@@ -215,8 +215,9 @@ Gate: fresh machine installs and runs LSP automatically on all OSes; checksum ve
 - [x] M7-T5 Forward LSP settings from Zed.
   - Acceptance: `language_server_initialization_options` / `language_server_workspace_configuration` pass `lsp.restclient-lsp.settings` to the native server using the signatures verified in M7-T1; unit tests cover extraction/normalization of the settings JSON; no secret values are logged or embedded in command arguments.
   - Evidence: D-070; both hooks return `settings::normalize_configuration` built from `LspSettings::for_worktree(...).settings`, with the `restclient` section wrapper required by Zed's `workspace/configuration` handler (verified in Zed source). Six unit tests; command args/env remain empty and nothing is logged. Workspace check/fmt/clippy/tests (317 passed, 0 failed) green.
-- [ ] M7-T6 Release workflow and asset contract.
+- [x] M7-T6 Release workflow and asset contract.
   - Acceptance: `.github/workflows/release.yml` triggers on `v*` tags, builds `restclient-lsp` (and `restclient`) for every M7-T2 target triple with all GitHub Actions pinned by SHA, packages `restclient-lsp-<version>-<target-triple>.{tar.gz|zip}`, generates `SHA256SUMS` covering those assets, and uploads both to the GitHub release; workflow YAML validated locally; names match the extension's contract byte-for-byte.
+  - Evidence: D-071; workflow has create/build/checksums jobs using only SHA-pinned actions plus preinstalled `gh`; `scripts/package_release.py` owns naming/packaging/checksums with 4 passing Python tests; PyYAML parse clean; new Rust test asserts the workflow mirrors all eight triples and name template. Workspace check/fmt/clippy/tests (318 passed, 0 failed) green. GitHub Actions execution and cross compilation are CI-only.
 - [ ] M7-T7 User documentation for automatic install.
   - Acceptance: README install section describes automatic download/verification and the `binary.path` override; SETTINGS and ARCHITECTURE updated; known limitations (targets without release assets, offline/PATH fallback, first-run network access) documented in README; CHANGELOG entry added.
 - [ ] M7-GATE

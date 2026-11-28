@@ -160,4 +160,16 @@ mod tests {
         assert!(RELEASE_TRIPLES.contains(&"x86_64-unknown-linux-musl"));
         assert_eq!(CHECKSUMS_ASSET, "SHA256SUMS");
     }
+
+    #[test]
+    fn release_workflow_mirrors_the_asset_contract() {
+        const WORKFLOW: &str = include_str!("../.github/workflows/release.yml");
+        for triple in RELEASE_TRIPLES {
+            assert!(WORKFLOW.contains(triple), "missing target {triple}");
+        }
+        assert!(WORKFLOW.contains("--version \"$VERSION\""));
+        assert!(WORKFLOW.contains("--target \"${{ matrix.target }}\""));
+        assert!(WORKFLOW.contains("--archive \"${{ matrix.archive }}\""));
+        assert!(WORKFLOW.contains("SHA256SUMS"));
+    }
 }
