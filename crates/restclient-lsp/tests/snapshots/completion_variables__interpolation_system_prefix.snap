@@ -1,0 +1,5 @@
+---
+source: crates/restclient-lsp/tests/completion_variables.rs
+expression: "describe(static_completions(&snapshot, Position::new(1, 28), &variables))"
+---
+$timestamp | System variable | Unix timestamp; optional offset in seconds | $timestamp}}

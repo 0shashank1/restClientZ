@@ -1,0 +1,18 @@
+---
+source: crates/restclient-lsp/tests/completion_variables.rs
+expression: "describe(static_completions(&snapshot, Position::new(3, 8), &variables))"
+---
+host | File variable | declared as @name = value | host}}
+token | Environment variable | active environment or $shared | token}}
+login.response.status | Request variable | read from a named response | login.response.status}}
+login.response.body | Request variable | read from a named response | login.response.body}}
+login.response.body.$.token | Request variable | read from a named response | login.response.body.$.token}}
+login.response.headers.content-type | Request variable | read from a named response | login.response.headers.content-type}}
+login.request.headers.X-Request-Id | Request variable | read from a named response | login.request.headers.X-Request-Id}}
+$guid | System variable | random GUID | $guid}}
+$randomInt | System variable | random integer; takes min and max | $randomInt}}
+$timestamp | System variable | Unix timestamp; optional offset in seconds | $timestamp}}
+$datetime | System variable | UTC datetime; requires rfc1123 or iso8601 | $datetime}}
+$localDatetime | System variable | local datetime; requires rfc1123 or iso8601 | $localDatetime}}
+$processEnv | System variable | process environment variable; takes a name | $processEnv}}
+$dotenv | System variable | dotenv variable; takes a name | $dotenv}}

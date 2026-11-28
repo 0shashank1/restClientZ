@@ -1652,6 +1652,8 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "async-trait",
+ "criterion",
+ "insta",
  "restclient-core",
  "restclient-http",
  "restclient-syntax",

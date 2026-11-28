@@ -130,6 +130,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added (M8 - completion, in progress)
 - `completionProvider` advertises `{`, `$`, `.`, ` ` and `:` triggers; HTTP method, common header and per-header value completions use fixed tables, UTF-16 text edits and no I/O (M8-T1, D-072).
 - Golden completion transcript plus unit tests cover classification, filtering and multibyte position conversion.
+- `{{...}}` completion now offers file variables, active-environment/`$shared` names, system variables and `@name` request paths. Only names reach the provider, so no environment value appears in labels, docs or edits (M8-T2, D-073).
+- Added completion snapshots, a secret-leak golden transcript and a criterion benchmark (5k lines: ~180 µs p95, well under the 20 ms budget).
 
 ### Verified in M3
 - Clean clone of `078018c` passed check, fmt, clippy `-D warnings`, workspace tests (58 core), doc-tests, docs, root + fuzz `deny check` and `cargo audit`.

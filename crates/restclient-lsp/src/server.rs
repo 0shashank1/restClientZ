@@ -34,9 +34,9 @@ use crate::{
     document_symbols, folding_ranges, has_settings, parse_command, request_code_lenses,
     request_label, resolver_for, settings_from_value, spawn_refresh, static_completions,
     supports_configuration, supports_work_done_progress, workspace_root, CommandRequest,
-    Diagnostics, DocumentPresenter, DocumentSnapshot, DocumentStore, ExecutionError,
-    ExecutionRecord, ExecutionService, Presentation, ResponsePresenter, SettingsStore,
-    DEFAULT_MAX_RECORDS,
+    CompletionVariables, Diagnostics, DocumentPresenter, DocumentSnapshot, DocumentStore,
+    ExecutionError, ExecutionRecord, ExecutionService, Presentation, ResponsePresenter,
+    SettingsStore, DEFAULT_MAX_RECORDS,
 };
 
 type ProgressHandle = OngoingProgress<Bounded, Cancellable>;
@@ -354,9 +354,14 @@ impl LanguageServer for Backend {
         else {
             return Ok(None);
         };
+        let variables = CompletionVariables::new(
+            snapshot.text(),
+            &self.settings.visible_variable_names().await,
+        );
         Ok(Some(static_completions(
             &snapshot,
             params.text_document_position.position,
+            &variables,
         )))
     }
 

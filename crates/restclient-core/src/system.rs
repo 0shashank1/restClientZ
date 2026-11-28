@@ -51,6 +51,24 @@ const MONTHS: [&str; 12] = [
 ];
 const WEEKDAYS: [&str; 7] = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
+/// Names and short descriptions of every supported system variable.
+///
+/// This list mirrors the match arms in [`resolve_system`]; editors use it for
+/// completion without invoking a [`SystemProvider`] (and therefore without
+/// reading any secret values).
+pub const SYSTEM_VARIABLES: &[(&str, &str)] = &[
+    ("$guid", "random GUID"),
+    ("$randomInt", "random integer; takes min and max"),
+    ("$timestamp", "Unix timestamp; optional offset in seconds"),
+    ("$datetime", "UTC datetime; requires rfc1123 or iso8601"),
+    (
+        "$localDatetime",
+        "local datetime; requires rfc1123 or iso8601",
+    ),
+    ("$processEnv", "process environment variable; takes a name"),
+    ("$dotenv", "dotenv variable; takes a name"),
+];
+
 /// Returns true when an expression names a system variable.
 #[must_use]
 pub fn is_system_expression(expression: &str) -> bool {
@@ -297,6 +315,23 @@ mod tests {
                 expression: "$randomInt 5 1".to_owned(),
                 detail: "min must not exceed max".to_owned()
             })
+        );
+    }
+
+    #[test]
+    fn completion_names_cover_every_system_variable() {
+        for (name, description) in super::SYSTEM_VARIABLES {
+            assert!(name.starts_with('$'), "system variable name: {name}");
+            assert!(!description.is_empty(), "missing description for {name}");
+            assert!(super::is_system_expression(name));
+        }
+        assert_eq!(super::SYSTEM_VARIABLES.len(), 7);
+        assert_eq!(
+            resolve_system("$guid", &FixedProvider)
+                .expect("guid")
+                .text()
+                .len(),
+            36
         );
     }
 

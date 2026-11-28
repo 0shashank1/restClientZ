@@ -1,0 +1,6 @@
+---
+source: crates/restclient-lsp/tests/completion_variables.rs
+expression: "describe(static_completions(&snapshot, Position::new(2, 27), &variables))"
+---
+login.response.body | Request variable | read from a named response | login.response.body}}
+login.response.body.$.token | Request variable | read from a named response | login.response.body.$.token}}

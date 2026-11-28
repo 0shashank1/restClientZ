@@ -26,5 +26,7 @@ pub use response::{
     HeaderSnapshot, RequestSnapshot, ResponseSnapshot, ResponseStore, DEFAULT_MAX_RESPONSES,
 };
 pub use secret::{mask, redact_header_value, Sensitivity, MASK};
-pub use system::{is_system_expression, resolve_system, DateTimeFormat, SystemProvider};
+pub use system::{
+    is_system_expression, resolve_system, DateTimeFormat, SystemProvider, SYSTEM_VARIABLES,
+};
 pub use value::ResolvedValue;

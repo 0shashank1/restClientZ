@@ -29,7 +29,7 @@ pub use code_lens::request_code_lenses;
 pub use commands::{
     request_id, CANCEL, COPY_AS_CURL, M6_COMMANDS, OPEN_LAST_RESPONSE, SEND, SEND_ALL,
 };
-pub use completion::static_completions;
+pub use completion::{static_completions, CompletionVariables};
 pub use diagnostics::{compute_diagnostics, DiagnosticEvent, Diagnostics, DEBOUNCE};
 pub use dispatch::{parse_command, select_request, CommandRequest, Selector};
 pub use documents::{DocumentSnapshot, DocumentStore};

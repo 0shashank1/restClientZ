@@ -5,7 +5,13 @@
 //! block the LSP message loop. Environment values are secrets, so [`Settings`]
 //! has a hand-written `Debug` implementation that masks every value.
 
-use std::{collections::BTreeMap, fmt, path::PathBuf, sync::Arc, time::Duration};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    fmt,
+    path::PathBuf,
+    sync::Arc,
+    time::Duration,
+};
 
 use restclient_core::{Environment, EnvironmentSet, UnresolvedPolicy, MASK};
 use restclient_http::{ProxyConfig, SendOptions};
@@ -170,6 +176,25 @@ impl fmt::Debug for Settings {
 }
 
 impl Settings {
+    /// Returns variable names visible to interpolation in the active
+    /// environment and `$shared`, without copying any secret values.
+    ///
+    /// Completion uses this so environment values can never reach a label,
+    /// documentation string or LSP response payload.
+    #[must_use]
+    pub fn visible_variable_names(&self) -> Vec<String> {
+        let mut names = BTreeSet::new();
+        if let Some(name) = self.active_environment.as_deref() {
+            if let Some(variables) = self.environments.get(name) {
+                names.extend(variables.keys().cloned());
+            }
+        }
+        if let Some(variables) = self.environments.get(SHARED) {
+            names.extend(variables.keys().cloned());
+        }
+        names.into_iter().collect()
+    }
+
     /// Builds the pure environment set described by these settings.
     #[must_use]
     pub fn environment_set(&self) -> EnvironmentSet {
@@ -434,6 +459,11 @@ impl SettingsStore {
     /// Returns a snapshot of the derived environment set.
     pub async fn environment_set(&self) -> EnvironmentSet {
         self.inner.read().await.environments.clone()
+    }
+
+    /// Returns secret-free variable names for interpolation completion.
+    pub async fn visible_variable_names(&self) -> Vec<String> {
+        self.inner.read().await.settings.visible_variable_names()
     }
 
     /// Returns the workspace root captured at initialization, if any.

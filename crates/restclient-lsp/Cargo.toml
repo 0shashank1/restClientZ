@@ -33,6 +33,12 @@ thiserror.workspace = true
 
 [dev-dependencies]
 async-trait.workspace = true
+criterion = { version = "=0.8.2", default-features = false, features = ["cargo_bench_support"] }
+insta = { version = "=1.49.0", default-features = false }
+
+[[bench]]
+name = "completion_bench"
+harness = false
 
 [lints]
 workspace = true

@@ -192,6 +192,25 @@ fn environment_set_resolves_shared_and_active_variables() {
 }
 
 #[test]
+fn visible_variable_names_exclude_values_and_inactive_environments() {
+    let value = json!({
+        "environments": {
+            "$shared": {"region": "eu-west-1"},
+            "dev": {"token": "dev-secret", "host": "http://dev.test"},
+            "prod": {"token": "prod-secret"}
+        },
+        "activeEnvironment": "dev"
+    });
+    let settings = settings_from_value(&value).expect("valid settings");
+
+    assert_eq!(
+        settings.visible_variable_names(),
+        vec!["host", "region", "token"]
+    );
+    assert!(!format!("{:?}", settings.visible_variable_names()).contains("secret"));
+}
+
+#[test]
 fn debug_output_never_contains_setting_values() {
     let value = json!({
         "defaultHeaders": {"Authorization": "Bearer top-secret"},
