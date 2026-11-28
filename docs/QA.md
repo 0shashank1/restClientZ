@@ -2,7 +2,7 @@
 
 Manual quality-assurance checklist.
 
-> **Status:** The M0 scaffold compiles but has no request execution yet (the LSP and CLI binaries are stubs). These checks become runnable as milestones land; record the milestone and platform when you execute them. Automated checks are in `.github/workflows/` (`ci.yml`, `audit.yml`).
+> **Status:** M8 editor features and execution are implemented in the language server; manual Zed UI checks remain to be signed off. Record the milestone and platform when you execute each row. Automated checks are in `.github/workflows/` (`ci.yml`, `audit.yml`).
 
 ## How to use this checklist
 
@@ -43,6 +43,8 @@ For each row, record `platform`, `Zed version`, `commit`, and `pass/fail` with a
 | 2.16 | Run `restclient.switchEnvironment` with a configured name | Active environment changes without reload; no value appears in the result | not run |
 | 2.17 | Run `restclient.clearCookies` and `restclient.clearHistory` | Both return `{"cleared": true}`; cached records are gone | not run |
 | 2.18 | Run switch with an unknown name or stale arguments | Fixed `-32602` error contains no rejected value | not run |
+| 2.19 | In a Zed version that surfaces LSP requests, trigger completion, hover and go-to-definition | Features appear; hover masks secrets; navigation payloads carry names/ranges only | not run (Zed-dependent) |
+| 2.20 | Add `# @env prod` to a request | Directive is parsed but does not change the active environment; use settings, a code action or the command | known limitation (D-078) |
 
 ## 3. Sending and responses
 
@@ -183,6 +185,17 @@ cargo bench -p restclient-syntax --bench parse_bench
 ```
 
 Baseline on 2026-11-27 (local release build, 10 samples, 1 s measurement): `parse_document_1k_lines` 434 µs (budget < 1 ms) and `parse_document_10k_lines` 4.38 ms (budget < 15 ms). Numbers are machine-dependent; a >20% regression needs a DECISIONS entry. Use `--sample-size 10 --measurement-time 1 --warm-up-time 1` for a quick local smoke.
+
+### M8 editor corpus and completion latency (M8-T7)
+
+The combined secret-leak transcript and the 5k-line completion benchmark run without Zed or network access:
+
+```sh
+cargo test -p restclient-lsp --test m8_corpus
+cargo bench -p restclient-lsp --bench completion_bench -- --sample-size 10 --measurement-time 1 --warm-up-time 1
+```
+
+`m8_corpus.rs` covers completion → hover → definition/references/prepareRename/rename → codeActions → executeCommand in one server session. Baseline on 2026-11-28 (local release build, 10 samples, 1 s measurement): `completion_5k_lines` 198.12 µs mean and `completion_5k_lines_p95` 173.58 µs, against the M8-T2 baseline of ~204 µs/~180 µs. Budget is p95 < 20 ms; this run shows no >20% regression. Debug-mode p95 is slower (~777 µs) and is not the release baseline.
 
 Saved response documents use a second grammar. From a checkout of `x-amz/tree-sitter-http` at `277c2b10257f06f272e5d647acfb19f5b3ef4f4e`, in its `http_message/` directory (D-024):
 

@@ -1,14 +1,14 @@
 # STATE (keep under 60 lines; overwrite fields, don't append history)
-Last updated: 2026-11-28T15:45:00Z by OpenCode Agent
+Last updated: 2026-11-28T12:03:32Z by OpenCode Agent
 Current milestone: M8 - Completion/hover/navigation/code actions (M0-M7 tagged `m0-done`…`m7-done`)
-Current task: M8-T7 - golden corpus, benchmarks and user docs (not started)
-Last green commit: c8d4c46 (M8-T6)
+Current task: M8-GATE - final milestone gate (not started)
+Last green commit: M8-T7 tree (hash added after commit)
 Baseline: green for all locally runnable checks; wasm + Zed UI + GitHub Actions + nightly fuzz smoke unverified locally
 
-## Current task plan (M8-T7, not started)
-- Add one combined golden transcript covering completion → hover → navigation → codeActions → executeCommand.
-- Re-run/check the 5k-line completion benchmark and record p95 with no >20% regression.
-- Update README, SETTINGS, ARCHITECTURE, QA and CHANGELOG for all new editor features and limitations.
+## Current task plan (M8-GATE, not started)
+- Run the full suite on a clean clone with `CARGO_TARGET_DIR` under `/home`, including doc/doc-test and golden tests.
+- Re-run root + fuzz `cargo deny check` and `cargo audit`; confirm no dependency changes since M8-T2.
+- Confirm docs match code, refresh HANDOFF, tick the gate and tag locally `m8-done` (no push).
 
 ## Completed milestones / tasks
 - M0/M1/M2/M3 gates: done, tagged `m0-done`, `m1-done`, `m2-done`, `m3-done`.
@@ -17,16 +17,17 @@ Baseline: green for all locally runnable checks; wasm + Zed UI + GitHub Actions 
 - M5-GATE verification: clean clone at `f063b92` passed check/fmt/clippy/tests/docs/doc-tests/root+fuzz deny/audit; 24 LSP unit tests + 6 LSP transcripts pass.
 - M6: T0 `41f2cb1`, T1 `2eab482`, T2 `e34a2ba`, T3 `3c40c8c`, T4 `ba1a401`, T5 `e5e3cae`, T6 `24ac23d`, T7 `ccc8b9f` (merged as `2a63376`), T8 `f1a8e62`, T9 `be24600`, GATE `ef91661`; tagged `m6-done`.
 - M7: T0 `213b457`, T1 `ddb0a37`, T2 `0a5c7f3`, T3 `bdcc471`, T4 `99a0ead`, T5 `9f4d77a`, T6 `7acfdda`, T7 `8cb9f5b`, GATE `fc803cc`; tagged `m7-done` (no push).
-- M8-TN `f2a66a5`, T1 `e140f64`, T2 `23567ed`, T3 `74544ff`, T4 `4e9653a`, T5 `8d46c8d`, T6 this tree; next M8-T7.
+- M8-TN `f2a66a5`, T1 `e140f64`, T2 `23567ed`, T3 `74544ff`, T4 `4e9653a`, T5 `8d46c8d`, T6 `41160d3`, T7 this tree; next M8-GATE.
 
-## Last verification (actual results, 2026-11-28, M8-T6 tree)
+## Last verification (actual results, 2026-11-28, M8-T7 tree)
 - `cargo check --workspace --all-targets` → clean.
 - `cargo fmt --all -- --check` → clean.
 - `cargo clippy --workspace --all-targets -- -D warnings` → clean.
-- `cargo test --workspace` → 361 passed, 0 failed.
+- `cargo test --workspace` → 362 passed, 0 failed (includes `tests/m8_corpus.rs`).
 - `cargo doc --workspace --no-deps` → clean; `cargo test --workspace --doc` → 0 failed.
-- No dependency changes in M8-T6; root + fuzz `deny check` and `cargo audit` results from M8-T2 remain applicable.
-- Logs: `target/agent-logs/m8-t6-final-tests.log`, `target/agent-logs/m8-t6-deferred.log`, `target/agent-logs/m8-t6-dispatch.log`.
+- `cargo bench -p restclient-lsp --bench completion_bench -- --sample-size 10 --measurement-time 1 --warm-up-time 1` → 198.12 µs mean, 173.58 µs p95; no >20% regression from ~204/~180 µs baseline.
+- No dependency changes in M8-T7; root + fuzz `deny check` and `cargo audit` results from M8-T2 remain applicable until GATE.
+- Logs: `target/agent-logs/m8-t7-final-tests.log`, `target/agent-logs/m8-t7-completion-bench-final.log`, `target/agent-logs/m8-t7-corpus.log`.
 - Nightly fuzz smoke and WASM build are CI-only here (no nightly/target); use `CARGO_TARGET_DIR` under `/home` — `/tmp` is a 7.7G tmpfs that exhausted linking in an earlier run.
 
 ## Blockers

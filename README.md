@@ -140,13 +140,25 @@ Saved documents are opened as `HTTP Response (REST Client)` files: the status li
 
 ### 7. Switch environments (Available in: M5/M8)
 
-Three equivalent ways:
+Two in-editor ways, plus a setting:
 
 1. Code action: **Switch environment → `<name>`**.
-2. Set `activeEnvironment` in Zed settings.
-3. Add `# @env staging` to the `.http` file.
+2. Command: `restclient.switchEnvironment` with `{"name": "staging"}`.
+3. Set `activeEnvironment` in Zed settings.
 
-### 8. Use the CLI (Available in: M4)
+`# @env <name>` is recognised by the parser but is not applied by the language server in this build; use one of the three paths above (`docs/DECISIONS.md#D-078`).
+
+### 8. Use editor features (Available in: M8)
+
+- **Completion** suggests HTTP methods, common headers/values, file variables, active-environment/`$shared` names, system variables and `{{login.response.body.$.token}}`-style request paths.
+- **Hover** resolves variables with sensitive values masked, documents common headers and system variables, and previews named requests with redacted response bodies.
+- **Go to definition / references / rename** work for file variables and `# @name` requests, with UTF-16-safe ranges for multibyte text.
+- **Code actions** repeat the four request commands, offer environment switching by name, and extract a selected value into a file variable.
+- **Commands** also include `restclient.clearCookies` and `restclient.clearHistory`; both return `{"cleared": true}` and carry no values.
+
+These are LSP features: whether Zed displays completion, hover, navigation and code actions depends on which requests that Zed version surfaces. Diagnostics, document symbols, folding, code lenses and request execution are editor-visible independently.
+
+### 9. Use the CLI (Available in: M4)
 
 ```sh
 restclient send demo.http --line 7
@@ -176,7 +188,9 @@ Secrets are redacted from logs, history and response files; file includes are co
 - **Automatic install needs network access and a supported platform.** x86_64/aarch64 macOS, Linux (glibc) and Windows are published; 32-bit x86 and other platforms have no release asset, so install manually or use `binary.path`. Zed does not report a libc flavour, so Linux auto-install always selects the glibc archive; musl archives are published for manual use only. The `example/restclientzed` repository is still a placeholder (`docs/OPEN_QUESTIONS.md#oq-006`), so in this checkout automatic download cannot succeed until the real repository is supplied; PATH/`binary.path` overrides still work.
 - **No `folds.scm` support in Zed:** request-block folding comes from the outline query and (from M5) LSP folding ranges. `folds.scm` is not used because Zed does not load it yet (`docs/DECISIONS.md#D-023`).
 - **Grammar highlighting gap:** the reused tree-sitter grammar recognises `#` comments only and requires a known HTTP verb. `//` comments and requests with an omitted/custom method are understood by the Rust parser but are not syntax-highlighted; outline and runnables are anchored on `###` separators so those requests still appear and can be sent (`docs/DECISIONS.md#D-017`).
-- **Editor visibility depends on Zed's LSP support.** Completion, hover, definition/references/rename and code actions are implemented in the language server, but acceptance in the editor depends on which LSP requests Zed surfaces. Completion covers HTTP methods, common headers/values and `{{...}}` expressions (file variables, active-environment/`$shared` names, system variables and `@name` request paths); hover masks secrets; navigation and code actions carry names/ranges only. Diagnostics, document symbols, folding, code lenses and request execution are available. "Convert cURL to request" is deferred to M9 cURL import.
+- **Editor visibility depends on Zed's LSP support.** Completion, hover, definition/references/rename and code actions are implemented in the language server, but acceptance in the editor depends on which LSP requests Zed surfaces. Completion covers HTTP methods, common headers/values and `{{...}}` expressions (file variables, active-environment/`$shared` names, system variables and `@name` request paths); hover masks secrets; navigation and code actions carry names/ranges only. Diagnostics, document symbols, folding, code lenses and request execution are available. "Convert cURL to request" is deferred to M9 cURL import (`docs/DECISIONS.md#D-078`).
+- **`# @env <name>` is parsed but not applied.** The active environment changes through settings, a code action or `restclient.switchEnvironment`; use one of those until the directive is wired (`docs/DECISIONS.md#D-078`).
+- **`restclient.clearHistory` drops cached records only.** Already-written `.httpresp` files and in-flight requests are untouched; delete response files yourself if needed.
 
 ---
 

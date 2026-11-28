@@ -1,46 +1,41 @@
 # HANDOFF
-Updated: 2026-11-28T14:35:00Z  |  By: OpenCode Agent (OpenCode CLI)  |  Commit: current HEAD (M8-T4)
+Updated: 2026-11-28T12:05:00Z  |  By: OpenCode Agent (OpenCode CLI)  |  Commit: M8-T7 tree (hash after commit)
 
 ## Where we are
-Milestone: M8 - Completion/hover/navigation/code actions   Task: M8-T5 - code actions   Status: not started
-M0-M7 gates are closed and tagged locally (`m0-done`…`m7-done`); no push. M8-T4 is committed at current HEAD.
+Milestone: M8 - Completion/hover/navigation/code actions   Task: M8-GATE - final gate   Status: not started
+M0-M7 gates are closed and tagged locally (`m0-done`…`m7-done`). M8-T1…T7 are implemented; nothing has been pushed.
 
 ## What I just did (facts only)
-- M8-T4 is committed at current HEAD: `navigation.rs` provides definition, references, prepareRename and rename for `@name = value`, `# @name`/`// @name` and `{{...}}` request-variable references.
-- Definition targets the first declaration; references/rename include all source-order matches. Duplicate declarations are deterministic, all ranges use UTF-16 via `LineIndex`, and payloads carry names/ranges only (D-075).
-- `base_capabilities()` advertises `definitionProvider`, `referencesProvider` and `renameProvider` with `prepareProvider: true`; four handlers are wired in `server.rs`.
-- Added seven unit tests and one golden in-process transcript covering emoji offsets, include/exclude declaration, prepare success/failure, invalid rename and a secret-looking value that never appears in responses.
-- check/fmt/clippy/workspace tests (352 passed, 0 failed), docs and doc-tests are green; README/ARCHITECTURE/CHANGELOG/TASKS/DECISIONS/STATE/HANDOFF updated.
+- M8-T6 is committed at `41160d3`: all eight commands are advertised, environment switching updates settings and derived variables atomically, and cookie/history clearing uses fixed value-free results.
+- M8-T7 adds `crates/restclient-lsp/tests/m8_corpus.rs`: one in-process transcript covering completion → hover → definition/references/prepareRename/rename → codeActions → executeCommand, with three secret values audited across every response.
+- Release benchmark on the 5,006-line fixture: `completion_5k_lines` 198.12 µs mean and `completion_5k_lines_p95` 173.58 µs (M8-T2 baseline ~204/~180 µs; budget < 20 ms). Evidence in `docs/QA.md` and D-078.
+- README, SETTINGS, ARCHITECTURE, QA and CHANGELOG now document the editor features, all eight commands and their strict arguments, Zed-LSP visibility limits, the parsed-but-unapplied `# @env` directive, and the fact that history clearing leaves `.httpresp` files.
+- Workspace check, fmt `--check`, clippy `-D warnings`, 362 tests, docs and doc-tests are green. Logs are under `target/agent-logs/m8-t7-*`.
 
 ## Half-finished / uncommitted
-- None, tree clean.
+- The M8-T7 tree is being committed as one task; after that the tree should be clean. M8-GATE is not started.
 
 ## Next 3 steps (concrete, in order)
-1. M8-T5: add `codeActionProvider` for send/cURL/cancel/open-response, environment switching and extract-to-file-variable.
-2. M8-T6: add deferred `restclient.switchEnvironment`, `restclient.clearCookies` and `restclient.clearHistory` commands.
-3. M8-T7 + M8-GATE: add the combined golden corpus/benchmark/user-doc pass, then run full verification on a clean checkout, close the gate and tag locally `m8-done` (no push).
+1. Run the full suite on a clean clone with `CARGO_TARGET_DIR` under `/home`: check, fmt, clippy, tests, docs, doc-tests and the golden transcripts.
+2. Re-run root + fuzz `cargo deny check` and `cargo audit`; tick M8-GATE with the command summary and commit hash.
+3. Refresh this HANDOFF and tag locally `m8-done` (do not push).
 
 ## Gotchas learned this session
-- `ls-types 0.0.6` uses `OneOf<bool, DefinitionOptions>` / `OneOf<bool, ReferenceOptions>` for definition/references and `OneOf<bool, RenameOptions>` for rename; `prepareProvider` lives in `RenameOptions`.
-- A top-level or-pattern in `let` needs parentheses; a trailing comma inside those parentheses turns it into a one-tuple and causes a type mismatch.
-- Big LSP test functions trip clippy `too_many_lines` (100): split into focused async helpers.
-- `trimmed.find(name)` gives a byte offset inside trimmed text; add the leading whitespace length before constructing a byte span.
-- `Range` is `Copy` in `ls-types`: cloning it trips clippy `clone_on_copy`.
-- cargo-deny/cargo-audit binaries live inside their version-named directories under `/tmp/opencode`, not at the directory path itself.
-- `/tmp` is a 7.7G tmpfs: use `CARGO_TARGET_DIR` under `/home` for clean-clone runs.
+- The combined corpus must use the real `Backend` helper; the default transport is sufficient because it only invokes switch/clear commands, not sends.
+- UTF-16 offsets matter after the emoji in the corpus line: `{{token}}` starts at character 13 on that line even though its byte offset is 15.
+- Criterion `--quick` and the 10-sample/1 s run differ slightly; quote the explicit command with the recorded mean and p95.
+- `# @env` is parsed as `DirectiveKind::Env` but never applied by the LSP; docs now say so instead of promising a working override.
+- `/tmp` is a small tmpfs; use `CARGO_TARGET_DIR` under `/home` for clean-clone runs.
 
 ## Unverified / assumptions
-- WASM build (`wasm32-wasip2` target missing), Zed dev-extension install/UI, GitHub Actions execution, `cross` cross-compilation and a real release download remain CI-only.
+- WASM build (`wasm32-wasip2` target missing), Zed dev-extension install/UI, GitHub Actions execution, `cross` and a real release download remain CI-only.
 - Nightly fuzz smoke (no nightly/cargo-fuzz/C++ compiler locally); real proxy/TLS endpoints.
-- OQ-006: automatic install uses the placeholder repository `example/restclientzed` and cannot succeed until the real URL/repo is supplied; PATH/binary.path overrides work.
-- Navigation is single-document and line-based: it works on partially edited lines but is not a substitute for parser validation or cross-file rename.
-- Diagnostics still use an empty environment set; execution and hover use settings-backed environments.
-- Reopening a cached response writes a new `.httpresp` file rather than reusing the original path (D-062).
-- `window/workDoneProgress/cancel` notifications are unhandled; cancellation is via the `restclient.cancel {id}` lens/command (D-064).
+- OQ-006: automatic install still uses the placeholder repository `example/restclientzed`; PATH/`binary.path` overrides work.
+- OQ-007: optional dedicated security contact for `docs/SECURITY.md`.
 
 ## Open questions for the human
-- OQ-006: real repository URL placeholder remains in manifests/CHANGELOG links and now blocks automatic LSP download.
+- OQ-006: real repository URL placeholder blocks automatic LSP download.
 - OQ-007: optional dedicated security contact for `docs/SECURITY.md`.
 
 ## State of the build
-cargo check: pass  clippy: pass  fmt: pass  tests: workspace suite green (352 passed, 0 failed; 67 LSP unit + 50 LSP integration/protocol + 27 extension tests)  docs/doc-tests: pass  wasm build: fail locally (target missing)  deny: pass (root + fuzz, M8-T2; no dependency changes in T4)  audit: pass (306 locked crates, 1571 advisories, M8-T2)  fuzz smoke: CI only
+cargo check: pass  clippy: pass  fmt: pass  tests: 362 passed, 0 failed  docs/doc-tests: pass  wasm build: not run locally  deny: last green at M8-T2 (root + fuzz; no dependency changes since)  audit: last green at M8-T2 (306 locked crates, 1571 advisories)  fuzz smoke: CI only

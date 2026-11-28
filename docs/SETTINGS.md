@@ -2,7 +2,7 @@
 
 Every user-visible setting, where it lives, and its default.
 
-> **Status:** This documents the settings **specified** in `prompt.md` §5.4, §5.5, §6 and §8. The M6 language server now reads request-execution and environment settings; response presentation, certificates, history and host confirmation remain milestone-gated. Defaults come from the design spec; entries marked *not specified* have no default in the spec and will be fixed when the owning milestone lands.
+> **Status:** This documents the settings **specified** in `prompt.md` §5.4, §5.5, §6 and §8. The M8 language server reads request-execution, environment and presentation settings and implements the editor commands below; certificates, structured history and host confirmation remain milestone-gated. Defaults come from the design spec; entries marked *not specified* have no default in the spec and will be fixed when the owning milestone lands.
 
 ---
 
@@ -73,14 +73,14 @@ All keys below belong inside `lsp.restclient-lsp.settings`.
 | `rememberCookies` | boolean | `true` | P0 | Persist a cookie jar per workspace. Per-request override: `# @no-cookie-jar`. |
 | `historyEnabled` | boolean | `true` | P1 | Record bounded request history with secret redaction. |
 
-`restclient.clearCookies` empties the native cookie jar and `restclient.clearHistory` drops cached response records; both commands take no arguments and return `{"cleared": true}`. Clearing history does not delete already-written `.httpresp` files.
+`restclient.clearCookies` empties the native cookie jar and `restclient.clearHistory` drops cached response records; both commands take no arguments and return `{"cleared": true}`. Clearing history does not delete already-written `.httpresp` files or cancel in-flight requests.
 
 ### 3.3 Variables and environments
 
 | Setting | Type | Default | Status | Description |
 |---|---|---|---|---|
 | `environments` | object | `{}` | P0 | Named environments; `$shared` is merged into each one. |
-| `activeEnvironment` | string | none | P0 | Currently selected environment. Can also be changed by a code action, the `restclient.switchEnvironment` command, or `# @env <name>`. |
+| `activeEnvironment` | string | none | P0 | Currently selected environment. Can also be changed by a code action or the `restclient.switchEnvironment` command. `# @env <name>` is parsed but not applied by the LSP (D-078). |
 | `autoRunDependencies` | boolean | `false` | P0 | Automatically run a named request referenced by a request variable when it has not been run yet. |
 | `unresolvedVariables` | `"block" \| "warn"` | `"block"` | P0 | Block sending when a variable cannot be resolved, or only warn. |
 
@@ -109,6 +109,23 @@ Response files are written when `presentation` resolves to `document` or `messag
 
 See `SECURITY.md` for the threat model behind these settings.
 
+### 3.6 Editor commands
+
+All commands are advertised by `workspace/executeCommand`. Argument shapes are strict: objects contain only the listed keys, and clear commands take no arguments.
+
+| Command | Arguments | Result | Notes |
+|---|---|---|---|
+| `restclient.send` | `{"uri", "requestIndex" \| "line"}` | `{"id", "queued": 1}` | `line` is 1-based; sends off the LSP message loop. |
+| `restclient.sendAll` | `{"uri"}` | `{"queued": n}` | One id per parsed request. |
+| `restclient.cancel` | `{"id"}` | `{"id", "cancelled": true}` | Id comes from a send result or code lens. |
+| `restclient.copyAsCurl` | `{"uri", "requestIndex" \| "line"}` | redacted cURL text | Opens a scratch document in Zed. |
+| `restclient.openLastResponse` | `{"uri", "requestIndex"}` | `{"id", "found", "status"}` | Uses the bounded in-memory record cache. |
+| `restclient.switchEnvironment` | `{"name"}` | `{"switched": true}` | Name only; unknown names and stale keys return a fixed `-32602` error. |
+| `restclient.clearCookies` | none | `{"cleared": true}` | Empties the native shared cookie jar. |
+| `restclient.clearHistory` | none | `{"cleared": true}` | Drops cached records, not `.httpresp` files. |
+
+Errors never echo a rejected name, URI or value. Code actions expose the same send, copy, cancel, open-response and environment-switch operations without requiring manual command calls (D-076/D-077).
+
 ---
 
 ## 4. Per-request overrides
@@ -119,7 +136,7 @@ Directives in the `.http` file override settings for a single request:
 |---|---|---|
 | `# @no-redirect` | `followRedirect` | P0 |
 | `# @no-cookie-jar` | `rememberCookies` | P0 |
-| `# @env <name>` | `activeEnvironment` (file-level) | P0 |
+| `# @env <name>` | `activeEnvironment` (file-level) | Parsed only; not applied by the LSP (D-078). Use settings, a code action or `restclient.switchEnvironment`. |
 | `# @prompt <var> [description]` | Supplies a prompt-style variable | P1 — see `SYNTAX.md` §4 for the Zed limitation |
 
 ---

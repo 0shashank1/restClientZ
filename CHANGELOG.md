@@ -127,7 +127,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Clean clone at `c4d46b5` passed check, fmt `--check`, clippy `-D warnings`, all 318 workspace tests, docs, doc-tests, root + fuzz `deny check`, `cargo audit` (306 locked crates, 1571 advisories; a transient crates.io yanked-check timeout on the first attempt cleared on retry), release.yml YAML parse and 4 Python packaging tests.
 - Tagged locally `m7-done` (not pushed). WASM build, Zed UI, GitHub Actions, cross compilation, nightly fuzz smoke and a real release download remain CI-only.
 
-### Added (M8 - completion, in progress)
+### Added (M8 - editor features)
 - `completionProvider` advertises `{`, `$`, `.`, ` ` and `:` triggers; HTTP method, common header and per-header value completions use fixed tables, UTF-16 text edits and no I/O (M8-T1, D-072).
 - Golden completion transcript plus unit tests cover classification, filtering and multibyte position conversion.
 - `{{...}}` completion now offers file variables, active-environment/`$shared` names, system variables and `@name` request paths. Only names reach the provider, so no environment value appears in labels, docs or edits (M8-T2, D-073).
@@ -140,6 +140,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added code-action unit tests and a golden transcript asserting that no environment or file-variable secret reaches a title, argument or response. "Convert cURL to request" remains deferred to M9 cURL import.
 - `workspace/executeCommand` now handles `restclient.switchEnvironment`, `restclient.clearCookies` and `restclient.clearHistory`, with all eight command IDs advertised (M8-T6, D-077).
 - Environment switching updates settings and derived variables without restart; stale arguments and unknown environments return fixed errors. Added dispatch, settings, cookie-jar and golden transcript coverage with no secret values in results.
+- One combined golden transcript now walks completion → hover → definition/references/prepareRename/rename → codeActions → executeCommand and checks every response for leaked secret values (M8-T7, D-078).
+- The 5k-line completion benchmark was re-run at 198.12 µs mean / 173.58 µs p95, under the 20 ms budget and with no >20% regression from the M8-T2 baseline.
+- README, SETTINGS, QA, ARCHITECTURE and this changelog document the M8 editor features and commands, plus the Zed-LSP visibility, `# @env` and history-clearing limitations.
+
+### Known limitation (M8)
+- `# @env <name>` is recognised by the parser but is not applied by the LSP; switch environments through settings, a code action or `restclient.switchEnvironment`. `restclient.clearHistory` clears cached records but leaves already-written `.httpresp` files and in-flight requests alone.
 
 ### Verified in M3
 - Clean clone of `078018c` passed check, fmt, clippy `-D warnings`, workspace tests (58 core), doc-tests, docs, root + fuzz `deny check` and `cargo audit`.
