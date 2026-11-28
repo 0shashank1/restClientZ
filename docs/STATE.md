@@ -1,33 +1,31 @@
 # STATE (keep under 60 lines; overwrite fields, don't append history)
-Last updated: 2026-11-28T07:45:00Z by OpenCode Agent
+Last updated: 2026-11-28T08:15:00Z by OpenCode Agent
 Current milestone: M6 - LSP execution (M0-M5 tagged `m0-done`…`m5-done`)
-Current task: M6-T2 - execution service done; next M6-T3 (native transport and settings wiring)
-Last green commit: current HEAD (M6-T2; workspace check/fmt/clippy/tests/deny/audit green)
+Current task: M6-T3 - native transport/settings wiring done; next M6-T4 (code lens and command capabilities)
+Last green commit: current HEAD (M6-T3; workspace check/fmt/clippy/tests/deny/audit green)
 Baseline: green for all locally runnable checks; wasm + Zed UI + GitHub Actions + nightly fuzz smoke unverified locally
 
-## Current task plan (M6-T2, all done)
-- Added `ExecutionService` over the injected `Transport` seam with per-id cancellation tokens and a bounded record FIFO (D-058).
-- Errors expose only stable preparation codes and `SendErrorKind`; `ExecutionRecord`'s `Debug` omits URL, headers and body.
-- 6 tests with `MockTransport` and a slow cooperative transport cover success, interpolation, typed errors, cancellation, duplicate ids and eviction.
-- Full workspace check/fmt/clippy `-D warnings`/tests/deny/audit green; next M6-T3 native wiring.
+## Current task plan (M6-T3, all done)
+- `Backend::new` uses `ReqwestTransport`; `with_transport` injects scripted transports for transcripts (D-059).
+- `Settings::send_options` maps all eight executor keys; `runtime.rs` loads env JSON/`.env` beneath settings and supplies a native `SystemProvider` to `resolver_for`.
+- `didChangeConfiguration` replaces settings off-loop and re-fetches only when the initialize capability was advertised; preparers are rebuilt per send.
+- 12 settings tests, 2 runtime tests, 1 resolver unit test and 4 configuration transcripts pass; full verification green.
 
 ## Completed milestones / tasks
 - M0/M1/M2/M3 gates: done, tagged `m0-done`, `m1-done`, `m2-done`, `m3-done`.
 - M4: T0 `47448e2` … T9 `60d946f`, GATE `98b19b3`; tagged `m4-done` (merge `10cf13e` adds no content).
 - M5: T0 `666a99a`, T1 `34809dc`, T2 `713ff01`, T3 `36b9cc0`, T4 `0ea2588`, T5 `fb79a3f`, T6 `7e5b690`, T7 `f063b92`, GATE `0907484`; tagged `m5-done`.
 - M5-GATE verification: clean clone at `f063b92` passed check/fmt/clippy/tests/docs/doc-tests/root+fuzz deny/audit; 24 LSP unit tests + 6 LSP transcripts pass.
-- M6: T0 `41f2cb1`, T1 `2eab482`, T2 current HEAD; next M6-T3.
+- M6: T0 `41f2cb1`, T1 `2eab482`, T2 `e34a2ba`, T3 current HEAD; next M6-T4.
 
-## Last verification (actual results, 2026-11-28, M4-GATE clean clone at 60d946f)
+## Last verification (actual results, 2026-11-28, M6-T3 working tree)
 - `cargo check --workspace --all-targets` → clean.
 - `cargo fmt --all -- --check` → clean.
-- `cargo clippy --workspace --all-targets -- -D warnings` → clean.
-- `cargo test --workspace` → 0 failed (19 CLI unit + 6 CLI e2e + 54 core unit + 4 core proptest + 35 http unit + 11 transport integration + 5 format integration + 3 curl integration + 64 syntax + 3 snapshot + 2 syntax proptest + 1 boundary).
-- `cargo doc --workspace --no-deps` → clean.
-- `cargo test --workspace --doc` → green (pre-existing cdylib doc-test warning for `restclient-ext` only).
-- `cargo deny check` and `cargo deny --manifest-path fuzz/Cargo.toml check` → advisories/bans/licenses/sources ok (pre-existing allow-list warnings only).
-- `cargo audit` → 1571 advisories, 281 locked crates, no vulnerabilities.
-- First clean-clone attempt failed only because `/tmp` tmpfs ran out of space while linking a fresh 2.4 GB target; rerun with `CARGO_TARGET_DIR=/home/shashank/mine/projects/restclientzed/target` passed.
+- `cargo clippy --workspace --all-targets -- -D warnings` → clean after renaming a preparer local (`similar_names`) and using `Duration::from_secs(30)` in a test.
+- `cargo test --workspace` → 0 failed (all crate unit, integration, transcript and proptest binaries green; LSP now 28 unit + 12 settings + 6 execution + 2 runtime + 4 configuration + 8 base transcripts).
+- `cargo deny check` → advisories ok, bans ok, licenses ok, sources ok.
+- `cargo audit` → 1571 advisories, 300 locked crates, exit 0 (no vulnerabilities).
+- `cargo doc`/doc-tests/fuzz smoke/wasm build are milestone-gate or CI-only checks and were not rerun for this task.
 
 ## Blockers
 - None for local Rust checks. Nightly fuzz smoke cannot run locally (no rustup/nightly/cargo-fuzz/C++ compiler); CI covers it.

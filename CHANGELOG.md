@@ -87,12 +87,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - In-process LSP transcripts for initialize/shutdown, diagnostics publish/clear, the full sync→diagnostics→symbols→folding→shutdown flow and malformed input handling (D-056).
 
 ### Known limitation (M5)
-- Diagnostics currently use an empty environment set: variables defined only in settings/environment files are reported as unresolved until a later milestone wires those loaders. System expressions and saved-request response variables are skipped rather than falsely reported.
+- Diagnostics still use an empty environment set even though M6-T3 added loaders for execution: variables defined only in settings/environment files are reported as unresolved there. System expressions and saved-request response variables are skipped rather than falsely reported.
 
 ### Verified in M5
 - Full workspace check, fmt, clippy `-D warnings`, tests, root + fuzz `deny check` and `cargo audit` (300 locked crates, no vulnerabilities).
 - 24 LSP unit tests plus 6 transcript tests cover protocol framing, sync, diagnostics, symbols, folding, malformed input and stderr-only logging.
 - Nightly fuzz smoke, WASM build, Zed UI, GitHub Actions and real proxy/TLS endpoints remain CI-only in this environment.
+
+### Added (M6 - LSP execution, in progress)
+- Typed `restclient` settings with secret-safe `Debug`, defaults for every §5.4 key, workspace-root capture and capability-gated background `workspace/configuration` fetch (M6-T1, D-057).
+- Off-loop `ExecutionService` over the `Transport` seam with per-id cancellation, a bounded response cache and value-free typed errors (M6-T2, D-058).
+- Native `ReqwestTransport` wired into `Backend`, settings-to-`SendOptions` mapping, workspace environment/dotenv loading behind a native system provider, and off-loop `didChangeConfiguration` refresh (M6-T3, D-059).
+
+### Verified in M6 so far
+- Full workspace check, fmt, clippy `-D warnings`, tests, `deny check` and `audit` are green (300 locked crates, no vulnerabilities).
+- LSP coverage includes 28 unit tests, 12 settings tests, 6 mock-transport execution tests, 2 runtime tests and 12 in-process transcripts; no network is used in LSP tests.
 
 ### Verified in M3
 - Clean clone of `078018c` passed check, fmt, clippy `-D warnings`, workspace tests (58 core), doc-tests, docs, root + fuzz `deny check` and `cargo audit`.

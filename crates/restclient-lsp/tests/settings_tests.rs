@@ -2,7 +2,10 @@
 
 //! Unit tests for typed LSP settings, environment derivation and root capture.
 
+use std::time::Duration;
+
 use restclient_core::UnresolvedPolicy;
+use restclient_http::ProxyConfig;
 use restclient_lsp::{
     settings_from_value, supports_configuration, workspace_root, Presentation, Settings,
     SettingsStore, UnresolvedVariables,
@@ -112,6 +115,54 @@ fn missing_and_unknown_shapes_use_defaults() {
 }
 
 #[test]
+fn send_options_map_all_executor_settings() {
+    let value = json!({
+        "followRedirect": false,
+        "timeoutMs": 2500,
+        "defaultHeaders": {"X-Key": "abc"},
+        "proxy": "http://proxy.test:8080",
+        "excludeHostsForProxy": ["localhost", "127.0.0.1"],
+        "rememberCookies": false,
+        "maxBodyBytes": 1024,
+        "rejectUnauthorized": false
+    });
+    let settings = settings_from_value(&value).expect("valid settings");
+    let options = settings.send_options();
+
+    assert!(!options.follow_redirects);
+    assert_eq!(options.timeout, Duration::from_millis(2500));
+    assert!(!options.use_cookies);
+    assert_eq!(options.max_body_bytes, 1024);
+    assert!(!options.reject_unauthorized);
+    assert_eq!(options.default_headers.len(), 1);
+    assert_eq!(options.default_headers[0].name, "X-Key");
+    match options.proxy {
+        Some(ProxyConfig::All { url, exclude_hosts }) => {
+            assert_eq!(url, "http://proxy.test:8080");
+            assert_eq!(exclude_hosts, ["localhost", "127.0.0.1"]);
+        }
+        other => panic!("unexpected proxy: {other:?}"),
+    }
+
+    let defaults = Settings::default().send_options();
+    assert!(defaults.follow_redirects);
+    assert_eq!(defaults.timeout, Duration::from_secs(30));
+    assert!(defaults.use_cookies);
+    assert!(defaults.reject_unauthorized);
+    assert_eq!(defaults.proxy, None);
+}
+
+#[test]
+fn has_settings_distinguishes_payloads_from_unknown_values() {
+    assert!(restclient_lsp::has_settings(&json!({"timeoutMs": 10})));
+    assert!(restclient_lsp::has_settings(&json!({
+        "lsp": {"restclient-lsp": {"settings": {"timeoutMs": 10}}}
+    })));
+    assert!(!restclient_lsp::has_settings(&json!({})));
+    assert!(!restclient_lsp::has_settings(&Value::Null));
+}
+
+#[test]
 fn wrong_setting_type_is_an_error() {
     let result = settings_from_value(&json!({"timeoutMs": "soon"}));
     assert!(result.is_err());
@@ -152,9 +203,11 @@ fn debug_output_never_contains_setting_values() {
 async fn store_replaces_settings_and_rebuilds_environments() {
     let store = SettingsStore::new();
     assert_eq!(store.settings().await, Settings::default());
+    assert!(!store.supports_configuration().await);
     store
         .set_workspace_root(Some(std::path::PathBuf::from("/workspace")))
         .await;
+    store.set_configuration_supported(true).await;
 
     let value = json!({
         "environments": {"dev": {"host": "localhost"}},
@@ -168,6 +221,7 @@ async fn store_replaces_settings_and_rebuilds_environments() {
         store.workspace_root().await,
         Some(std::path::PathBuf::from("/workspace"))
     );
+    assert!(store.supports_configuration().await);
     assert_eq!(
         store.environment_set().await.lookup("host"),
         Some("localhost")

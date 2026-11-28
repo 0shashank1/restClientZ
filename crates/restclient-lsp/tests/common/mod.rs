@@ -13,7 +13,7 @@
 
 use std::time::Duration;
 
-use restclient_lsp::Backend;
+use restclient_lsp::{Backend, SettingsStore};
 use serde_json::{json, Value};
 use tokio::{
     io::{split, AsyncReadExt, AsyncWriteExt, DuplexStream},
@@ -27,6 +27,7 @@ pub struct Transcript {
     client_read: tokio::io::ReadHalf<DuplexStream>,
     client_write: tokio::io::WriteHalf<DuplexStream>,
     task: JoinHandle<()>,
+    settings: SettingsStore,
 }
 
 impl Transcript {
@@ -36,14 +37,29 @@ impl Transcript {
         let (client_io, server_io) = tokio::io::duplex(64 * 1024);
         let (server_read, server_write) = split(server_io);
         let (client_read, client_write) = split(client_io);
-        let (service, socket) = LspService::new(Backend::new);
+        let (settings_tx, settings_rx) = std::sync::mpsc::sync_channel(1);
+        let (service, socket) = LspService::new(move |client| {
+            let backend = Backend::new(client);
+            settings_tx
+                .send(backend.settings().clone())
+                .expect("publish settings store");
+            backend
+        });
+        let settings = settings_rx.recv().expect("receive settings store");
         let server = Server::new(server_read, server_write, socket);
         let task = tokio::spawn(async move { server.serve(service).await });
         Self {
             client_read,
             client_write,
             task,
+            settings,
         }
+    }
+
+    /// Returns the server's live settings store for assertions.
+    #[must_use]
+    pub const fn settings(&self) -> &SettingsStore {
+        &self.settings
     }
 
     /// Performs the initialize/initialized handshake and returns its response.

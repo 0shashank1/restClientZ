@@ -170,8 +170,9 @@ Gate: send from code lens opens .httpresp; message/terminal fallback verified; c
 - [x] M6-T2 Off-loop execution service with an injected transport.
   - Acceptance: `ExecutionService` prepares a parsed request via `RequestPreparer`, sends through `Transport` (mock in tests), keeps a bounded response record cache, owns cancellation tokens keyed by id, and returns typed errors; unit tests cover success, prepare/transport errors, cancellation and eviction; no network in tests.
   - Evidence: `src/execution.rs` provides `send`, `cancel`, `record`/`last_record` and a bounded FIFO; errors carry only stable codes/kinds and `ExecutionRecord` has a secret-safe `Debug` (D-058). `tests/execution.rs` passes 6 tests with `MockTransport` and a slow cooperatively cancellable transport; full check/fmt/clippy/tests/deny/audit green.
-- [ ] M6-T3 Native transport and settings wiring.
+- [x] M6-T3 Native transport and settings wiring.
   - Acceptance: `ReqwestTransport` used by the server; `followRedirect`/`timeoutMs`/`defaultHeaders`/`proxy`/`excludeHostsForProxy`/`rejectUnauthorized`/`maxBodyBytes` map into `SendOptions`; `Resolver` uses loaded environments plus an I/O-backed system provider; settings refresh on `workspace/didChangeConfiguration` without blocking; tests assert the mapping.
+  - Evidence: `Backend::new` uses `ReqwestTransport`, `with_transport` injects mocks, `Settings::send_options` maps all eight keys, and `runtime.rs` loads env JSON/`.env` under Zed settings with a native `SystemProvider` (D-059). `preparer_for` supplies a fresh per-send preparer. 12 settings tests, 2 runtime integration tests, 1 resolver unit test and 4 configuration transcripts pass; full check/fmt/clippy/tests/deny/audit green.
 - [ ] M6-T4 Code lens and command capabilities.
   - Acceptance: `codeLensProvider { resolveProvider: false }` and `executeCommandProvider` with the M6 command ids; one lens per request for Send, Copy as cURL, Cancel and Open Last Response, anchored on the request line with UTF-16 ranges; unit + transcript tests.
 - [ ] M6-T5 `workspace/executeCommand` dispatch.

@@ -25,13 +25,20 @@ fn request_block(source: &str) -> RequestBlock {
         .expect("fixture contains a request")
 }
 
-fn service(transport: Arc<dyn Transport>, max_records: usize, source: &str) -> ExecutionService {
+fn service(
+    transport: Arc<dyn Transport>,
+    max_records: usize,
+    source: &str,
+) -> (ExecutionService, Arc<restclient_http::RequestPreparer>) {
     let document = parse_document(source);
     let preparer = restclient_http::RequestPreparer::new(
         PathBuf::from("/workspace"),
         Resolver::from_document(&document, EnvironmentSet::new()),
     );
-    ExecutionService::new(transport, preparer, max_records)
+    (
+        ExecutionService::new(transport, max_records),
+        Arc::new(preparer),
+    )
 }
 
 fn response(status: u16) -> RawResponse {
@@ -42,7 +49,7 @@ fn response(status: u16) -> RawResponse {
 async fn success_interpolates_and_records_without_leaking_values() {
     let transport = MockTransport::new();
     transport.push_response(response(200).with_header("Set-Cookie", "token=top-secret"));
-    let service = service(
+    let (service, preparer) = service(
         Arc::new(transport),
         5,
         "@host = https://example.test\n@token = top-secret\n\nGET {{host}}/health HTTP/1.1\nAuthorization: Bearer {{token}}\n",
@@ -51,7 +58,10 @@ async fn success_interpolates_and_records_without_leaking_values() {
         "@host = https://example.test\n@token = top-secret\n\nGET {{host}}/health HTTP/1.1\nAuthorization: Bearer {{token}}\n",
     );
 
-    let record = service.send("req-1", &block).await.expect("send succeeds");
+    let record = service
+        .send("req-1", preparer.as_ref(), &block)
+        .await
+        .expect("send succeeds");
     assert_eq!(record.id, "req-1");
     assert_eq!(record.response.status, 200);
     assert_eq!(record.request.url, "https://example.test/health");
@@ -77,7 +87,7 @@ async fn success_interpolates_and_records_without_leaking_values() {
 
 #[tokio::test]
 async fn prepare_failure_is_typed_and_value_free() {
-    let service = service(
+    let (service, preparer) = service(
         Arc::new(MockTransport::new()),
         5,
         "GET {{missing}} HTTP/1.1\n",
@@ -85,7 +95,7 @@ async fn prepare_failure_is_typed_and_value_free() {
     let block = request_block("GET {{missing}} HTTP/1.1\n");
 
     let error = service
-        .send("req-2", &block)
+        .send("req-2", preparer.as_ref(), &block)
         .await
         .expect_err("missing variable blocks preparation");
     assert_eq!(error, ExecutionError::Prepare { code: "resolve" });
@@ -100,7 +110,7 @@ async fn transport_failure_keeps_only_the_stable_kind() {
     transport.push_error(SendError::Io {
         message: "secret-host.example/token".to_owned(),
     });
-    let service = service(
+    let (service, preparer) = service(
         Arc::new(transport),
         5,
         "GET https://example.test HTTP/1.1\n",
@@ -108,7 +118,7 @@ async fn transport_failure_keeps_only_the_stable_kind() {
     let block = request_block("GET https://example.test HTTP/1.1\n");
 
     let error = service
-        .send("req-3", &block)
+        .send("req-3", preparer.as_ref(), &block)
         .await
         .expect_err("scripted transport error");
     assert_eq!(
@@ -152,7 +162,7 @@ async fn wait_until_running(service: &ExecutionService, id: &str) {
 
 #[tokio::test]
 async fn cancel_ends_an_in_flight_send() {
-    let service = service(
+    let (service, preparer) = service(
         Arc::new(SlowTransport),
         5,
         "GET https://example.test HTTP/1.1\n",
@@ -160,7 +170,8 @@ async fn cancel_ends_an_in_flight_send() {
     let block = request_block("GET https://example.test HTTP/1.1\n");
     let spawned = {
         let service = service.clone();
-        tokio::spawn(async move { service.send("slow", &block).await })
+        let preparer = Arc::clone(&preparer);
+        tokio::spawn(async move { service.send("slow", preparer.as_ref(), &block).await })
     };
     wait_until_running(&service, "slow").await;
 
@@ -186,7 +197,7 @@ async fn cancel_ends_an_in_flight_send() {
 
 #[tokio::test]
 async fn duplicate_ids_are_rejected_while_a_send_is_running() {
-    let service = service(
+    let (service, preparer) = service(
         Arc::new(SlowTransport),
         5,
         "GET https://example.test HTTP/1.1\n",
@@ -194,13 +205,14 @@ async fn duplicate_ids_are_rejected_while_a_send_is_running() {
     let block = request_block("GET https://example.test HTTP/1.1\n");
     let spawned = {
         let service = service.clone();
+        let preparer = Arc::clone(&preparer);
         let block = block.clone();
-        tokio::spawn(async move { service.send("slow", &block).await })
+        tokio::spawn(async move { service.send("slow", preparer.as_ref(), &block).await })
     };
     wait_until_running(&service, "slow").await;
 
     let error = service
-        .send("slow", &block)
+        .send("slow", preparer.as_ref(), &block)
         .await
         .expect_err("duplicate id is rejected");
     assert_eq!(
@@ -220,7 +232,7 @@ async fn cached_records_are_bounded() {
     for status in [200, 201, 202] {
         transport.push_response(response(status));
     }
-    let service = service(
+    let (service, preparer) = service(
         Arc::new(transport),
         2,
         "GET https://example.test HTTP/1.1\n",
@@ -228,7 +240,10 @@ async fn cached_records_are_bounded() {
     let block = request_block("GET https://example.test HTTP/1.1\n");
 
     for id in ["a", "b", "c"] {
-        service.send(id, &block).await.expect("send succeeds");
+        service
+            .send(id, preparer.as_ref(), &block)
+            .await
+            .expect("send succeeds");
     }
 
     let ids = service

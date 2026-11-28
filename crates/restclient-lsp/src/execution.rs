@@ -2,7 +2,9 @@
 //!
 //! The service never owns a runtime task: LSP handlers spawn [`send`](Self::send)
 //! themselves, so the message loop stays responsive. Responses are cached in
-//! a bounded FIFO, and in-flight sends are keyed by caller-provided ids.
+//! a bounded FIFO, and in-flight sends are keyed by caller-provided ids. The
+//! `RequestPreparer` is supplied per send so the LSP can rebuild it from the
+//! current document and settings (D-059).
 
 use std::{
     collections::{HashMap, VecDeque},
@@ -89,7 +91,6 @@ struct State {
 #[derive(Clone)]
 pub struct ExecutionService {
     transport: SharedTransport,
-    preparer: Arc<RequestPreparer>,
     state: Arc<Mutex<State>>,
     max_records: usize,
 }
@@ -111,12 +112,11 @@ impl fmt::Debug for ExecutionService {
 }
 
 impl ExecutionService {
-    /// Creates a service around an injected transport and request preparer.
+    /// Creates a service around an injected transport.
     #[must_use]
-    pub fn new(transport: SharedTransport, preparer: RequestPreparer, max_records: usize) -> Self {
+    pub fn new(transport: SharedTransport, max_records: usize) -> Self {
         Self {
             transport,
-            preparer: Arc::new(preparer),
             state: Arc::new(Mutex::new(State::default())),
             max_records: max_records.max(1),
         }
@@ -131,6 +131,7 @@ impl ExecutionService {
     pub async fn send(
         &self,
         id: impl Into<String>,
+        preparer: &RequestPreparer,
         block: &RequestBlock,
     ) -> Result<ExecutionRecord, ExecutionError> {
         let id = id.into();
@@ -146,7 +147,7 @@ impl ExecutionService {
             state.running.insert(id.clone(), token.clone());
         }
 
-        let outcome = self.execute(&id, block, token).await;
+        let outcome = self.execute(&id, preparer, block, token).await;
         if let Ok(mut state) = self.state.lock() {
             state.running.remove(&id);
         }
@@ -163,24 +164,24 @@ impl ExecutionService {
     async fn execute(
         &self,
         id: &str,
+        preparer: &RequestPreparer,
         block: &RequestBlock,
         token: CancellationToken,
     ) -> Result<ExecutionRecord, ExecutionError> {
-        let prepared = self
-            .preparer
+        let prepared_send = preparer
             .prepare(block)
             .map_err(|error| ExecutionError::Prepare {
                 code: prepare_code(&error),
             })?;
         let response = self
             .transport
-            .send(&prepared.request, &prepared.options, token)
+            .send(&prepared_send.request, &prepared_send.options, token)
             .await
             .map_err(|error| ExecutionError::Send { kind: error.kind() })?;
         Ok(ExecutionRecord {
             id: id.to_owned(),
-            name: prepared.request.name.clone(),
-            request: prepared.request,
+            name: prepared_send.request.name.clone(),
+            request: prepared_send.request,
             response,
         })
     }

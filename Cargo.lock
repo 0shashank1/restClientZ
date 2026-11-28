@@ -1613,10 +1613,15 @@ name = "restclient-lsp"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "async-trait",
  "restclient-core",
+ "restclient-http",
  "restclient-syntax",
+ "serde",
  "serde_json",
+ "thiserror",
  "tokio",
+ "tokio-util",
  "tower-lsp-server",
  "tracing",
  "tracing-subscriber",

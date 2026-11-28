@@ -5,9 +5,10 @@
 //! block the LSP message loop. Environment values are secrets, so [`Settings`]
 //! has a hand-written `Debug` implementation that masks every value.
 
-use std::{collections::BTreeMap, fmt, path::PathBuf, sync::Arc};
+use std::{collections::BTreeMap, fmt, path::PathBuf, sync::Arc, time::Duration};
 
 use restclient_core::{Environment, EnvironmentSet, UnresolvedPolicy, DEFAULT_MAX_RESPONSES, MASK};
+use restclient_http::{ProxyConfig, SendOptions};
 use serde::{de::Error as _, Deserialize, Deserializer};
 use serde_json::Value;
 use thiserror::Error;
@@ -18,7 +19,7 @@ use tower_lsp_server::{
 };
 
 /// Name of the shared environment in `restclient-core`.
-const SHARED: &str = "$shared";
+pub(crate) const SHARED: &str = "$shared";
 
 /// How an unanswered request is presented to the user.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Deserialize)]
@@ -172,6 +173,29 @@ impl Settings {
         }
         set
     }
+
+    /// Maps settings into the executor's send options.
+    #[must_use]
+    pub fn send_options(&self) -> SendOptions {
+        let mut options = SendOptions::default()
+            .with_follow_redirects(self.follow_redirect)
+            .with_timeout(Duration::from_millis(self.timeout_ms))
+            .with_cookies(self.remember_cookies)
+            .with_reject_unauthorized(self.reject_unauthorized);
+        if let Some(limit) = self.max_body_bytes {
+            options = options.with_max_body_bytes(limit);
+        }
+        for (name, value) in &self.default_headers {
+            options = options.with_default_header(name.clone(), value.clone());
+        }
+        if let Some(url) = &self.proxy {
+            options = options.with_proxy(Some(ProxyConfig::All {
+                url: url.clone(),
+                exclude_hosts: self.exclude_hosts_for_proxy.clone(),
+            }));
+        }
+        options
+    }
 }
 
 fn environment(name: &str, variables: &BTreeMap<String, String>) -> Environment {
@@ -239,7 +263,7 @@ where
         .collect())
 }
 
-fn scalar_string(value: Value) -> String {
+pub(crate) fn scalar_string(value: Value) -> String {
     match value {
         Value::String(text) => text,
         Value::Number(number) => number.to_string(),
@@ -274,6 +298,12 @@ pub fn settings_from_value(value: &Value) -> Result<Settings, SettingsError> {
         return Ok(Settings::default());
     };
     serde_json::from_value(section.clone()).map_err(|error| SettingsError::Parse(error.to_string()))
+}
+
+/// Whether a value contains a recognisable `restclient` settings section.
+#[must_use]
+pub fn has_settings(value: &Value) -> bool {
+    select_section(value).is_some()
 }
 
 fn select_section(value: &Value) -> Option<&Value> {
@@ -337,6 +367,20 @@ pub async fn fetch_settings(client: &Client) -> Result<Settings, SettingsError> 
     settings_from_value(values.first().unwrap_or(&Value::Null))
 }
 
+/// Spawns a settings fetch without blocking the caller.
+///
+/// Failures keep the previous settings and log a value-free warning.
+pub fn spawn_refresh(client: Client, store: SettingsStore) {
+    tokio::spawn(async move {
+        match fetch_settings(&client).await {
+            Ok(settings) => store.replace(settings).await,
+            Err(error) => tracing::warn!(
+                "could not refresh restclient settings; keeping previous values: {error}"
+            ),
+        }
+    });
+}
+
 /// Shared, asynchronously readable settings and derived environment set.
 #[derive(Clone, Debug)]
 pub struct SettingsStore {
@@ -348,6 +392,7 @@ struct State {
     settings: Settings,
     environments: EnvironmentSet,
     workspace_root: Option<PathBuf>,
+    configuration_supported: bool,
 }
 
 impl Default for SettingsStore {
@@ -383,6 +428,16 @@ impl SettingsStore {
     /// Records the workspace root without touching settings.
     pub async fn set_workspace_root(&self, root: Option<PathBuf>) {
         self.inner.write().await.workspace_root = root;
+    }
+
+    /// Whether the client advertised `workspace/configuration` support.
+    pub async fn supports_configuration(&self) -> bool {
+        self.inner.read().await.configuration_supported
+    }
+
+    /// Records the client's `workspace/configuration` capability.
+    pub async fn set_configuration_supported(&self, supported: bool) {
+        self.inner.write().await.configuration_supported = supported;
     }
 
     /// Replaces the settings and rebuilds environments off the read path.

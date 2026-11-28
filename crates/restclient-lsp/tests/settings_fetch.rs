@@ -4,9 +4,21 @@
 
 mod common;
 
+use restclient_lsp::SettingsStore;
 use serde_json::{json, Value};
 
 use common::Transcript;
+
+async fn wait_for_timeout(store: &SettingsStore, expected: u64) -> restclient_lsp::Settings {
+    for _ in 0..100 {
+        let settings = store.settings().await;
+        if settings.timeout_ms == expected {
+            return settings;
+        }
+        tokio::task::yield_now().await;
+    }
+    panic!("settings did not refresh to {expected} ms");
+}
 
 #[tokio::test]
 async fn configuration_fetch_does_not_block_the_message_loop() {
@@ -59,6 +71,71 @@ async fn clients_without_configuration_support_are_never_queried() {
     transcript.request(2, "shutdown", Value::Null).await;
     let response = transcript.recv().await;
     assert_eq!(response["id"], 2);
+    transcript.notify("exit", json!({})).await;
+    transcript.finish().await;
+}
+
+#[tokio::test]
+async fn did_change_configuration_refreshes_off_the_message_loop() {
+    let mut transcript = Transcript::start();
+    transcript.handshake().await;
+    transcript
+        .notify(
+            "workspace/didChangeConfiguration",
+            json!({
+                "settings": {
+                    "restclient": {
+                        "timeoutMs": 4321,
+                        "environments": {"dev": {"host": "http://dev.test"}},
+                        "activeEnvironment": "dev"
+                    }
+                }
+            }),
+        )
+        .await;
+
+    // The refresh is spawned, so a normal request must be answered before the
+    // new settings are necessarily published.
+    transcript.request(2, "shutdown", Value::Null).await;
+    assert_eq!(transcript.recv().await["id"], 2);
+
+    let settings = wait_for_timeout(transcript.settings(), 4321).await;
+    assert_eq!(
+        settings.environment_set().lookup("host"),
+        Some("http://dev.test")
+    );
+    transcript.notify("exit", json!({})).await;
+    transcript.finish().await;
+}
+
+#[tokio::test]
+async fn unknown_did_change_configuration_refetches_from_the_client() {
+    let mut transcript = Transcript::start();
+    transcript
+        .handshake_with_capabilities(json!({"workspace": {"configuration": true}}))
+        .await;
+
+    // Initialization and the notification each spawn a capability-gated
+    // fetch; both must be answered before the settings store can settle.
+    let first = transcript.recv().await;
+    assert_eq!(first["method"], "workspace/configuration");
+    assert_eq!(first["params"]["items"][0]["section"], "restclient");
+
+    transcript
+        .notify("workspace/didChangeConfiguration", json!({"settings": {}}))
+        .await;
+    let second = transcript.recv().await;
+    assert_eq!(second["method"], "workspace/configuration");
+    assert_eq!(second["params"]["items"][0]["section"], "restclient");
+
+    for id in [first["id"].clone(), second["id"].clone()] {
+        transcript.respond(id, json!([{"timeoutMs": 9876}])).await;
+    }
+
+    let settings = wait_for_timeout(transcript.settings(), 9876).await;
+    assert_eq!(settings.timeout_ms, 9876);
+    transcript.request(2, "shutdown", Value::Null).await;
+    assert_eq!(transcript.recv().await["id"], 2);
     transcript.notify("exit", json!({})).await;
     transcript.finish().await;
 }

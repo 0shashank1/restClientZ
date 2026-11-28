@@ -5,19 +5,22 @@
 
 use std::sync::Arc;
 
+use restclient_http::{RequestPreparer, ReqwestTransport, SharedTransport};
+use restclient_syntax::parse_document;
 use tower_lsp_server::{
     jsonrpc::Result,
     ls_types::{
-        DidChangeTextDocumentParams, DidCloseTextDocumentParams, DidOpenTextDocumentParams,
-        DocumentSymbolParams, DocumentSymbolResponse, FoldingRange, FoldingRangeParams,
-        InitializeParams, InitializeResult, ServerInfo,
+        DidChangeConfigurationParams, DidChangeTextDocumentParams, DidCloseTextDocumentParams,
+        DidOpenTextDocumentParams, DocumentSymbolParams, DocumentSymbolResponse, FoldingRange,
+        FoldingRangeParams, InitializeParams, InitializeResult, ServerInfo,
     },
     Client, LanguageServer,
 };
 
 use crate::{
-    base_capabilities, document_symbols, fetch_settings, folding_ranges, supports_configuration,
-    workspace_root, Diagnostics, DocumentStore, SettingsStore,
+    base_capabilities, document_symbols, folding_ranges, has_settings, resolver_for,
+    settings_from_value, spawn_refresh, supports_configuration, workspace_root, Diagnostics,
+    DocumentSnapshot, DocumentStore, ExecutionService, SettingsStore, DEFAULT_MAX_RECORDS,
 };
 
 /// The language server backend.
@@ -27,12 +30,19 @@ pub struct Backend {
     diagnostics: Diagnostics,
     client: Client,
     settings: SettingsStore,
+    execution: ExecutionService,
 }
 
 impl Backend {
-    /// Creates a backend bound to the given protocol client.
+    /// Creates a backend bound to the given protocol client with the native transport.
     #[must_use]
     pub fn new(client: Client) -> Self {
+        Self::with_transport(client, Arc::new(ReqwestTransport::new()))
+    }
+
+    /// Creates a backend with an injected transport for transcript tests.
+    #[must_use]
+    pub fn with_transport(client: Client, transport: SharedTransport) -> Self {
         let documents = Arc::new(DocumentStore::new());
         let diagnostics = Diagnostics::spawn(client.clone(), Arc::clone(&documents));
         Self {
@@ -40,6 +50,7 @@ impl Backend {
             diagnostics,
             client,
             settings: SettingsStore::new(),
+            execution: ExecutionService::new(transport, DEFAULT_MAX_RECORDS),
         }
     }
 
@@ -54,6 +65,23 @@ impl Backend {
     pub fn settings(&self) -> &SettingsStore {
         &self.settings
     }
+
+    /// Returns the execution service used by command handlers.
+    #[must_use]
+    pub fn execution(&self) -> &ExecutionService {
+        &self.execution
+    }
+
+    /// Builds a preparer for one document snapshot with current settings.
+    #[must_use]
+    pub async fn preparer_for(&self, snapshot: &DocumentSnapshot) -> RequestPreparer {
+        let settings = self.settings.settings().await;
+        let root = self.settings.workspace_root().await;
+        let document = parse_document(snapshot.text());
+        let resolver = resolver_for(&document, &settings, root.as_deref());
+        RequestPreparer::new(root.unwrap_or_default(), resolver)
+            .with_options(settings.send_options())
+    }
 }
 
 #[allow(clippy::unused_async_trait_impl)] // LanguageServer requires async methods even when trivial
@@ -63,17 +91,12 @@ impl LanguageServer for Backend {
         self.settings
             .set_workspace_root(workspace_root(&params))
             .await;
-        if supports_configuration(&params) {
-            let client = self.client.clone();
-            let settings = self.settings.clone();
-            tokio::spawn(async move {
-                match fetch_settings(&client).await {
-                    Ok(loaded) => settings.replace(loaded).await,
-                    Err(error) => tracing::warn!(
-                        "could not load restclient settings; using defaults: {error}"
-                    ),
-                }
-            });
+        let supports_configuration = supports_configuration(&params);
+        self.settings
+            .set_configuration_supported(supports_configuration)
+            .await;
+        if supports_configuration {
+            spawn_refresh(self.client.clone(), self.settings.clone());
         }
         Ok(InitializeResult {
             capabilities: base_capabilities(),
@@ -103,6 +126,20 @@ impl LanguageServer for Backend {
         let uri = params.text_document.uri.clone();
         let _ = self.documents.close(&params);
         self.diagnostics.closed(uri);
+    }
+
+    async fn did_change_configuration(&self, params: DidChangeConfigurationParams) {
+        if has_settings(&params.settings) {
+            match settings_from_value(&params.settings) {
+                Ok(settings) => {
+                    let store = self.settings.clone();
+                    tokio::spawn(async move { store.replace(settings).await });
+                }
+                Err(error) => tracing::warn!("ignoring invalid restclient settings: {error}"),
+            }
+        } else if self.settings.supports_configuration().await {
+            spawn_refresh(self.client.clone(), self.settings.clone());
+        }
     }
 
     async fn document_symbol(

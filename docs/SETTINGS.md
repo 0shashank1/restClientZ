@@ -2,7 +2,7 @@
 
 Every user-visible setting, where it lives, and its default.
 
-> **Status:** This documents the settings **specified** in `prompt.md` §5.4, §5.5, §6 and §8. The language server is milestone **M5+** and the HTTP executor is **M4**; the M0 scaffold does not yet read these settings. Defaults come from the design spec; entries marked *not specified* have no default in the spec and will be fixed when the owning milestone lands.
+> **Status:** This documents the settings **specified** in `prompt.md` §5.4, §5.5, §6 and §8. The M6 language server now reads request-execution and environment settings; response presentation, certificates, history and host confirmation remain milestone-gated. Defaults come from the design spec; entries marked *not specified* have no default in the spec and will be fixed when the owning milestone lands.
 
 ---
 

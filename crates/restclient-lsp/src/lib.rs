@@ -15,6 +15,7 @@ mod execution;
 mod folding;
 mod logging;
 mod position;
+mod runtime;
 mod server;
 mod settings;
 mod symbols;
@@ -28,10 +29,13 @@ pub use position::{
     byte_span_to_lsp_range, byte_to_lsp_position, from_lsp_position, lsp_range_to_byte_span,
     to_lsp_position,
 };
+pub use runtime::{
+    load_workspace_environment, resolver_for, NativeSystemProvider, WorkspaceEnvironment,
+};
 pub use server::Backend;
 pub use settings::{
-    fetch_settings, settings_from_value, supports_configuration, workspace_root, Presentation,
-    Settings, SettingsError, SettingsStore, UnresolvedVariables,
+    fetch_settings, has_settings, settings_from_value, spawn_refresh, supports_configuration,
+    workspace_root, Presentation, Settings, SettingsError, SettingsStore, UnresolvedVariables,
 };
 pub use symbols::document_symbols;
 
