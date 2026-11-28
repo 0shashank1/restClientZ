@@ -12,6 +12,7 @@
 mod code_lens;
 mod commands;
 mod diagnostics;
+mod dispatch;
 mod documents;
 mod execution;
 mod folding;
@@ -27,6 +28,7 @@ pub use commands::{
     request_id, CANCEL, COPY_AS_CURL, M6_COMMANDS, OPEN_LAST_RESPONSE, SEND, SEND_ALL,
 };
 pub use diagnostics::{compute_diagnostics, DiagnosticEvent, Diagnostics, DEBOUNCE};
+pub use dispatch::{parse_command, select_request, CommandRequest, Selector};
 pub use documents::{DocumentSnapshot, DocumentStore};
 pub use execution::{ExecutionError, ExecutionRecord, ExecutionService, DEFAULT_MAX_RECORDS};
 pub use folding::folding_ranges;

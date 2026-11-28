@@ -176,8 +176,9 @@ Gate: send from code lens opens .httpresp; message/terminal fallback verified; c
 - [x] M6-T4 Code lens and command capabilities.
   - Acceptance: `codeLensProvider { resolveProvider: false }` and `executeCommandProvider` with the M6 command ids; one lens per request for Send, Copy as cURL, Cancel and Open Last Response, anchored on the request line with UTF-16 ranges; unit + transcript tests.
   - Evidence: `commands.rs` defines the five advertised ids and deterministic cancel ids; `code_lens.rs` emits four value-free lenses per request from `LineIndex` ranges (D-060). 4 unit tests plus `tests/code_lens.rs` and updated `tests/initialize.rs` pass; full check/fmt/clippy/tests/deny/audit green.
-- [ ] M6-T5 `workspace/executeCommand` dispatch.
+- [x] M6-T5 `workspace/executeCommand` dispatch.
   - Acceptance: `restclient.send {uri,requestIndex|line}`, `sendAll`, `cancel`, `copyAsCurl`, `openLastResponse` dispatch to the execution service; invalid params and unknown commands return JSON-RPC errors; copy-as-cURL reuses `restclient-http::to_curl` with redaction; transcript tests. Switch-environment/clear-cookies/clear-history commands are deferred to M8.
+  - Evidence: `dispatch.rs` parses the five lens argument shapes into typed commands with fixed `-32601`/`-32602` errors; `Backend::execute_command` spawns sends off-loop through `ExecutionService`, returns redacted cURL via `to_curl`, and reports cached responses without values (D-061). 5 unit tests plus 5 `tests/execute_command.rs` transcripts pass; full check/fmt/clippy/tests/deny/audit green.
 - [ ] M6-T6 `ResponsePresenter` document strategy.
   - Acceptance: trait plus `.httpresp` writer under `responseDir` with `<name-or-line>-<timestamp>` filenames and last-N rotation; status/timing/size/header/body layout from `format_httpresp`; redacted output; `window/showDocument` (external false, takeFocus true) per D-008; unit tests for layout, rotation and no secret leakage.
 - [ ] M6-T7 Progress, final summary and message fallback.

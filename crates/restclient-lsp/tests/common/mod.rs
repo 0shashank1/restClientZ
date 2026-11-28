@@ -13,7 +13,8 @@
 
 use std::time::Duration;
 
-use restclient_lsp::{Backend, SettingsStore};
+use restclient_http::SharedTransport;
+use restclient_lsp::{Backend, ExecutionService, SettingsStore};
 use serde_json::{json, Value};
 use tokio::{
     io::{split, AsyncReadExt, AsyncWriteExt, DuplexStream},
@@ -28,24 +29,43 @@ pub struct Transcript {
     client_write: tokio::io::WriteHalf<DuplexStream>,
     task: JoinHandle<()>,
     settings: SettingsStore,
+    execution: ExecutionService,
 }
 
 impl Transcript {
     /// Starts a server with the production `Backend`.
     #[must_use]
     pub fn start() -> Self {
+        Self::start_inner(None)
+    }
+
+    /// Starts a server with an injected transport; no network is used.
+    #[must_use]
+    pub fn start_with_transport(transport: SharedTransport) -> Self {
+        Self::start_inner(Some(transport))
+    }
+
+    fn start_inner(transport: Option<SharedTransport>) -> Self {
         let (client_io, server_io) = tokio::io::duplex(64 * 1024);
         let (server_read, server_write) = split(server_io);
         let (client_read, client_write) = split(client_io);
         let (settings_tx, settings_rx) = std::sync::mpsc::sync_channel(1);
+        let (execution_tx, execution_rx) = std::sync::mpsc::sync_channel(1);
         let (service, socket) = LspService::new(move |client| {
-            let backend = Backend::new(client);
+            let backend = match transport {
+                Some(transport) => Backend::with_transport(client, transport),
+                None => Backend::new(client),
+            };
             settings_tx
                 .send(backend.settings().clone())
                 .expect("publish settings store");
+            execution_tx
+                .send(backend.execution().clone())
+                .expect("publish execution service");
             backend
         });
         let settings = settings_rx.recv().expect("receive settings store");
+        let execution = execution_rx.recv().expect("receive execution service");
         let server = Server::new(server_read, server_write, socket);
         let task = tokio::spawn(async move { server.serve(service).await });
         Self {
@@ -53,6 +73,7 @@ impl Transcript {
             client_write,
             task,
             settings,
+            execution,
         }
     }
 
@@ -60,6 +81,12 @@ impl Transcript {
     #[must_use]
     pub const fn settings(&self) -> &SettingsStore {
         &self.settings
+    }
+
+    /// Returns the server's live execution service for assertions.
+    #[must_use]
+    pub const fn execution(&self) -> &ExecutionService {
+        &self.execution
     }
 
     /// Performs the initialize/initialized handshake and returns its response.
