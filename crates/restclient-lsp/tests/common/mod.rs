@@ -13,7 +13,10 @@
 
 use std::{sync::Arc, time::Duration};
 
-use restclient_http::SharedTransport;
+use async_trait::async_trait;
+use restclient_http::{
+    PreparedRequest, RawResponse, SendError, SendOptions, SharedTransport, Transport,
+};
 use restclient_lsp::{Backend, ExecutionService, ResponsePresenter, SettingsStore};
 use serde_json::{json, Value};
 use tokio::{
@@ -21,6 +24,7 @@ use tokio::{
     task::JoinHandle,
     time::timeout,
 };
+use tokio_util::sync::CancellationToken;
 use tower_lsp_server::{LspService, Server};
 
 /// Drives one real LSP server over an in-memory stdio-like transport.
@@ -251,5 +255,25 @@ impl Transcript {
             .await
             .expect("server exits after EOF")
             .expect("server task does not panic");
+    }
+}
+
+/// A transport that waits indefinitely until its cancellation token fires.
+pub struct SlowTransport;
+
+#[async_trait]
+impl Transport for SlowTransport {
+    async fn send(
+        &self,
+        _request: &PreparedRequest,
+        _options: &SendOptions,
+        cancel: CancellationToken,
+    ) -> Result<RawResponse, SendError> {
+        loop {
+            tokio::select! {
+                () = cancel.cancelled() => return Err(SendError::Cancelled),
+                () = tokio::time::sleep(Duration::from_secs(30)) => {}
+            }
+        }
     }
 }

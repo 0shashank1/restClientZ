@@ -11,11 +11,12 @@ use std::{
 
 use restclient_http::{MockTransport, RawResponse};
 use restclient_lsp::{
-    request_id, ExecutionRecord, PresentError, Presentation, ResponsePresenter, Settings, SEND,
+    request_id, ExecutionRecord, PresentError, Presentation, ResponsePresenter, Settings, CANCEL,
+    SEND,
 };
 use serde_json::{json, Value};
 
-use common::Transcript;
+use common::{SlowTransport, Transcript};
 
 const DOCUMENT_URI: &str = "file:///tmp/progress.http";
 const RESPONSE_PATH: &str = "/tmp/restclient-progress.httpresp";
@@ -180,6 +181,102 @@ async fn send_reports_progress_and_a_redacted_final_message() {
 
     transcript.request(3, "shutdown", Value::Null).await;
     assert_eq!(transcript.recv_response(3).await["id"], 3);
+    transcript.notify("exit", json!({})).await;
+    transcript.finish().await;
+}
+
+#[tokio::test]
+async fn cancel_ends_progress_and_keeps_the_loop_responsive() {
+    let mut transcript = Transcript::start_with_transport(Arc::new(SlowTransport));
+    transcript
+        .handshake_with_capabilities(json!({"window": {"workDoneProgress": true}}))
+        .await;
+    open_document(&mut transcript).await;
+
+    transcript
+        .request(
+            2,
+            "workspace/executeCommand",
+            json!({
+                "command": SEND,
+                "arguments": [{"uri": DOCUMENT_URI, "requestIndex": 0}]
+            }),
+        )
+        .await;
+    let (answer, mut events) = transcript.recv_response_with_events(2).await;
+    let id = request_id(DOCUMENT_URI, 0);
+    assert_eq!(answer["result"]["queued"], 1);
+    // The spawned send waits for the client to answer progress/create.
+    if !events
+        .iter()
+        .any(|event| event["method"] == "window/workDoneProgress/create")
+    {
+        events.extend(
+            transcript
+                .recv_until(|event| event["method"] == "window/workDoneProgress/create")
+                .await,
+        );
+    }
+    wait_for(|| transcript.execution().is_running(&id)).await;
+
+    // A different request must still be answered while the send is in flight.
+    transcript
+        .request(
+            3,
+            "textDocument/documentSymbol",
+            json!({"textDocument": {"uri": DOCUMENT_URI}}),
+        )
+        .await;
+    let (symbols, symbol_events) = transcript.recv_response_with_events(3).await;
+    events.extend(symbol_events);
+    assert_eq!(symbols["id"], 3);
+    assert!(symbols["result"].is_array());
+    assert!(transcript.execution().is_running(&id));
+
+    transcript
+        .request(
+            4,
+            "workspace/executeCommand",
+            json!({"command": CANCEL, "arguments": [{"id": id}]}),
+        )
+        .await;
+    let (answer, cancel_events) = transcript.recv_response_with_events(4).await;
+    assert_eq!(answer["result"], json!({"id": id, "cancelled": true}));
+    events.extend(cancel_events);
+    if !events
+        .iter()
+        .any(|event| event["method"] == "window/showMessage")
+    {
+        events.extend(
+            transcript
+                .recv_until(|event| event["method"] == "window/showMessage")
+                .await,
+        );
+    }
+    wait_for(|| !transcript.execution().is_running(&id)).await;
+
+    let create = events
+        .iter()
+        .find(|event| event["method"] == "window/workDoneProgress/create")
+        .expect("progress create request");
+    assert_eq!(create["params"]["token"], id);
+    let progress = progress_events(&events);
+    assert_eq!(progress.len(), 2);
+    assert_eq!(progress[0]["params"]["value"]["kind"], "begin");
+    assert_eq!(progress[1]["params"]["value"]["kind"], "end");
+    assert_eq!(progress[1]["params"]["value"]["message"], "cancelled");
+    assert_eq!(progress[1]["params"]["token"], id);
+    let summary = events
+        .iter()
+        .find(|event| event["method"] == "window/showMessage")
+        .expect("cancellation summary");
+    assert_eq!(summary["params"]["type"], 3);
+    assert_eq!(summary["params"]["message"], "request cancelled");
+    let wire = events.iter().map(Value::to_string).collect::<String>();
+    assert!(!wire.contains("top-secret"));
+
+    transcript.request(5, "shutdown", Value::Null).await;
+    assert_eq!(transcript.recv_response(5).await["id"], 5);
     transcript.notify("exit", json!({})).await;
     transcript.finish().await;
 }

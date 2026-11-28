@@ -4,17 +4,13 @@
 
 mod common;
 
-use std::{sync::Arc, time::Duration};
+use std::sync::Arc;
 
-use async_trait::async_trait;
-use restclient_http::{
-    MockTransport, PreparedRequest, RawResponse, SendError, SendOptions, Transport,
-};
+use restclient_http::{MockTransport, RawResponse};
 use restclient_lsp::{request_id, CANCEL, COPY_AS_CURL, OPEN_LAST_RESPONSE, SEND, SEND_ALL};
 use serde_json::{json, Value};
-use tokio_util::sync::CancellationToken;
 
-use common::Transcript;
+use common::{SlowTransport, Transcript};
 
 const DOCUMENT_URI: &str = "file:///tmp/execute-command.http";
 
@@ -252,26 +248,6 @@ async fn invalid_arguments_unknown_commands_and_cancel_errors_are_value_free() {
     assert_eq!(transcript.recv_response(5).await["id"], 5);
     transcript.notify("exit", json!({})).await;
     transcript.finish().await;
-}
-
-#[derive(Debug)]
-struct SlowTransport;
-
-#[async_trait]
-impl Transport for SlowTransport {
-    async fn send(
-        &self,
-        _request: &PreparedRequest,
-        _options: &SendOptions,
-        cancel: CancellationToken,
-    ) -> Result<RawResponse, SendError> {
-        loop {
-            tokio::select! {
-                () = cancel.cancelled() => return Err(SendError::Cancelled),
-                () = tokio::time::sleep(Duration::from_secs(30)) => {}
-            }
-        }
-    }
 }
 
 #[tokio::test]

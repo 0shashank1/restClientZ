@@ -12,7 +12,7 @@ use std::{
     },
 };
 
-use restclient_http::{to_curl, RequestPreparer, ReqwestTransport, SharedTransport};
+use restclient_http::{to_curl, RequestPreparer, ReqwestTransport, SendErrorKind, SharedTransport};
 use restclient_syntax::{parse_document, RequestBlock};
 use serde_json::{json, Value};
 use tower_lsp_server::{
@@ -145,6 +145,16 @@ impl Backend {
                             summary_type(&record),
                             summary_message(&record, path.as_deref()),
                         )
+                        .await;
+                }
+                Err(ExecutionError::Send {
+                    kind: SendErrorKind::Cancelled,
+                }) => {
+                    if let Some(progress) = progress {
+                        progress.finish_with_message("cancelled").await;
+                    }
+                    client
+                        .show_message(MessageType::INFO, "request cancelled")
                         .await;
                 }
                 Err(error) => {
