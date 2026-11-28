@@ -7,10 +7,14 @@
 // `zed::register_extension!` generates undocumented WASM export functions.
 #![allow(missing_docs)]
 
+use std::fs;
+
 use zed::settings::LspSettings;
 use zed_extension_api as zed;
 
-// T1/T2 pure helpers; M7-T3/T4 will wire them into the extension hooks.
+mod resolve;
+
+// T1/T2 pure helpers; M7-T4 will wire them into download verification.
 #[cfg(test)]
 mod checksum;
 #[cfg(test)]
@@ -18,6 +22,26 @@ mod platform;
 
 /// Zed extension implementation for REST Client.
 struct RestClientExtension;
+
+impl RestClientExtension {
+    /// Finds a cached install that passed SHA-256 verification in M7-T4.
+    fn cached_install(os: zed::Os) -> Option<String> {
+        let entries = fs::read_dir(".").ok()?;
+        let names: Vec<String> = entries
+            .flatten()
+            .filter_map(|entry| entry.file_name().to_str().map(str::to_owned))
+            .collect();
+        let version_dir = resolve::newest_cached_dir(names.iter().map(String::as_str))?;
+        let binary = resolve::binary_path(version_dir, os);
+        let marker = resolve::marker_path(version_dir);
+        let is_file = |path: &str| fs::metadata(path).is_ok_and(|stat| stat.is_file());
+        if is_file(&binary) && is_file(&marker) {
+            Some(binary)
+        } else {
+            None
+        }
+    }
+}
 
 impl zed::Extension for RestClientExtension {
     fn new() -> Self {
@@ -29,26 +53,24 @@ impl zed::Extension for RestClientExtension {
         language_server_id: &zed::LanguageServerId,
         worktree: &zed::Worktree,
     ) -> zed::Result<zed::Command> {
-        // M7 will add cached downloads and checksum verification. For now the
-        // user can point at a binary via settings or install it on PATH.
-        let settings = LspSettings::for_worktree(language_server_id.as_ref(), worktree)?;
-        if let Some(path) = settings.binary.and_then(|binary| binary.path) {
-            return Ok(zed::Command {
-                command: path,
-                args: Vec::new(),
-                env: Vec::new(),
-            });
-        }
-        if let Some(path) = worktree.which("restclient-lsp") {
-            return Ok(zed::Command {
-                command: path,
-                args: Vec::new(),
-                env: Vec::new(),
-            });
-        }
-        Err("restclient-lsp not found: install it on PATH or set \
-             lsp.restclient-lsp.settings.binary.path"
-            .into())
+        let settings = LspSettings::for_worktree(resolve::SERVER_NAME, worktree)?;
+        let setting_path = settings.binary.and_then(|binary| binary.path);
+        let path_path = worktree.which(resolve::SERVER_NAME);
+        let cached_path = Self::cached_install(zed::current_platform().0);
+
+        let resolution = resolve::select_resolution(setting_path, path_path, cached_path);
+        let status = match &resolution {
+            Some(_) => zed::LanguageServerInstallationStatus::None,
+            None => zed::LanguageServerInstallationStatus::Failed(resolve::NOT_FOUND_STATUS.into()),
+        };
+        zed::set_language_server_installation_status(language_server_id, &status);
+
+        let resolution = resolution.ok_or(resolve::NOT_FOUND_STATUS)?;
+        Ok(zed::Command {
+            command: resolution.path,
+            args: Vec::new(),
+            env: Vec::new(),
+        })
     }
 }
 
