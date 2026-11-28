@@ -28,6 +28,8 @@ pub enum SendErrorKind {
     Proxy,
     /// A generic local I/O error.
     Io,
+    /// A Digest challenge could not be answered.
+    Auth,
 }
 
 /// Errors produced while preparing, sending or reading a request.
@@ -121,6 +123,13 @@ pub enum SendError {
         /// Underlying diagnostic.
         message: String,
     },
+
+    /// A Digest challenge could not be parsed or answered.
+    #[error("Digest authentication failed: {reason}")]
+    Auth {
+        /// Fixed, value-free reason.
+        reason: &'static str,
+    },
 }
 
 impl SendError {
@@ -139,6 +148,7 @@ impl SendError {
             Self::InvalidHeader { .. } => SendErrorKind::InvalidHeader,
             Self::Proxy { .. } => SendErrorKind::Proxy,
             Self::Io { .. } => SendErrorKind::Io,
+            Self::Auth { .. } => SendErrorKind::Auth,
         }
     }
 }
@@ -215,6 +225,12 @@ mod tests {
                     message: "bad".to_owned(),
                 },
                 SendErrorKind::Io,
+            ),
+            (
+                SendError::Auth {
+                    reason: "unsupported challenge",
+                },
+                SendErrorKind::Auth,
             ),
         ];
         for (error, kind) in errors {

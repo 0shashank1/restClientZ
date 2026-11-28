@@ -5,6 +5,8 @@ use std::{fmt, time::Duration};
 
 use restclient_core::redact_header_value;
 
+use crate::digest::DigestCredentials;
+
 /// A single HTTP header, preserving the name's original casing.
 #[derive(Clone, PartialEq, Eq, Hash)]
 pub struct Header {
@@ -67,6 +69,8 @@ pub struct PreparedRequest {
     pub headers: Vec<Header>,
     /// Encoded request body; empty for bodyless requests.
     pub body: Vec<u8>,
+    /// Out-of-band digest credentials; never serialized as a header.
+    pub(crate) digest_auth: Option<DigestCredentials>,
 }
 
 impl PreparedRequest {
@@ -79,6 +83,7 @@ impl PreparedRequest {
             url: url.into(),
             headers: Vec::new(),
             body: Vec::new(),
+            digest_auth: None,
         }
     }
 
@@ -109,6 +114,13 @@ impl PreparedRequest {
         self
     }
 
+    /// Attaches out-of-band digest credentials for the native transport.
+    #[must_use]
+    pub(crate) fn with_digest_auth(mut self, credentials: DigestCredentials) -> Self {
+        self.digest_auth = Some(credentials);
+        self
+    }
+
     /// Finds a header by name, case-insensitively.
     #[must_use]
     pub fn header(&self, name: &str) -> Option<&str> {
@@ -133,6 +145,7 @@ impl PreparedRequest {
             url: self.url.clone(),
             headers: self.headers.iter().map(Header::redacted).collect(),
             body: self.body.clone(),
+            digest_auth: None,
         }
     }
 }
@@ -146,6 +159,7 @@ impl fmt::Debug for PreparedRequest {
             .field("url", &self.url)
             .field("headers", &self.redacted().headers)
             .field("body_len", &self.body.len())
+            .field("digest_auth", &self.digest_auth.as_ref().map(|_| "***"))
             .finish_non_exhaustive()
     }
 }

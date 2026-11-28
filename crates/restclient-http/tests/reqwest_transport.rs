@@ -11,7 +11,7 @@ use restclient_http::{
 use restclient_syntax::parse_document;
 use tokio_util::sync::CancellationToken;
 use wiremock::{
-    matchers::{body_string, header, method, path},
+    matchers::{body_string, header, header_regex, method, path},
     Mock, MockServer, ResponseTemplate,
 };
 
@@ -94,6 +94,64 @@ async fn graphql_request_is_sent_as_json() {
         .await
         .expect("response");
     assert_eq!(response.body_text(), "ok");
+    server.verify().await;
+}
+
+#[tokio::test]
+#[allow(clippy::expect_used, clippy::panic)]
+async fn digest_challenge_is_retried_without_leaking_password() {
+    let server = MockServer::start().await;
+    let challenge =
+        "Digest realm=\"testrealm@host\", nonce=\"abc123\", qop=\"auth\", algorithm=MD5";
+    Mock::given(method("GET"))
+        .and(path("/digest"))
+        .respond_with(
+            ResponseTemplate::new(401)
+                .insert_header("WWW-Authenticate", challenge)
+                .set_body_string("unauthorized"),
+        )
+        .with_priority(2)
+        .expect(1)
+        .mount(&server)
+        .await;
+    Mock::given(method("GET"))
+        .and(path("/digest"))
+        .and(header_regex(
+            "authorization",
+            r#"^Digest .*username=\"Mufasa\".*response=\"[0-9a-f]{32}\".*"#,
+        ))
+        .respond_with(ResponseTemplate::new(200).set_body_string("authorized"))
+        .with_priority(1)
+        .expect(1)
+        .mount(&server)
+        .await;
+
+    let source = format!(
+        "GET {}/digest\nAuthorization: Digest Mufasa:Circle Of Life\n",
+        server.uri()
+    );
+    let document = parse_document(&source);
+    let preparer = RequestPreparer::new(
+        PathBuf::from("/workspace"),
+        Resolver::from_document(&document, EnvironmentSet::new()),
+    );
+    let ready = preparer
+        .prepare(document.requests().next().expect("request"))
+        .expect("prepare digest");
+    assert_eq!(ready.request.header("authorization"), None);
+    assert!(!format!("{:?}", ready.request).contains("Circle Of Life"));
+
+    let transport = restclient_http::ReqwestTransport::new();
+    let response = send(&transport, &ready.request, &ready.options)
+        .await
+        .expect("response");
+    assert_eq!(response.status, 200);
+    assert_eq!(response.body_text(), "authorized");
+
+    let received = server.received_requests().await.expect("received requests");
+    assert_eq!(received.len(), 2);
+    let serialized = format!("{received:?}");
+    assert!(!serialized.contains("Circle Of Life"));
     server.verify().await;
 }
 

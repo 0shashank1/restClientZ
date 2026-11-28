@@ -10,6 +10,7 @@
 
 mod cookie;
 mod curl;
+mod digest;
 mod error;
 mod model;
 mod prepare;

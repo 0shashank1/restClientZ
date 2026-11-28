@@ -205,7 +205,7 @@ Values from `$processEnv` / `$dotenv`, and any variable whose name matches `(?i)
 |---|---|---|
 | Basic | P0 | `Authorization: Basic user:pass` is auto base64-encoded. `Basic user pass` is also accepted. |
 | Bearer | P0 | Pass-through: `Authorization: Bearer <token>`. |
-| Digest | P1 | Challenge/response flow. |
+| Digest | P1 | `Authorization: Digest user:pass` or `Digest user pass` triggers one RFC 2617/7616 MD5 challenge/response retry (`MD5`/`MD5-sess`, `qop=auth`, `opaque`). Credentials stay out of headers, logs and history. |
 | AWS Signature v4 | P1 | `Authorization: AWS <access> <secret> [token:..] [region:..] [service:..]`. |
 | Client TLS certificates | P1 | Per-host PEM/PFX via `certificates` setting. |
 | Custom CA bundle | P1 | Extra CA files via settings. |

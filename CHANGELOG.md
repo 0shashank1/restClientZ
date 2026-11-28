@@ -157,6 +157,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - GraphQL requests with `X-Request-Type: GraphQL` now validate the documented JSON `query`/`variables` envelope, add `Content-Type: application/json` when absent, and return fixed typed errors for malformed bodies (M9-T1, D-081).
 - Added a pure cURL importer and the `Convert cURL to request` code action. It handles methods, headers, cookies, raw/form bodies, basic credentials, quoting and line continuations, and replaces the selection with UTF-16-safe edits under a fixed title (M9-T2, D-082).
 - Added bounded persistent request history when `historyEnabled` is set. Default entries store redacted metadata, no bodies and only scheme/host targets; `allowUnredactedHistory` is an explicit default-off opt-in for raw bodies, URLs and headers. Files are atomic, capped by `maxResponses`, use `0600`/`0700` permissions on Unix, and are removed by `restclient.clearHistory` (M9-T3, D-083).
+- Added HTTP Digest authentication for `Authorization: Digest user:pass` / `Digest user pass`. A single challenge/response retry supports RFC 2617/7616 MD5 and MD5-sess with `qop=auth` and `opaque`; credentials stay out of headers, logs and history (M9-T4, D-084).
 
 ### Verified in M3
 - Clean clone of `078018c` passed check, fmt, clippy `-D warnings`, workspace tests (58 core), doc-tests, docs, root + fuzz `deny check` and `cargo audit`.

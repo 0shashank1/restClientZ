@@ -20,7 +20,7 @@ use restclient_syntax::{
 use thiserror::Error;
 use url::Url;
 
-use crate::{PreparedRequest, SendOptions};
+use crate::{digest, PreparedRequest, SendOptions};
 
 /// Characters percent-encoded in form fields. Unreserved characters
 /// (`A-Z a-z 0-9 - . _ ~`) stay literal.
@@ -295,6 +295,20 @@ impl RequestPreparer {
         }
         for header in &block.headers {
             let value = self.resolve_at(&header.value.value, header.value.span)?;
+            if header.is("authorization") {
+                match digest::parse_credentials(&value) {
+                    Ok(Some(credentials)) => {
+                        request = request.with_digest_auth(credentials);
+                        continue;
+                    }
+                    Ok(None) => {}
+                    Err(_) => {
+                        return Err(PrepareError::InvalidAuthorization(
+                            "invalid Digest credentials".to_owned(),
+                        ));
+                    }
+                }
+            }
             let value = if header.is("authorization") {
                 basic_auth(&value)?
             } else {
@@ -678,6 +692,28 @@ mod tests {
             Some("Basic dXNlcjpwYXNz")
         );
         assert_eq!(requests[2].header("authorization"), Some("Bearer token123"));
+    }
+
+    #[test]
+    fn digest_credentials_are_kept_out_of_headers_and_debug() {
+        let source = "###\nGET https://example.com/a\nAuthorization: Digest user:digest-secret\n\
+                      ###\nGET https://example.com/b\nAuthorization: Digest user digest-secret\n";
+        let document = parse_document(source);
+        let preparer = RequestPreparer::new(
+            PathBuf::from("/workspace"),
+            Resolver::from_document(&document, EnvironmentSet::new()),
+        );
+        let requests: Vec<_> = document
+            .requests()
+            .map(|block| preparer.prepare_request(block).expect("prepare"))
+            .collect();
+        assert_eq!(requests.len(), 2);
+        for request in &requests {
+            assert_eq!(request.header("authorization"), None);
+            assert!(request.digest_auth.is_some());
+            let debug = format!("{request:?}");
+            assert!(!debug.contains("digest-secret"), "debug: {debug}");
+        }
     }
 
     #[test]
