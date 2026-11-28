@@ -18,7 +18,7 @@ No clipboard API is exposed to Zed extensions. "Copy as cURL" will open a scratc
 Zed renders `window/showMessageRequest` as a modal with action buttons and no text field (`crates/ui_prompt/src/ui_prompt.rs`). Implement `@prompt` via env-provided values and CLI stdin; document the limitation.
 
 ## OQ-006 Real repository URL (needed before publishing, M7)
-`extension.toml` and `CHANGELOG.md` currently use the placeholder `https://github.com/example/restclientzed` because this repository has no remote. Replace it with the actual repository URL before publishing to the Zed extension registry.
+`extension.toml` and `CHANGELOG.md` currently use the placeholder `https://github.com/example/restclientzed` because this repository has no remote. Replace it with the actual repository URL before publishing to the Zed extension registry. M7-T4 also passes the matching placeholder `example/restclientzed` to `latest_github_release`, so automatic download cannot succeed until this is resolved; `binary.path`/PATH overrides still work.
 
 ## OQ-007 Security contact (needed before publishing)
 `docs/SECURITY.md` currently directs private reports through the repository host's vulnerability-reporting flow. Provide a dedicated security email or reporting URL if a different channel is required.

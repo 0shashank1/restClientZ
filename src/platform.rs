@@ -7,7 +7,9 @@
 
 use zed_extension_api::{Architecture, DownloadedFileType, Os};
 
-/// The exact target triples emitted by the release workflow.
+/// The exact target triples emitted by the release workflow (mirrored in T6).
+// Documentation-only contract until the workflow exists; tested below.
+#[cfg(test)]
 pub(crate) const RELEASE_TRIPLES: [&str; 8] = [
     "aarch64-apple-darwin",
     "x86_64-apple-darwin",

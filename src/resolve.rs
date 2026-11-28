@@ -13,9 +13,6 @@ pub(crate) const SERVER_NAME: &str = "restclient-lsp";
 /// Marker file placed in a cached version directory after SHA-256 verification.
 pub(crate) const VERIFIED_MARKER: &str = ".sha256-verified";
 
-/// Value-free status text: it must never contain paths or setting values.
-pub(crate) const NOT_FOUND_STATUS: &str = "restclient-lsp not found";
-
 /// Where a resolved command came from.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Source {
@@ -72,8 +69,6 @@ pub(crate) fn cached_binary_name(os: Os) -> &'static str {
 }
 
 /// Directory name used for one downloaded release version.
-// M7-T4 will use this when creating the download directory.
-#[cfg(test)]
 pub(crate) fn version_dir_name(version: &str) -> String {
     format!("{SERVER_NAME}-{version}")
 }
@@ -175,11 +170,5 @@ mod tests {
             Some("restclient-lsp-0.2.0")
         );
         assert_eq!(newest_cached_dir(["languages"].into_iter()), None);
-    }
-
-    #[test]
-    fn failure_status_is_fixed_and_value_free() {
-        assert_eq!(NOT_FOUND_STATUS, "restclient-lsp not found");
-        assert!(!NOT_FOUND_STATUS.contains('/'));
     }
 }

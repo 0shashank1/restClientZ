@@ -12,19 +12,17 @@ use std::fs;
 use zed::settings::LspSettings;
 use zed_extension_api as zed;
 
-mod resolve;
-
-// T1/T2 pure helpers; M7-T4 will wire them into download verification.
-#[cfg(test)]
 mod checksum;
-#[cfg(test)]
+mod install;
 mod platform;
+mod resolve;
 
 /// Zed extension implementation for REST Client.
 struct RestClientExtension;
 
 impl RestClientExtension {
     /// Finds a cached install that passed SHA-256 verification in M7-T4.
+    /// Returns a cached install that passed checksum verification.
     fn cached_install(os: zed::Os) -> Option<String> {
         let entries = fs::read_dir(".").ok()?;
         let names: Vec<String> = entries
@@ -59,15 +57,18 @@ impl zed::Extension for RestClientExtension {
         let cached_path = Self::cached_install(zed::current_platform().0);
 
         let resolution = resolve::select_resolution(setting_path, path_path, cached_path);
-        let status = match &resolution {
-            Some(_) => zed::LanguageServerInstallationStatus::None,
-            None => zed::LanguageServerInstallationStatus::Failed(resolve::NOT_FOUND_STATUS.into()),
+        let command = match resolution {
+            Some(resolution) => {
+                zed::set_language_server_installation_status(
+                    language_server_id,
+                    &zed::LanguageServerInstallationStatus::None,
+                );
+                resolution.path
+            }
+            None => install::install(language_server_id)?,
         };
-        zed::set_language_server_installation_status(language_server_id, &status);
-
-        let resolution = resolution.ok_or(resolve::NOT_FOUND_STATUS)?;
         Ok(zed::Command {
-            command: resolution.path,
+            command,
             args: Vec::new(),
             env: Vec::new(),
         })
