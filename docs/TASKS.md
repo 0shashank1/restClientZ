@@ -227,7 +227,32 @@ Gate: fresh machine installs and runs LSP automatically on all OSes; checksum ve
 
 ## M8 - Completion/hover/navigation/code actions
 Gate: golden tests + latency benchmarks.
-- [ ] M8-TN Expand M8 from prompt.md §11 before starting (docs(tasks) commit).
+- [x] M8-TN Expand M8 from prompt.md §11 before starting (docs(tasks) commit).
+  - Evidence: expanded into T1-T7 + GATE below from `prompt.md` §3.5, §5.4 and §11; task IDs are permanent.
+
+- [ ] M8-T1 Completion capabilities and static providers.
+  - Acceptance: `completionProvider` advertises triggers `{`, `$`, `.`, ` `, `:`; completion for HTTP methods and common headers with values (MIME types, charsets, auth schemes) is derived from pure tables; results use UTF-16 ranges via `LineIndex`; unit tests + one golden LSP transcript; no I/O in provider logic.
+
+- [ ] M8-T2 Variable and request-path completion.
+  - Acceptance: completion offers file variables, active environment + `$shared` keys, system variables and `@name`-based request-variable paths (`{{login.response.body.$.token}}`); secret variable values never appear in labels/docs; snapshot tests for completion lists; completion p95 < 20 ms on a 5k-line document measured by a criterion benchmark (D-056-style benchmark harness).
+
+- [ ] M8-T3 Hover.
+  - Acceptance: `hoverProvider` returns resolved variable values with secrets masked, documentation for common headers and system variables, and a response preview for named requests; missing/unresolved values produce no fabricated text; golden transcript + snapshots; no secret values in hover output.
+
+- [ ] M8-T4 Definition, references and rename.
+  - Acceptance: `definitionProvider`, `referencesProvider` and `renameProvider` (prepare: true) work for file variables and `@name` declarations; edits/ranges are UTF-16 converted through `LineIndex`; duplicate names are handled deterministically; golden transcripts for definition/references/rename and prepare failure.
+
+- [ ] M8-T5 Code actions.
+  - Acceptance: `codeActionProvider` exposes send/copy-as-cURL/cancel/open-last-response (the code-lens fallback), `Switch environment → <name>` for configured environments, and `Extract to file variable`; action arguments match `dispatch.rs` validation, titles are value-free except environment names and variable names, and none embed secret values; golden transcripts and unit tests. "Convert cURL to request" is tracked for M9's cURL import, not duplicated here.
+
+- [ ] M8-T6 Deferred commands: environment switch, cookie/history clear.
+  - Acceptance: `restclient.switchEnvironment {name}` updates the active environment via the settings store without restarting the server; `restclient.clearCookies` and `restclient.clearHistory` clear the bounded stores and report fixed, value-free results; unknown environments and stale arguments return fixed JSON-RPC errors; golden executeCommand transcripts and unit tests.
+
+- [ ] M8-T7 Golden corpus, benchmarks and user docs.
+  - Acceptance: one golden LSP transcript covering completion → hover → definition/references/rename → codeActions → executeCommand; criterion completion benchmark on a 5k-line file with recorded p95 and no >20% regression; README/SETTINGS/ARCHITECTURE/QA/CHANGELOG updated for the new editor features and limitations (completion/hover are editor-visible only through Zed's LSP support).
+
+- [ ] M8-GATE
+  - Acceptance: all M8 tasks ticked; golden tests + latency benchmarks green; clean clone passes full suite, root + fuzz deny and audit; docs current; local `m8-done` tag.
 
 ## M9 - P1 features
 Gate: per-feature integration tests for auth (digest/AWS/client certs), GraphQL, cURL import, history, prompts.

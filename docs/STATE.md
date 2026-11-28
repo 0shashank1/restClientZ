@@ -1,20 +1,21 @@
 # STATE (keep under 60 lines; overwrite fields, don't append history)
 Last updated: 2026-11-28T08:42:00Z by OpenCode Agent
 Current milestone: M8 - Completion/hover/navigation/code actions (M0-M7 tagged `m0-done`…`m7-done`)
-Current task: M8-TN - expand M8 from prompt.md §11 (not started)
-Last green commit: current HEAD (M7-GATE; clean-clone suite green)
+Current task: M8-T1 - completion capabilities and static providers (not started)
+Last green commit: current HEAD (M8-TN expansion; full suite green)
 Baseline: green for all locally runnable checks; wasm + Zed UI + GitHub Actions + nightly fuzz smoke unverified locally
 
-## Current task plan (M7-GATE, all done)
-- Clean clone at `c4d46b5` passed check/fmt/clippy/tests (318), docs, doc-tests, root + fuzz deny, audit, YAML and 4 Python packaging tests.
-- TASKS/STATE/HANDOFF/CHANGELOG refreshed; local `m7-done` tag created (no push). Next: expand M8 into tasks before starting any M8 code.
+## Current task plan (M8-T1, not started)
+- Verify `tower-lsp-server 0.23.0` completion APIs from local crate source; advertise triggers `{`, `$`, `.`, ` `, `:`.
+- Add pure tables for HTTP methods, common headers and MIME/charset/auth values; convert ranges through `LineIndex`; unit tests + golden transcript.
+- Run check/fmt/clippy/tests before commit; no new dependencies.
 
 ## Completed milestones / tasks
 - M0/M1/M2/M3 gates: done, tagged `m0-done`, `m1-done`, `m2-done`, `m3-done`.
 - M4: T0 `47448e2` … T9 `60d946f`, GATE `98b19b3`; tagged `m4-done` (merge `10cf13e` adds no content).
 - M5: T0 `666a99a`, T1 `34809dc`, T2 `713ff01`, T3 `36b9cc0`, T4 `0ea2588`, T5 `fb79a3f`, T6 `7e5b690`, T7 `f063b92`, GATE `0907484`; tagged `m5-done`.
 - M5-GATE verification: clean clone at `f063b92` passed check/fmt/clippy/tests/docs/doc-tests/root+fuzz deny/audit; 24 LSP unit tests + 6 LSP transcripts pass.
-- M6: T0 `41f2cb1`, T1 `2eab482`, T2 `e34a2ba`, T3 `3c40c8c`, T4 `ba1a401`, T5 `e5e3cae`, T6 `24ac23d`, T7 `ccc8b9f` (merged as `2a63376`), T8 `f1a8e62`, T9 `be24600`, GATE `ef91661`; tagged `m6-done`. M7-T0 `213b457`, T1 `ddb0a37`, T2 `0a5c7f3`, T3 `bdcc471`, T4 `99a0ead`, T5 `9f4d77a`, T6 `7acfdda`, T7 `8cb9f5b`, GATE current HEAD; tagged `m7-done` (no push).
+- M6: T0 `41f2cb1`, T1 `2eab482`, T2 `e34a2ba`, T3 `3c40c8c`, T4 `ba1a401`, T5 `e5e3cae`, T6 `24ac23d`, T7 `ccc8b9f` (merged as `2a63376`), T8 `f1a8e62`, T9 `be24600`, GATE `ef91661`; tagged `m6-done`. M7-T0 `213b457`, T1 `ddb0a37`, T2 `0a5c7f3`, T3 `bdcc471`, T4 `99a0ead`, T5 `9f4d77a`, T6 `7acfdda`, T7 `8cb9f5b`, GATE `fc803cc`; tagged `m7-done` (no push). M8-TN `babf25c`; next M8-T1.
 
 ## Last verification (actual results, 2026-11-28, M7-GATE clean clone at `c4d46b5`)
 - `cargo check --workspace --all-targets` → clean.
