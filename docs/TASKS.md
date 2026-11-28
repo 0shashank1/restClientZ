@@ -221,8 +221,9 @@ Gate: fresh machine installs and runs LSP automatically on all OSes; checksum ve
 - [x] M7-T7 User documentation for automatic install.
   - Acceptance: README install section describes automatic download/verification and the `binary.path` override; SETTINGS and ARCHITECTURE updated; known limitations (targets without release assets, offline/PATH fallback, first-run network access) documented in README; CHANGELOG entry added.
   - Evidence: README §Step-by-step 1 now documents the four-step resolution order, pre-extraction SHA-256 verification, cache marker and first-run network access; known limitations cover unsupported 32-bit x86, glibc-only auto-install, offline/PATH fallback and the OQ-006 placeholder. SETTINGS §2 records the resolution order and settings forwarding; ARCHITECTURE and CHANGELOG record D-067…D-071. Workspace check/fmt/clippy/tests (318 passed, 0 failed) green; docs-only change, no new dependencies.
-- [ ] M7-GATE
+- [x] M7-GATE
   - Acceptance: all M7 tasks ticked; WASM build and fresh-machine install verified in CI (locally unverifiable target recorded); clean clone passes full suite, root + fuzz deny checks and audit; docs/CHANGELOG/ARCHITECTURE current; local `m7-done` tag.
+  - Evidence: clean clone at `c4d46b5` with `CARGO_TARGET_DIR` under `/home` passed check, fmt `--check`, clippy `-D warnings`, workspace tests (318 passed, 0 failed; 41 LSP unit + 43 LSP integration/protocol + 27 extension tests), docs, doc-tests, root + fuzz `deny check`, `cargo audit` (306 locked crates, 1571 advisories, exit 0 after a transient yanked-check timeout on the first attempt), YAML parse and 4 Python packaging tests. Full log: `target/agent-logs/m7-gate.log`, retry: `m7-gate-audit-retry.log`. CHANGELOG/ARCHITECTURE/HANDOFF refreshed; local tag `m7-done` (no push). WASM build, Zed UI, GitHub Actions execution, cross compilation, nightly fuzz smoke and a real release download remain CI-only here (documented in STATE/HANDOFF and CHANGELOG).
 
 ## M8 - Completion/hover/navigation/code actions
 Gate: golden tests + latency benchmarks.

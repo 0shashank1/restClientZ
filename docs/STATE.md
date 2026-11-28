@@ -1,32 +1,31 @@
 # STATE (keep under 60 lines; overwrite fields, don't append history)
 Last updated: 2026-11-28T08:42:00Z by OpenCode Agent
-Current milestone: M7 - WASM binary management (M0-M6 tagged `m0-done`…`m6-done`)
-Current task: M7-GATE - clean-clone verification and local tag (in progress)
-Last green commit: current HEAD (M7-T7; full suite green)
+Current milestone: M8 - Completion/hover/navigation/code actions (M0-M7 tagged `m0-done`…`m7-done`)
+Current task: M8-TN - expand M8 from prompt.md §11 (not started)
+Last green commit: current HEAD (M7-GATE; clean-clone suite green)
 Baseline: green for all locally runnable checks; wasm + Zed UI + GitHub Actions + nightly fuzz smoke unverified locally
 
-## Current task plan (M7-T7, all done)
-- README §1 documents the four-step binary resolution (setting → PATH → verified cache → checksummed auto-install), first-run network access and unsupported/offline fallbacks.
-- SETTINGS §2 records `binary.path` status/order and settings forwarding; ARCHITECTURE and CHANGELOG cover D-067…D-071 and the release contract.
-- Docs-only change; workspace check/fmt/clippy/tests (318 passed, 0 failed) green.
+## Current task plan (M7-GATE, all done)
+- Clean clone at `c4d46b5` passed check/fmt/clippy/tests (318), docs, doc-tests, root + fuzz deny, audit, YAML and 4 Python packaging tests.
+- TASKS/STATE/HANDOFF/CHANGELOG refreshed; local `m7-done` tag created (no push). Next: expand M8 into tasks before starting any M8 code.
 
 ## Completed milestones / tasks
 - M0/M1/M2/M3 gates: done, tagged `m0-done`, `m1-done`, `m2-done`, `m3-done`.
 - M4: T0 `47448e2` … T9 `60d946f`, GATE `98b19b3`; tagged `m4-done` (merge `10cf13e` adds no content).
 - M5: T0 `666a99a`, T1 `34809dc`, T2 `713ff01`, T3 `36b9cc0`, T4 `0ea2588`, T5 `fb79a3f`, T6 `7e5b690`, T7 `f063b92`, GATE `0907484`; tagged `m5-done`.
 - M5-GATE verification: clean clone at `f063b92` passed check/fmt/clippy/tests/docs/doc-tests/root+fuzz deny/audit; 24 LSP unit tests + 6 LSP transcripts pass.
-- M6: T0 `41f2cb1`, T1 `2eab482`, T2 `e34a2ba`, T3 `3c40c8c`, T4 `ba1a401`, T5 `e5e3cae`, T6 `24ac23d`, T7 `ccc8b9f` (merged as `2a63376`), T8 `f1a8e62`, T9 `be24600`, GATE `ef91661`; tagged `m6-done`. M7-T0 `213b457`, T1 `ddb0a37`, T2 `0a5c7f3`, T3 `bdcc471`, T4 `99a0ead`, T5 `9f4d77a`, T6 `7acfdda`, T7 `8cb9f5b`; gate in progress.
+- M6: T0 `41f2cb1`, T1 `2eab482`, T2 `e34a2ba`, T3 `3c40c8c`, T4 `ba1a401`, T5 `e5e3cae`, T6 `24ac23d`, T7 `ccc8b9f` (merged as `2a63376`), T8 `f1a8e62`, T9 `be24600`, GATE `ef91661`; tagged `m6-done`. M7-T0 `213b457`, T1 `ddb0a37`, T2 `0a5c7f3`, T3 `bdcc471`, T4 `99a0ead`, T5 `9f4d77a`, T6 `7acfdda`, T7 `8cb9f5b`, GATE current HEAD; tagged `m7-done` (no push).
 
-## Last verification (actual results, 2026-11-28, M7-T7 working tree)
+## Last verification (actual results, 2026-11-28, M7-GATE clean clone at `c4d46b5`)
 - `cargo check --workspace --all-targets` → clean.
 - `cargo fmt --all -- --check` → clean.
 - `cargo clippy --workspace --all-targets -- -D warnings` → clean.
-- `cargo test --workspace` → 318 passed, 0 failed; 41 LSP unit + 43 LSP integration/protocol + 27 extension tests.
+- `cargo test --workspace` + `--doc` → 318 passed, 0 failed; 41 LSP unit + 43 LSP integration/protocol + 27 extension tests; doc-tests clean (cdylib warning only).
+- `cargo doc --workspace --no-deps` → clean.
 - `python3 -c 'import yaml; ...'` → release.yml parsed (create-release, build, checksums); `python3 -m unittest` in `scripts/` → 4 passed.
 - `cargo deny check` (root + fuzz) → advisories ok, bans ok, licenses ok, sources ok.
-- `cargo audit` → 1571 advisories, 306 locked crates, exit 0 (no vulnerabilities).
-- Prior M6-GATE clean clone at `be24600` also passed docs, doc-tests, root + fuzz deny and audit (300 crates).
-- Nightly fuzz smoke and WASM build are CI-only here (no nightly/target); first clean-clone attempt hit tmpfs "No space left on device" during linking, rerun with `CARGO_TARGET_DIR` under `/home` passed.
+- `cargo audit` → 1571 advisories, 306 locked crates, exit 0 (no vulnerabilities); first attempt logged transient yanked-check timeouts, retry exit 0. Logs: `target/agent-logs/m7-gate.log`, `m7-gate-audit-retry.log`.
+- Nightly fuzz smoke and WASM build are CI-only here (no nightly/target); use `CARGO_TARGET_DIR` under `/home` — `/tmp` is a 7.7G tmpfs that exhausted linking in an earlier run.
 
 ## Blockers
 - None for local Rust checks. Nightly fuzz smoke cannot run locally (no rustup/nightly/cargo-fuzz/C++ compiler); CI covers it.

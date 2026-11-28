@@ -123,6 +123,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Dependency checks (root + fuzz `deny check`, `cargo audit`) were last green at M7-T1 with 306 locked crates; no new dependencies were added afterwards.
 - WASM build (`wasm32-wasip2` target missing locally), Zed dev-extension UI, GitHub Actions execution, cross compilation, nightly fuzz smoke and a real release download remain CI-only in this environment. The OQ-006 repository placeholder blocks automatic install until the real repository is supplied.
 
+### M7-GATE
+- Clean clone at `c4d46b5` passed check, fmt `--check`, clippy `-D warnings`, all 318 workspace tests, docs, doc-tests, root + fuzz `deny check`, `cargo audit` (306 locked crates, 1571 advisories; a transient crates.io yanked-check timeout on the first attempt cleared on retry), release.yml YAML parse and 4 Python packaging tests.
+- Tagged locally `m7-done` (not pushed). WASM build, Zed UI, GitHub Actions, cross compilation, nightly fuzz smoke and a real release download remain CI-only.
+
 ### Verified in M3
 - Clean clone of `078018c` passed check, fmt, clippy `-D warnings`, workspace tests (58 core), doc-tests, docs, root + fuzz `deny check` and `cargo audit`.
 - Cycle detection, precedence, typed diagnostics and masking are covered by unit tests, four `proptest` invariants and two fuzz targets; `restclient-core` remains pure and unsafe-free.
