@@ -1,30 +1,32 @@
 # HANDOFF
-Updated: 2026-11-28T14:10:00Z  |  By: OpenCode Agent (OpenCode CLI)  |  Commit: M9-T2 tree
+Updated: 2026-11-28T18:50:00Z  |  By: OpenCode Agent (OpenCode CLI)  |  Commit: M9-T3 tree
 
 ## Where we are
-Milestone: M9 - P1 features   Task: M9-T3 - bounded persistent request history   Status: not started
-M0-M8 gates are closed and tagged locally (`m0-done`…`m8-done`); M9-T0/T1 are committed. Nothing has been pushed.
+Milestone: M9 - P1 features   Task: M9-T4 - Digest authentication   Status: not started
+M0-M8 gates are closed and tagged locally (`m0-done`…`m8-done`); M9-T0/T1/T2 are committed. Nothing has been pushed.
 
 ## What I just did (facts only)
-- M9-T2 adds `restclient_syntax::curl_to_http`, a pure tokenizer/parser for pasted cURL commands with quoted arguments, `$'...'` escapes, line continuations, headers, cookies, basic auth, raw/form bodies and fixed value-free errors.
-- The LSP emits `Convert cURL to request` as a fixed-title workspace edit through `DocumentSnapshot::byte_range`; no new capability kind or dispatch command was added.
-- Parser unit tests and a golden transcript assert canonical output, exact UTF-16 ranges after an emoji, and absence of setting secrets in responses.
-- SYNTAX, README, ARCHITECTURE, CHANGELOG and D-082 document the supported arguments and limitations.
-- Workspace check, fmt `--check`, clippy `-D warnings`, 379 tests, docs and doc-tests are green. Logs: `target/agent-logs/m9-t2-*`.
+- M9-T3 adds `restclient-lsp::history::HistoryStore`, an atomic bounded JSONL store under `responseDir/history` gated by `historyEnabled`.
+- Default entries persist request name/method/scheme+host, status, size, timing and redacted request/response headers; no response body is stored.
+- `allowUnredactedHistory` is a new default-off setting that enables raw bodies (capped/truncated), full URLs and raw headers.
+- Sends record history from the existing off-loop task via `spawn_blocking`; `restclient.clearHistory` now deletes the persistent file as well as in-memory records.
+- Response `.httpresp` files and history use Unix `0600`/`0700` permissions. Unit tests and two golden transcripts cover redaction, bounding, permissions and clearing.
+- SETTINGS, SECURITY, README, QA, ARCHITECTURE, CHANGELOG and D-083 document the behaviour. Workspace check, fmt `--check`, clippy `-D warnings`, 384 tests, docs and doc-tests are green. Logs: `target/agent-logs/m9-t3-*`.
 
 ## Half-finished / uncommitted
-- The M9-T2 tree is being committed as one task; no implementation work is in progress.
+- The M9-T3 tree is being committed as one task; no implementation work is in progress.
 
 ## Next 3 steps (concrete, in order)
-1. Inspect `historyEnabled`, `ExecutionService`, `DocumentPresenter` and `format_httpresp` to design a bounded persistent history store with redacted summaries.
-2. Add Unix restrictive permissions, a default-off unredacted opt-in, and history deletion through `restclient.clearHistory`; keep I/O out of core.
-3. Add unit/integration tests, update docs, run full verification and commit as M9-T3.
+1. Inspect `PreparedRequest`, `SendOptions`, `ReqwestTransport::send`, `prepare::basic_auth` and `SendErrorKind` for the digest credential/challenge seam.
+2. Add a pure RFC digest module plus a pinned `md-5` dependency, verify its licence/MSRV, and record the choice in DECISIONS before wiring a single retry in the native transport.
+3. Add pure unit vectors and a wiremock challenge-response test, run dependency checks and full verification, then commit M9-T4.
 
 ## Gotchas learned this session
-- Blank-line body parsing preserves a trailing newline in raw bodies; exact-body wiremock fixtures must omit the final source newline.
-- Code-action titles and errors must stay value-free, but the replacement edit legitimately contains the user's selected cURL text.
-- Using `kind: None` for the cURL action avoids changing capability assertions and keeps D-076's value-free contract.
-- Clippy in this workspace denies `while_let_loop`, `if_not_else`, `assert_is_empty` and `expect_used`; test modules need explicit allows for panic-style assertions.
+- History writes must be atomic: opening with truncate before writing made golden tests observe partial JSON. Writes now go through a unique temp file plus rename.
+- `std::env::temp_dir()` based tests need unique directory names; repeated sends to one id can hit `AlreadyRunning`, so wait for the execution record between sends.
+- `RecordedBody` tests must use distinct markers when asserting FIFO eviction; identical bodies cannot prove which entry survived.
+- Clippy in this workspace denies `cast_possible_truncation`; clamp with `u64::try_from` rather than casting milliseconds.
+- The rust toolchain’s fmt/clippy binaries live in `/tmp/opencode/rust-tools/usr/bin`; export that PATH before cargo fmt/clippy.
 
 ## Unverified / assumptions
 - WASM build (`wasm32-wasip2` target missing), Zed dev-extension install/UI, GitHub Actions execution, `cross` and a real release download remain CI-only.
@@ -37,4 +39,4 @@ M0-M8 gates are closed and tagged locally (`m0-done`…`m8-done`); M9-T0/T1 are 
 - OQ-007: optional dedicated security contact for `docs/SECURITY.md`.
 
 ## State of the build
-cargo check: pass  clippy: pass  fmt: pass  tests: 379 passed, 0 failed  docs/doc-tests: pass  wasm build: not run locally  deny/audit: last green at M8-GATE (no dependency changes since)  fuzz smoke: CI only
+cargo check: pass  clippy: pass  fmt: pass  tests: 384 passed, 0 failed  docs/doc-tests: pass  wasm build: not run locally  deny/audit: last green at M8-GATE (no dependency changes since)  fuzz smoke: CI only

@@ -275,8 +275,9 @@ Gate: per-feature integration tests for auth (digest/AWS/client certs), GraphQL,
 - [x] M9-T2 cURL import.
   - Acceptance: a pure parser converts pasted `curl` commands (method, URL, headers, cookies, form/raw body, basic user/password) into an equivalent `.http` request; `Convert cURL to request` appears as a code action and replaces the selected command with UTF-16-safe edits; no secret value reaches a title or log. Parser unit tests + golden code-action transcript.
   - Evidence: D-082. `restclient-syntax::curl_to_http` handles quoting, continuations, headers, cookies, data/form bodies and basic credentials with fixed value-free errors. The LSP emits a fixed-title workspace edit through `byte_range`; parser unit tests plus a UTF-16 golden transcript pass. Workspace check, fmt `--check`, clippy `-D warnings`, 379 tests, docs and doc-tests green.
-- [ ] M9-T3 Bounded persistent request history.
+- [x] M9-T3 Bounded persistent request history.
   - Acceptance: `historyEnabled` records request metadata and redacted response summaries under the configured response directory with bounded entry count, `0600` files / `0700` directory on Unix, and an explicit default-off opt-in for unredacted storage; no secret appears in default history. Core stays pure; I/O lives in the LSP or HTTP layer. Unit + integration tests.
+  - Evidence: D-083. `HistoryStore` writes atomic, bounded JSONL entries under `responseDir/history` from the off-loop send task; default entries have scheme/host targets, redacted headers and no bodies, while `allowUnredactedHistory` stores raw bodies/URLs/headers. Unit tests plus two golden LSP transcripts cover redaction, bounding, permissions and `clearHistory`. Workspace check, fmt `--check`, clippy `-D warnings`, 384 tests, docs and doc-tests green.
 - [ ] M9-T4 Digest authentication.
   - Acceptance: `Authorization: Digest user:pass` and `Digest user pass` trigger a challenge/response retry using `WWW-Authenticate` parameters, with stable redacted errors and no secret in logs/history. Local challenge-response integration test; new dependency (if any) justified in DECISIONS and denied/audited.
 - [ ] M9-T5 AWS Signature V4.

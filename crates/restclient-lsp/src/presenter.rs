@@ -80,9 +80,11 @@ impl ResponsePresenter for DocumentPresenter {
             .map_err(|error| PresentError::CreateDir { kind: error.kind() })?;
 
         let safe_label = sanitize_label(label);
+        restrict_directory(&directory)?;
         let path = directory.join(format!("{safe_label}-{}.httpresp", timestamp_nanos()));
         let text = format_httpresp(&record.response, record.name.as_deref());
         fs::write(&path, text).map_err(|error| PresentError::Write { kind: error.kind() })?;
+        restrict_file(&path)?;
         rotate(&directory, &safe_label, settings.max_responses);
         Ok(path)
     }
@@ -124,6 +126,30 @@ fn timestamp_nanos() -> u128 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map_or(0, |elapsed| elapsed.as_nanos())
+}
+
+#[cfg(unix)]
+fn restrict_directory(path: &Path) -> Result<(), PresentError> {
+    use std::os::unix::fs::PermissionsExt;
+    fs::set_permissions(path, fs::Permissions::from_mode(0o700))
+        .map_err(|error| PresentError::CreateDir { kind: error.kind() })
+}
+
+#[cfg(not(unix))]
+fn restrict_directory(_path: &Path) -> Result<(), PresentError> {
+    Ok(())
+}
+
+#[cfg(unix)]
+fn restrict_file(path: &Path) -> Result<(), PresentError> {
+    use std::os::unix::fs::PermissionsExt;
+    fs::set_permissions(path, fs::Permissions::from_mode(0o600))
+        .map_err(|error| PresentError::Write { kind: error.kind() })
+}
+
+#[cfg(not(unix))]
+fn restrict_file(_path: &Path) -> Result<(), PresentError> {
+    Ok(())
 }
 
 fn rotate(directory: &Path, label: &str, max_responses: usize) {

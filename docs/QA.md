@@ -85,8 +85,9 @@ For each row, record `platform`, `Zed version`, `commit`, and `pass/fail` with a
 | 5.3 | Include `../../etc/passwd` via `<` | Rejected unless `allowExternalFiles = true` | not run |
 | 5.4 | Include a symlink pointing outside the workspace | Rejected | not run |
 | 5.5 | Disable TLS verification for a host | Warning diagnostic shown | not run |
-| 5.6 | Check `.restclient/responses/` permissions on Unix | Directories `0700`, files `0600` | not run |
+| 5.6 | Check `.restclient/responses/` permissions on Unix | Directories `0700`, files `0600` | automated in M9-T3 tests |
 | 5.7 | Confirm no telemetry/network calls other than user requests and release downloads | None observed | not run |
+| 5.8 | Send with secret URL/header/body and inspect default persistent history | No secret stored; opt-in required for raw data | automated in M9-T3 tests |
 
 ## 6. Platform matrix
 

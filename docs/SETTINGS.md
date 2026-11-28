@@ -71,9 +71,12 @@ All keys below belong inside `lsp.restclient-lsp.settings`.
 | Setting | Type | Default | Status | Description |
 |---|---|---|---|---|
 | `rememberCookies` | boolean | `true` | P0 | Persist a cookie jar per workspace. Per-request override: `# @no-cookie-jar`. |
-| `historyEnabled` | boolean | `true` | P1 | Record bounded request history with secret redaction. |
+| `historyEnabled` | boolean | `true` | P1 | Record bounded persistent request history under `responseDir/history/history.jsonl` with secret redaction. |
+| `allowUnredactedHistory` | boolean | `false` | P1 | Explicitly store raw bodies, full URLs including query strings and raw request/response headers. Off by default; never enable it in a shared workspace. |
 
-`restclient.clearCookies` empties the native cookie jar and `restclient.clearHistory` drops cached response records; both commands take no arguments and return `{"cleared": true}`. Clearing history does not delete already-written `.httpresp` files or cancel in-flight requests.
+Persistent history is capped by `maxResponses` entries and is written atomically. Default entries contain request name/method/host, status, size, timing and redacted headers; response bodies are never stored. `allowUnredactedHistory` stores bodies up to 4 KiB (larger ones are truncated or summarized as binary) and replaces the redacted fields with raw values. On Unix the history directory is `0700` and the JSONL file is `0600`.
+
+`restclient.clearCookies` empties the native cookie jar. `restclient.clearHistory` drops cached response records **and deletes the persistent history file**; both commands take no arguments and return `{"cleared": true}`. Clearing history does not delete already-written `.httpresp` files or cancel in-flight requests.
 
 ### 3.3 Variables and environments
 
@@ -109,7 +112,7 @@ Response files are written when `presentation` resolves to `document` or `messag
 |---|---|---|---|---|
 | `allowExternalFiles` | boolean | `false` | P0 (planned) | Allow `< ./file` includes to reference paths outside the workspace. Not wired yet: preparation currently rejects all escapes and symlinks. |
 | `confirmHosts` | boolean | `false` | P1 | Prompt before first-time contact with a host (SSRF-like protection for untrusted `.http` files). |
-| Unredacted history opt-in | boolean | off | P1 | Explicit opt-in to storing unredacted secrets in history. The exact key will be fixed when history lands in M9; keep the default off. |
+| `allowUnredactedHistory` | boolean | `false` | P1 | Explicit opt-in to storing raw bodies, URLs and headers in history; see §3.2. |
 
 See `SECURITY.md` for the threat model behind these settings.
 
@@ -126,7 +129,7 @@ All commands are advertised by `workspace/executeCommand`. Argument shapes are s
 | `restclient.openLastResponse` | `{"uri", "requestIndex"}` | `{"id", "found", "status"}` | Uses the bounded in-memory record cache. |
 | `restclient.switchEnvironment` | `{"name"}` | `{"switched": true}` | Name only; unknown names and stale keys return a fixed `-32602` error. |
 | `restclient.clearCookies` | none | `{"cleared": true}` | Empties the native shared cookie jar. |
-| `restclient.clearHistory` | none | `{"cleared": true}` | Drops cached records, not `.httpresp` files. |
+| `restclient.clearHistory` | none | `{"cleared": true}` | Drops cached records and the persistent history file, not `.httpresp` files. |
 
 Errors never echo a rejected name, URI or value. Code actions expose the same send, copy, cancel, open-response and environment-switch operations without requiring manual command calls (D-076/D-077).
 

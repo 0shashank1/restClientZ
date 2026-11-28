@@ -156,6 +156,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Prompt variables can now be supplied non-interactively: CLI `send` accepts repeatable `--prompt NAME=VALUE` and `--public-prompt NAME=VALUE` plus piped `NAME=VALUE` stdin, while the LSP reads `prompts`, `publicPrompts` and `RESTCLIENT_PROMPT_<NAME>` (M9-T0, D-080). Prompt values are secret by default, and `ResolvedValue`, CLI and LSP debug output mask them.
 - GraphQL requests with `X-Request-Type: GraphQL` now validate the documented JSON `query`/`variables` envelope, add `Content-Type: application/json` when absent, and return fixed typed errors for malformed bodies (M9-T1, D-081).
 - Added a pure cURL importer and the `Convert cURL to request` code action. It handles methods, headers, cookies, raw/form bodies, basic credentials, quoting and line continuations, and replaces the selection with UTF-16-safe edits under a fixed title (M9-T2, D-082).
+- Added bounded persistent request history when `historyEnabled` is set. Default entries store redacted metadata, no bodies and only scheme/host targets; `allowUnredactedHistory` is an explicit default-off opt-in for raw bodies, URLs and headers. Files are atomic, capped by `maxResponses`, use `0600`/`0700` permissions on Unix, and are removed by `restclient.clearHistory` (M9-T3, D-083).
 
 ### Verified in M3
 - Clean clone of `078018c` passed check, fmt, clippy `-D warnings`, workspace tests (58 core), doc-tests, docs, root + fuzz `deny check` and `cargo audit`.

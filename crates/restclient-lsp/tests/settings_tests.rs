@@ -37,6 +37,7 @@ fn defaults_cover_every_documented_key() {
     assert!(settings.auto_run_dependencies);
     assert_eq!(settings.unresolved_variables, UnresolvedVariables::Block);
     assert!(settings.history_enabled);
+    assert!(!settings.allow_unredacted_history);
     assert_eq!(settings.prompts, std::collections::BTreeMap::new());
     assert_eq!(settings.public_prompts, Vec::<String>::new());
 }
@@ -64,6 +65,7 @@ fn parses_full_settings_object_with_scalar_coercion() {
         "autoRunDependencies": false,
         "unresolvedVariables": "warn",
         "historyEnabled": false,
+        "allowUnredactedHistory": true,
         "prompts": {"token": "s3cr3t", "host": "https://example.com"},
         "publicPrompts": ["host"]
     });
@@ -87,6 +89,7 @@ fn parses_full_settings_object_with_scalar_coercion() {
         UnresolvedPolicy::Warn
     );
     assert!(!settings.history_enabled);
+    assert!(settings.allow_unredacted_history);
     assert_eq!(settings.prompts["token"], "s3cr3t");
     assert_eq!(settings.public_prompts, ["host"]);
     let debug = format!("{settings:?}");

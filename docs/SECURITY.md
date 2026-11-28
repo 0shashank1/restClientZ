@@ -45,7 +45,7 @@ Never write secrets to logs, request history, response files, crash output or di
 - Always redact these headers in every serialized form: `Authorization`, `Proxy-Authorization`, `Cookie`, `Set-Cookie`, `X-Api-Key`.
 - Mark a variable sensitive when it comes from `$processEnv` or `$dotenv`, **or** when its name matches `(?i)(secret|token|password|key|authorization)`.
 - Sensitive values are masked in hover, history and logs.
-- Storing unredacted values in history requires an explicit opt-in setting; its default is off. The exact key is fixed when history lands in M9 (`SETTINGS.md` §3.5).
+- Storing unredacted values in history requires `allowUnredactedHistory = true`; its default is off. With the default, persistent history contains no bodies, full URLs (only scheme/host) or raw header values (`SETTINGS.md` §3.2).
 
 **User responsibility:** do not commit real secrets to `.http` files or `settings.json` in a shared repository. Prefer `$processEnv` / `$dotenv` with untracked `.env` files. Add `.env` to `.gitignore` (already done in this repository).
 
@@ -89,7 +89,8 @@ The documented `allowExternalFiles` opt-in is not wired yet: the current prepare
 - The extension **never silently edits user files**. It only auto-adds `.restclient/` to `.gitignore` when the user explicitly opts in via a setting (`prompt.md` §4).
 - On Unix, response files and history use user-only permissions (`0600` for files, `0700` for directories).
 - Binary and image bodies are not dumped into text documents; they are saved to a file with a text summary.
-- Only the last `maxResponses` (default 5) responses per request are retained.
+- Only the last `maxResponses` (default 5) responses per request are retained; persistent history uses the same bound and is written atomically to `responseDir/history/history.jsonl`.
+- `restclient.clearHistory` removes the in-memory records and the persistent history file, but intentionally leaves `.httpresp` documents for the user to review.
 - `workspace/applyEdit` is never used to inject responses into the user's `.http` buffer unless explicitly opted in.
 
 ---

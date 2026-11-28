@@ -30,7 +30,7 @@ Inspired by [Huachao/vscode-restclient](https://github.com/Huachao/vscode-restcl
 | Syntax | `###` blocks, comments, request line with URL continuation, headers, raw/JSON/XML/form/multipart bodies, file includes, named requests | GraphQL, cURL import | — |
 | Variables | File, environment, request (JSONPath/XPath), system variables, `\{{` escaping, cycle detection | Prompt variables via settings/env/CLI stdin | AAD/OIDC tokens |
 | Auth | Basic (auto base64), Bearer pass-through | Digest, AWS SigV4, client certs, custom CA | OAuth/AAD |
-| Responses | `.httpresp` documents, pretty-print, cookies, redirects, proxy, timeouts, size cap | Request history | Assertions |
+| Responses | `.httpresp` documents, pretty-print, cookies, redirects, proxy, timeouts, size cap | Bounded redacted persistent request history | Assertions |
 | Editor | Diagnostics, completion, document symbols, code lens, runnable ▶ | Hover, go-to-definition/references/rename, folding, code actions | Formatting, semantic tokens |
 | CLI | `send`, `curl`, `check`, `envs` | — | — |
 
@@ -175,7 +175,7 @@ restclient envs                             # list environments
 
 ## Security
 
-Secrets are redacted from logs, history and response files; file includes are confined to the workspace; TLS verification is on by default. Read [`docs/SECURITY.md`](docs/SECURITY.md) before storing credentials in settings or `.http` files, and for private vulnerability reporting instructions.
+Secrets are redacted from logs, default history and response files; file includes are confined to the workspace; TLS verification is on by default. Persistent history can store raw bodies, URLs and headers only with the explicit `allowUnredactedHistory: true` opt-in. Read [`docs/SECURITY.md`](docs/SECURITY.md) before storing credentials in settings or `.http` files, and for private vulnerability reporting instructions.
 
 ---
 
@@ -190,7 +190,7 @@ Secrets are redacted from logs, history and response files; file includes are co
 - **Grammar highlighting gap:** the reused tree-sitter grammar recognises `#` comments only and requires a known HTTP verb. `//` comments and requests with an omitted/custom method are understood by the Rust parser but are not syntax-highlighted; outline and runnables are anchored on `###` separators so those requests still appear and can be sent (`docs/DECISIONS.md#D-017`).
 - **Editor visibility depends on Zed's LSP support.** Completion, hover, definition/references/rename and code actions are implemented in the language server, but acceptance in the editor depends on which LSP requests Zed surfaces. Completion covers HTTP methods, common headers/values and `{{...}}` expressions (file variables, active-environment/`$shared` names, system variables and `@name` request paths); hover masks secrets; navigation and code actions carry names/ranges only. Diagnostics, document symbols, folding, code lenses and request execution are available. `Convert cURL to request` replaces a selected command with `.http` text via a UTF-16-safe edit (`docs/DECISIONS.md#D-082`).
 - **`# @env <name>` is parsed but not applied.** The active environment changes through settings, a code action or `restclient.switchEnvironment`; use one of those until the directive is wired (`docs/DECISIONS.md#D-078`).
-- **`restclient.clearHistory` drops cached records only.** Already-written `.httpresp` files and in-flight requests are untouched; delete response files yourself if needed.
+- **`restclient.clearHistory` drops cached records and the persistent history file.** Already-written `.httpresp` files and in-flight requests are untouched; delete response files yourself if needed.
 
 ---
 

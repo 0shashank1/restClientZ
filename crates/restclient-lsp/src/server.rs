@@ -42,7 +42,8 @@ use crate::{
     settings_from_value, spawn_refresh, static_completions, supports_configuration,
     supports_work_done_progress, workspace_root, CommandRequest, CompletionVariables, Diagnostics,
     DocumentPresenter, DocumentSnapshot, DocumentStore, ExecutionError, ExecutionRecord,
-    ExecutionService, Presentation, ResponsePresenter, SettingsStore, DEFAULT_MAX_RECORDS,
+    ExecutionService, HistoryEntry, HistoryStore, Presentation, ResponsePresenter, SettingsStore,
+    DEFAULT_MAX_RECORDS,
 };
 
 type ProgressHandle = OngoingProgress<Bounded, Cancellable>;
@@ -127,10 +128,32 @@ impl Backend {
             .with_options(settings.send_options())
     }
 
+    /// Builds a history store from current settings, when recording is allowed.
+    async fn history_store(&self, require_enabled: bool) -> Option<HistoryStore> {
+        let settings = self.settings.settings().await;
+        if require_enabled && !settings.history_enabled {
+            return None;
+        }
+        let directory = if settings.response_dir.is_absolute() {
+            settings.response_dir.clone()
+        } else {
+            self.settings
+                .workspace_root()
+                .await?
+                .join(&settings.response_dir)
+        };
+        Some(HistoryStore::new(
+            &directory,
+            settings.max_responses,
+            settings.allow_unredacted_history,
+        ))
+    }
+
     /// Spawns one send so the protocol loop never waits on network I/O.
     async fn spawn_send(&self, snapshot: &DocumentSnapshot, id: String, block: RequestBlock) {
         let label = request_label(snapshot, &block);
         let preparer = self.preparer_for(snapshot).await;
+        let history = self.history_store(true).await;
         let service = self.execution.clone();
         let presenter = self.presenter.clone();
         let settings = self.settings.clone();
@@ -140,6 +163,16 @@ impl Backend {
             let progress = begin_progress(&client, &id, progress).await;
             match service.send(&id, &preparer, &block).await {
                 Ok(record) => {
+                    if let Some(history) = history {
+                        let snapshot = record.clone();
+                        let recorded = tokio::task::spawn_blocking(move || {
+                            record_history(&history, &snapshot)
+                        })
+                        .await;
+                        if !matches!(recorded, Ok(true)) {
+                            tracing::warn!("history recording failed");
+                        }
+                    }
                     if let Some(progress) = &progress {
                         progress
                             .report_with_message("response received", 50, None)
@@ -264,6 +297,44 @@ fn summary_message(record: &ExecutionRecord, path: Option<&Path>) -> String {
         Some(path) => format!("{summary}; response: {}", path.display()),
         None => summary,
     }
+}
+
+/// Records one redacted history entry from a completed send.
+fn record_history(store: &HistoryStore, record: &ExecutionRecord) -> bool {
+    let request_headers = record
+        .request
+        .headers
+        .iter()
+        .map(|header| (header.name.clone(), header.value.clone()))
+        .collect::<Vec<_>>();
+    let headers = record
+        .response
+        .headers
+        .iter()
+        .map(|header| (header.name.clone(), header.value.clone()))
+        .collect::<Vec<_>>();
+    store
+        .record(HistoryEntry {
+            name: record.name.as_deref(),
+            method: &record.request.method,
+            url: &record.request.url,
+            status: record.response.status,
+            duration_ms: u64::try_from(
+                record
+                    .response
+                    .timing
+                    .total
+                    .as_millis()
+                    .min(u128::from(u64::MAX)),
+            )
+            .unwrap_or(u64::MAX),
+            body_size: record.response.body.len(),
+            content_type: record.response.content_type(),
+            request_headers: &request_headers,
+            headers: &headers,
+            body: Some(&record.response.body),
+        })
+        .is_ok()
 }
 
 /// Writes a response document and reveals it only for the `document` strategy.
@@ -570,6 +641,13 @@ impl LanguageServer for Backend {
             }
             CommandRequest::ClearHistory => {
                 self.execution.clear_records();
+                if let Some(history) = self.history_store(false).await {
+                    let cleared =
+                        tokio::task::spawn_blocking(move || history.clear().is_ok()).await;
+                    if !matches!(cleared, Ok(true)) {
+                        tracing::warn!("history deletion failed");
+                    }
+                }
                 Ok(Some(json!({"cleared": true})))
             }
         }
