@@ -152,6 +152,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Root + fuzz `cargo deny check` returned `advisories ok, bans ok, licenses ok, sources ok`; `cargo audit` scanned 306 crates against 1571 advisories with exit 0. Four packaging tests and release.yml YAML parse pass.
 - Tagged locally `m8-done` (not pushed). WASM build, Zed UI, GitHub Actions, cross compilation, nightly fuzz smoke and real download remain CI-only.
 
+### Added (M9 - P1 features)
+- Prompt variables can now be supplied non-interactively: CLI `send` accepts repeatable `--prompt NAME=VALUE` and `--public-prompt NAME=VALUE` plus piped `NAME=VALUE` stdin, while the LSP reads `prompts`, `publicPrompts` and `RESTCLIENT_PROMPT_<NAME>` (M9-T0, D-080). Prompt values are secret by default, and `ResolvedValue`, CLI and LSP debug output mask them.
+
 ### Verified in M3
 - Clean clone of `078018c` passed check, fmt, clippy `-D warnings`, workspace tests (58 core), doc-tests, docs, root + fuzz `deny check` and `cargo audit`.
 - Cycle detection, precedence, typed diagnostics and masking are covered by unit tests, four `proptest` invariants and two fuzz targets; `restclient-core` remains pure and unsafe-free.

@@ -6,14 +6,14 @@
 //! always win. No value is ever logged.
 
 use std::{
-    collections::BTreeMap,
+    collections::{BTreeMap, BTreeSet},
     fmt,
     path::Path,
     sync::atomic::{AtomicU64, Ordering},
     time::{SystemTime, UNIX_EPOCH},
 };
 
-use restclient_core::{Environment, EnvironmentSet, Resolver, SystemProvider};
+use restclient_core::{Environment, EnvironmentSet, ResolvedValue, Resolver, SystemProvider};
 use restclient_syntax::Document;
 use serde_json::Value;
 
@@ -225,9 +225,47 @@ pub(crate) fn parse_dotenv(text: &str) -> BTreeMap<String, String> {
 #[must_use]
 pub fn resolver_for(document: &Document, settings: &Settings, root: Option<&Path>) -> Resolver {
     let loaded = load_workspace_environment(root, settings);
-    Resolver::from_document(document, loaded.environments)
+    let mut resolver = Resolver::from_document(document, loaded.environments)
         .with_system_provider(NativeSystemProvider::new(loaded.dotenv))
-        .with_unresolved_policy(settings.unresolved_variables.policy())
+        .with_unresolved_policy(settings.unresolved_variables.policy());
+    for (name, value) in prompt_values(settings) {
+        resolver.insert_prompt(name, value);
+    }
+    resolver
+}
+
+fn prompt_values(settings: &Settings) -> BTreeMap<String, ResolvedValue> {
+    let public: BTreeSet<&str> = settings.public_prompts.iter().map(String::as_str).collect();
+    let mut values = BTreeMap::new();
+    for (name, value) in &settings.prompts {
+        let value = if public.contains(name.as_str()) {
+            ResolvedValue::public(value.clone())
+        } else {
+            ResolvedValue::secret(value.clone())
+        };
+        values.insert(name.clone(), value);
+    }
+
+    // `RESTCLIENT_PROMPT_<NAME>` gives non-interactive clients a way to pass
+    // prompt values without editing settings. Only the lower-cased name is
+    // derived; the value is never logged or exposed in a command title.
+    for (key, value) in std::env::vars() {
+        let Some(suffix) = key.strip_prefix("RESTCLIENT_PROMPT_") else {
+            continue;
+        };
+        if suffix.is_empty() {
+            continue;
+        }
+        let name = suffix.to_ascii_lowercase();
+        values.entry(name.clone()).or_insert_with(|| {
+            if public.contains(name.as_str()) {
+                ResolvedValue::public(value)
+            } else {
+                ResolvedValue::secret(value)
+            }
+        });
+    }
+    values
 }
 
 #[cfg(test)]
@@ -290,5 +328,23 @@ mod tests {
         assert_eq!(value.text(), "http://settings.test/health");
 
         std::fs::remove_dir_all(&root).unwrap();
+    }
+
+    #[test]
+    fn resolver_uses_prompt_settings_with_masked_by_default() {
+        let settings = crate::settings_from_value(&json!({
+            "prompts": {"token": "s3cr3t", "host": "https://example.com"},
+            "publicPrompts": ["host"]
+        }))
+        .unwrap();
+        let document = parse_document("demo\n");
+        let resolver = resolver_for(&document, &settings, None);
+
+        let token = resolver.resolve("token").unwrap();
+        assert_eq!(token.text(), "s3cr3t");
+        assert_eq!(token.masked(), "***");
+        let host = resolver.resolve("host").unwrap();
+        assert_eq!(host.text(), "https://example.com");
+        assert_eq!(host.masked(), "https://example.com");
     }
 }

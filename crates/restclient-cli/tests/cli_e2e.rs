@@ -9,8 +9,9 @@
 use std::{
     ffi::OsString,
     fs,
+    io::Write,
     path::PathBuf,
-    process::{Command, Output},
+    process::{Command, Output, Stdio},
     sync::atomic::{AtomicU64, Ordering},
 };
 
@@ -69,6 +70,27 @@ async fn run(args: impl IntoIterator<Item = OsString>) -> Output {
     tokio::task::spawn_blocking(move || binary().args(args).output().expect("spawn CLI"))
         .await
         .expect("join CLI task")
+}
+
+async fn run_with_stdin(args: impl IntoIterator<Item = OsString>, stdin: &str) -> Output {
+    let args: Vec<OsString> = args.into_iter().collect();
+    let input = stdin.to_owned();
+    tokio::task::spawn_blocking(move || {
+        let mut child = binary()
+            .args(args)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()
+            .expect("spawn CLI");
+        if let Some(mut pipe) = child.stdin.take() {
+            pipe.write_all(input.as_bytes())
+                .expect("write prompt stdin");
+        }
+        child.wait_with_output().expect("wait for CLI")
+    })
+    .await
+    .expect("join CLI task")
 }
 
 fn strings(values: &[&str]) -> Vec<OsString> {
@@ -266,6 +288,79 @@ async fn fail_on_http_error_uses_dedicated_exit_code() {
     ]))
     .await;
     assert!(output.status.success(), "{}", stderr(&output));
+}
+
+#[tokio::test]
+async fn prompt_values_come_from_flags_or_stdin() {
+    let fixture = Fixture::new().await;
+    let host = fixture.server.uri();
+    let environments = format!("{{\"dev\":{{\"host\":\"{host}\"}}}}");
+    let settings = fixture.settings("dev", &environments);
+    let file = fixture.request_file(
+        "prompt.http",
+        "### prompt\n# @prompt token\nPOST {{host}}/echo\nAuthorization: Bearer {{token}}\n\n{\"id\":1}\n",
+    );
+    let file_text = file.to_string_lossy().into_owned();
+    let settings_text = settings.to_string_lossy().into_owned();
+
+    for secret in ["flag-secret", "stdin-secret"] {
+        Mock::given(method("POST"))
+            .and(path("/echo"))
+            .and(header("authorization", format!("Bearer {secret}")))
+            .respond_with(ResponseTemplate::new(200).set_body_string("ok"))
+            .expect(1)
+            .mount(&fixture.server)
+            .await;
+    }
+
+    let output = run(strings(&[
+        "send",
+        &file_text,
+        "--line",
+        "2",
+        "--env",
+        "dev",
+        "--prompt",
+        "token=flag-secret",
+        "--settings",
+        &settings_text,
+    ]))
+    .await;
+    assert!(output.status.success(), "{}", stderr(&output));
+    assert!(!text(&output).contains("flag-secret"));
+    assert!(!stderr(&output).contains("flag-secret"));
+
+    let output = run_with_stdin(
+        strings(&[
+            "send",
+            &file_text,
+            "--line",
+            "2",
+            "--env",
+            "dev",
+            "--settings",
+            &settings_text,
+        ]),
+        "token=stdin-secret\n",
+    )
+    .await;
+    assert!(output.status.success(), "{}", stderr(&output));
+    assert!(!text(&output).contains("stdin-secret"));
+    assert!(!stderr(&output).contains("stdin-secret"));
+
+    let output = run(strings(&[
+        "send",
+        &file_text,
+        "--line",
+        "2",
+        "--env",
+        "dev",
+        "--settings",
+        &settings_text,
+    ]))
+    .await;
+    assert!(!output.status.success());
+    assert!(stderr(&output).contains("unresolved variable 'token'"));
 }
 
 #[tokio::test]

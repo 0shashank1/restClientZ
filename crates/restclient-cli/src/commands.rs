@@ -5,12 +5,13 @@
 //! directly. Unexpected failures are returned as typed [`CliError`]s.
 
 use std::{
+    collections::BTreeMap,
     fs,
-    io::Write,
+    io::{self, IsTerminal, Read, Write},
     path::{Path, PathBuf},
 };
 
-use restclient_core::{ResolveError, Resolver, UnresolvedPolicy};
+use restclient_core::{ResolveError, ResolvedValue, Resolver, UnresolvedPolicy};
 use restclient_http::{
     format_response_with_name, to_curl, PrepareError, RequestPreparer, ReqwestTransport, SendError,
     SendOptions, Transport,
@@ -57,6 +58,10 @@ pub(crate) enum CliError {
     /// The current working directory was unavailable.
     #[error("could not determine the current directory: {0}")]
     CurrentDir(String),
+
+    /// Standard input could not be read for prompt values.
+    #[error("could not read prompt values from stdin: {0}")]
+    PromptInput(String),
 
     /// No request selector was supplied.
     #[error("select a request with --line, --name or --all")]
@@ -130,7 +135,14 @@ pub(crate) async fn run_send(args: &SendArgs) -> Result<ExitCode, CliError> {
         &settings::find_workspace_root(&file),
         args.settings.as_deref(),
     )?;
-    let preparer = make_preparer(&file, &loaded, &parsed, args.environment.as_deref())?;
+    let prompts = prompt_values(args)?;
+    let preparer = make_preparer(
+        &file,
+        &loaded,
+        &parsed,
+        args.environment.as_deref(),
+        &prompts,
+    )?;
     let blocks = select_requests(
         &parsed.document,
         &source,
@@ -193,7 +205,13 @@ pub(crate) fn run_curl(args: &CurlArgs) -> Result<ExitCode, CliError> {
         &settings::find_workspace_root(&file),
         args.settings.as_deref(),
     )?;
-    let preparer = make_preparer(&file, &loaded, &parsed, args.environment.as_deref())?;
+    let preparer = make_preparer(
+        &file,
+        &loaded,
+        &parsed,
+        args.environment.as_deref(),
+        &BTreeMap::new(),
+    )?;
     let block = blocks
         .first()
         .ok_or_else(|| CliError::NoRequests { path: file.clone() })?;
@@ -332,11 +350,57 @@ pub(crate) fn select_requests<'a>(
         })
 }
 
+fn prompt_values(args: &SendArgs) -> Result<BTreeMap<String, ResolvedValue>, CliError> {
+    let mut values = BTreeMap::new();
+    if !io::stdin().is_terminal() {
+        let mut text = String::new();
+        io::stdin()
+            .read_to_string(&mut text)
+            .map_err(|error| CliError::PromptInput(error.to_string()))?;
+        for (name, value) in parse_prompt_stdin(&text)? {
+            values.insert(name, ResolvedValue::secret(value));
+        }
+    }
+    for (name, value) in &args.prompt {
+        values.insert(name.clone(), ResolvedValue::secret(value.clone()));
+    }
+    for (name, value) in &args.public_prompt {
+        values.insert(name.clone(), ResolvedValue::public(value.clone()));
+    }
+    Ok(values)
+}
+
+fn parse_prompt_stdin(text: &str) -> Result<Vec<(String, String)>, CliError> {
+    let mut values = Vec::new();
+    for (index, line) in text.lines().enumerate() {
+        let trimmed = line.trim();
+        if trimmed.is_empty() || trimmed.starts_with('#') {
+            continue;
+        }
+        let Some((name, value)) = trimmed.split_once('=') else {
+            return Err(CliError::PromptInput(format!(
+                "line {} is not NAME=VALUE",
+                index + 1
+            )));
+        };
+        let name = name.trim();
+        if name.is_empty() {
+            return Err(CliError::PromptInput(format!(
+                "line {} has an empty name",
+                index + 1
+            )));
+        }
+        values.push((name.to_owned(), value.trim().to_owned()));
+    }
+    Ok(values)
+}
+
 fn make_preparer(
     file: &Path,
     loaded: &settings::LoadedSettings,
     parsed: &restclient_syntax::ParseResult,
     environment: Option<&str>,
+    prompts: &BTreeMap<String, ResolvedValue>,
 ) -> Result<RequestPreparer, CliError> {
     let mut environments = loaded.environments.clone();
     settings::activate(&mut environments, &loaded.settings, environment)?;
@@ -345,9 +409,12 @@ fn make_preparer(
     } else {
         UnresolvedPolicy::Error
     };
-    let resolver = Resolver::from_document(&parsed.document, environments)
+    let mut resolver = Resolver::from_document(&parsed.document, environments)
         .with_system_provider(CliSystemProvider::new(loaded.dotenv.clone()))
         .with_unresolved_policy(policy);
+    for (name, value) in prompts {
+        resolver.insert_prompt(name.clone(), value.clone());
+    }
     let mut options = SendOptions::default();
     for (name, value) in &loaded.settings.default_headers {
         options = options.with_default_header(name, value);
@@ -456,10 +523,27 @@ fn sanitize(name: &str) -> String {
 #[cfg(test)]
 #[allow(clippy::expect_used)] // fixed fixtures must fail loudly
 mod tests {
-    use super::{sanitize, select_requests, CliError};
+    use super::{parse_prompt_stdin, sanitize, select_requests, CliError};
     use restclient_syntax::parse_document;
 
     const SOURCE: &str = "### first\nGET https://example.com/one\n\n### second\n# @name login\nPOST https://example.com/two\n\n### third\nGET https://example.com/three\n";
+
+    #[test]
+    fn prompt_stdin_ignores_comments_and_reports_bad_lines_without_values() {
+        let parsed = parse_prompt_stdin("# comment\n\ntoken = s3cr3t\nurl=https://example.com\n")
+            .expect("valid prompt lines");
+        assert_eq!(
+            parsed,
+            vec![
+                ("token".to_owned(), "s3cr3t".to_owned()),
+                ("url".to_owned(), "https://example.com".to_owned()),
+            ]
+        );
+        let error = parse_prompt_stdin("=oops\n").expect_err("empty name");
+        let message = error.to_string();
+        assert!(!message.contains("oops"), "error: {message}");
+        assert!(parse_prompt_stdin("broken\n").is_err());
+    }
 
     #[test]
     fn line_selection_accepts_zed_rows() {

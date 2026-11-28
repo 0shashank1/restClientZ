@@ -28,7 +28,7 @@ Inspired by [Huachao/vscode-restclient](https://github.com/Huachao/vscode-restcl
 | Area | P0 (MVP) | P1 (v1.0) | P2 (later) |
 |---|---|---|---|
 | Syntax | `###` blocks, comments, request line with URL continuation, headers, raw/JSON/XML/form/multipart bodies, file includes, named requests | GraphQL, cURL import | — |
-| Variables | File, environment, request (JSONPath/XPath), system variables, `\{{` escaping, cycle detection | Prompt variables via env/CLI | AAD/OIDC tokens |
+| Variables | File, environment, request (JSONPath/XPath), system variables, `\{{` escaping, cycle detection | Prompt variables via settings/env/CLI stdin | AAD/OIDC tokens |
 | Auth | Basic (auto base64), Bearer pass-through | Digest, AWS SigV4, client certs, custom CA | OAuth/AAD |
 | Responses | `.httpresp` documents, pretty-print, cookies, redirects, proxy, timeouts, size cap | Request history | Assertions |
 | Editor | Diagnostics, completion, document symbols, code lens, runnable ▶ | Hover, go-to-definition/references/rename, folding, code actions | Formatting, semantic tokens |
@@ -182,7 +182,7 @@ Secrets are redacted from logs, history and response files; file includes are co
 ## Known limitations
 
 - **No webview or custom panel.** Zed extensions cannot provide one, so responses are opened as `.httpresp` documents with `window/showDocument`, or shown as a message / terminal output (`docs/DECISIONS.md#D-008`).
-- **`@prompt` cannot collect free-form text in Zed.** Provide values through settings, `.env`, or CLI stdin (`docs/DECISIONS.md#D-010`).
+- **`@prompt` cannot collect free-form text in Zed.** Provide values through the LSP's `prompts`/`publicPrompts` settings or `RESTCLIENT_PROMPT_<NAME>`, or through CLI `--prompt`/`--public-prompt` or piped `NAME=VALUE` stdin. Values are secret by default (`docs/DECISIONS.md#D-010`, D-080).
 - **"Copy as cURL" opens a scratch document** rather than writing to the clipboard; the CLI prints to stdout (`docs/DECISIONS.md#D-011`).
 - **No status-bar environment picker.** Use the `Switch environment → <name>` code action, the `restclient.switchEnvironment` command, a setting, or a directive (`prompt.md` §5.4).
 - **Automatic install needs network access and a supported platform.** x86_64/aarch64 macOS, Linux (glibc) and Windows are published; 32-bit x86 and other platforms have no release asset, so install manually or use `binary.path`. Zed does not report a libc flavour, so Linux auto-install always selects the glibc archive; musl archives are published for manual use only. The `example/restclientzed` repository is still a placeholder (`docs/OPEN_QUESTIONS.md#oq-006`), so in this checkout automatic download cannot succeed until the real repository is supplied; PATH/`binary.path` overrides still work.

@@ -3,7 +3,7 @@
 //! The CLI mirrors Zed's task variables: `--line` accepts Zed's 1-based
 //! `$ZED_ROW` directly so `.zed/tasks.json` needs no arithmetic.
 
-use std::path::PathBuf;
+use std::{fmt, path::PathBuf};
 
 use clap::{Args, Parser, Subcommand};
 use restclient_http::ResponseFormat;
@@ -66,7 +66,7 @@ pub(crate) enum Command {
 }
 
 /// Options for `restclient send`.
-#[derive(Debug, Args)]
+#[derive(Args)]
 #[non_exhaustive]
 pub(crate) struct SendArgs {
     /// `.http` file containing the request(s).
@@ -88,6 +88,14 @@ pub(crate) struct SendArgs {
     #[arg(long = "env", value_name = "NAME")]
     pub environment: Option<String>,
 
+    /// Supply a `# @prompt` variable as a secret value (repeatable).
+    #[arg(long, value_name = "NAME=VALUE", value_parser = parse_prompt_pair)]
+    pub prompt: Vec<(String, String)>,
+
+    /// Supply a `# @prompt` variable as a non-secret value (repeatable).
+    #[arg(long, value_name = "NAME=VALUE", value_parser = parse_prompt_pair)]
+    pub public_prompt: Vec<(String, String)>,
+
     /// Response presentation format.
     #[arg(long, default_value = "pretty", value_name = "FORMAT")]
     pub format: ResponseFormat,
@@ -108,6 +116,49 @@ pub(crate) struct SendArgs {
     /// Explicit path to a Zed `settings.json`.
     #[arg(long, value_name = "PATH")]
     pub settings: Option<PathBuf>,
+}
+
+impl fmt::Debug for SendArgs {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("SendArgs")
+            .field("file", &self.file)
+            .field("line", &self.line)
+            .field("name", &self.name)
+            .field("all", &self.all)
+            .field("environment", &self.environment)
+            .field("prompt", &MaskedPromptPairs(&self.prompt))
+            .field("public_prompt", &MaskedPromptPairs(&self.public_prompt))
+            .field("format", &self.format)
+            .field("output", &self.output)
+            .field("no_color", &self.no_color)
+            .field("fail_on_http_error", &self.fail_on_http_error)
+            .field("settings", &self.settings)
+            .finish_non_exhaustive()
+    }
+}
+
+struct MaskedPromptPairs<'a>(&'a [(String, String)]);
+
+impl fmt::Debug for MaskedPromptPairs<'_> {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let mut map = formatter.debug_map();
+        for (name, _) in self.0 {
+            map.entry(name, &"***");
+        }
+        map.finish()
+    }
+}
+
+fn parse_prompt_pair(value: &str) -> Result<(String, String), String> {
+    let Some((name, text)) = value.split_once('=') else {
+        return Err("expected NAME=VALUE".to_owned());
+    };
+    let name = name.trim();
+    if name.is_empty() {
+        return Err("prompt name must not be empty".to_owned());
+    }
+    Ok((name.to_owned(), text.to_owned()))
 }
 
 /// Options for `restclient curl`.
@@ -165,7 +216,7 @@ pub(crate) fn parse_args(
 #[cfg(test)]
 #[allow(clippy::expect_used, clippy::panic)] // fixed argv fixtures must fail loudly
 mod tests {
-    use super::{parse_args, Command, ExitCode, ResponseFormat};
+    use super::{parse_args, parse_prompt_pair, Command, ExitCode, ResponseFormat};
 
     #[test]
     fn send_defaults_to_pretty_and_current_line_unset() {
@@ -225,6 +276,36 @@ mod tests {
         assert_eq!(
             args.settings,
             Some(std::path::PathBuf::from("settings.json"))
+        );
+    }
+
+    #[test]
+    fn prompt_flags_are_repeatable_and_masked_in_debug() {
+        let cli = parse_args([
+            "send",
+            "demo.http",
+            "--prompt",
+            "token=one=two",
+            "--public-prompt",
+            "host=https://example.com",
+        ])
+        .expect("parse prompts");
+        let Command::Send(args) = cli.command else {
+            panic!("expected send command");
+        };
+        assert_eq!(args.prompt, [("token".to_owned(), "one=two".to_owned())]);
+        assert_eq!(
+            args.public_prompt,
+            [("host".to_owned(), "https://example.com".to_owned())]
+        );
+        let debug = format!("{args:?}");
+        assert!(!debug.contains("one=two"), "debug: {debug}");
+        assert!(!debug.contains("https://example.com"), "debug: {debug}");
+        assert!(parse_prompt_pair("=value").is_err());
+        assert!(parse_prompt_pair("name").is_err());
+        assert_eq!(
+            parse_prompt_pair(" name = value "),
+            Ok(("name".to_owned(), " value ".to_owned()))
         );
     }
 

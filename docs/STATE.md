@@ -1,14 +1,14 @@
 # STATE (keep under 60 lines; overwrite fields, don't append history)
-Last updated: 2026-11-28T12:35:00Z by OpenCode Agent
+Last updated: 2026-11-28T13:05:00Z by OpenCode Agent
 Current milestone: M9 - P1 features (M0-M8 tagged `m0-done`…`m8-done`)
-Current task: M9-T0 - prompt variables with CLI/editor fallbacks (not started)
-Last green commit: M9-TN expansion tree (hash after commit)
+Current task: M9-T1 - GraphQL request preparation (not started)
+Last green commit: M9-T0 commit (M9-T0)
 Baseline: green for all locally runnable checks; wasm + Zed UI + GitHub Actions + nightly fuzz smoke unverified locally
 
-## Current task plan (M9-T0, not started)
-- Verify the existing `Resolver::with_prompt` seam and CLI settings/env loading; add repeatable `--prompt NAME=VALUE` and stdin `NAME=VALUE` lines without logging values.
-- Wire LSP prompt values from settings/environment only, keeping unresolved prompts blocked by default and values sensitive.
-- Add unit + CLI integration tests, update README/SETTINGS/SYNTAX for the Zed prompt limitation, verify and commit separately.
+## Current task plan (M9-T1, not started)
+- Add typed preparation errors and validate JSON bodies with `query`/optional `variables` when `X-Request-Type: GraphQL` is present.
+- Ensure `Content-Type: application/json` is set without overwriting an explicit header.
+- Add local-server integration tests and update SYNTAX/SETTINGS docs; verify and commit separately.
 
 ## Completed milestones / tasks
 - M0/M1/M2/M3 gates: done, tagged `m0-done`, `m1-done`, `m2-done`, `m3-done`.
@@ -19,13 +19,13 @@ Baseline: green for all locally runnable checks; wasm + Zed UI + GitHub Actions 
 - M7: T0 `213b457`, T1 `ddb0a37`, T2 `0a5c7f3`, T3 `bdcc471`, T4 `99a0ead`, T5 `9f4d77a`, T6 `7acfdda`, T7 `8cb9f5b`, GATE `fc803cc`; tagged `m7-done` (no push).
 - M8-TN `f2a66a5`, T1 `e140f64`, T2 `23567ed`, T3 `74544ff`, T4 `4e9653a`, T5 `8d46c8d`, T6 `41160d3`, T7 `540d930`, GATE tagged `m8-done`; next M9-TN.
 - M8-GATE: clean clone `540d930` passed check/fmt/clippy/tests/docs/doc-tests (362 passed, 0 failed), root + fuzz deny, audit, 4 packaging tests and release.yml YAML parse. No push.
+- M9-TN `055495c` (task expansion, D-079); M9-T0 `M9-T0 commit` (D-080); next M9-T1.
 
-## Last verification (actual results, 2026-11-28, M8-GATE)
-- Clean clone at `540d930`: `cargo check --workspace --all-targets`, `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targets -- -D warnings` → clean.
-- `cargo test --workspace` → 362 passed, 0 failed (includes `tests/m8_corpus.rs`); `cargo doc --workspace --no-deps` → clean; `cargo test --workspace --doc` → 0 failed.
-- `cargo bench -p restclient-lsp --bench completion_bench -- --sample-size 10 --measurement-time 1 --warm-up-time 1` → 198.12 µs mean, 173.58 µs p95; no >20% regression from ~204/~180 µs baseline.
-- Root + fuzz `cargo deny check` → `advisories ok, bans ok, licenses ok, sources ok`; `cargo audit` → exit 0, 306 crates, 1571 advisories.
-- Logs: `target/agent-logs/m8-gate-clean-{check,fmt,clippy,tests,doc,doc-tests,deny-root,deny-fuzz,audit,packaging}.log`.
+## Last verification (actual results, 2026-11-28, M9-T0 tree)
+- `cargo fmt --all -- --check`, `cargo check --workspace --all-targets`, `cargo clippy --workspace --all-targets -- -D warnings` → clean.
+- `cargo test --workspace` → 366 passed, 0 failed (includes new prompt CLI e2e and unit tests); `cargo doc --workspace --no-deps` → clean; `cargo test --workspace --doc` → 0 failed.
+- No dependency changes in M9-T0; M8-GATE root+fuzz deny and audit remain applicable.
+- Logs: `target/agent-logs/m9-t0-{tests,doc,doc-tests}.log`.
 - Nightly fuzz smoke and WASM build are CI-only here (no nightly/target); use `CARGO_TARGET_DIR` under `/home` — `/tmp` is a 7.7G tmpfs that exhausted linking in an earlier run.
 
 ## Blockers

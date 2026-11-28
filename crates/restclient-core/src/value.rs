@@ -4,15 +4,25 @@
 //! request lines, headers and bodies. Sensitivity travels with the value so
 //! masking stays a pure function of the value itself.
 
-use std::borrow::Cow;
+use std::{borrow::Cow, fmt};
 
 use crate::{mask, Sensitivity};
 
 /// A resolved variable value ready for interpolation.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq)]
 pub struct ResolvedValue {
     text: String,
     sensitivity: Sensitivity,
+}
+
+impl fmt::Debug for ResolvedValue {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("ResolvedValue")
+            .field("text", &self.masked())
+            .field("sensitivity", &self.sensitivity)
+            .finish()
+    }
 }
 
 impl ResolvedValue {
@@ -73,6 +83,9 @@ mod tests {
         let value = ResolvedValue::secret("s3cr3t");
         assert_eq!(value.text(), "s3cr3t");
         assert_eq!(value.masked(), MASK);
+        let debug = format!("{value:?}");
+        assert!(!debug.contains("s3cr3t"), "debug: {debug}");
+        assert!(debug.contains(MASK), "debug: {debug}");
     }
 
     #[test]

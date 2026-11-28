@@ -37,6 +37,8 @@ fn defaults_cover_every_documented_key() {
     assert!(settings.auto_run_dependencies);
     assert_eq!(settings.unresolved_variables, UnresolvedVariables::Block);
     assert!(settings.history_enabled);
+    assert_eq!(settings.prompts, std::collections::BTreeMap::new());
+    assert_eq!(settings.public_prompts, Vec::<String>::new());
 }
 
 #[test]
@@ -61,7 +63,9 @@ fn parses_full_settings_object_with_scalar_coercion() {
         "certificates": ["ca.pem"],
         "autoRunDependencies": false,
         "unresolvedVariables": "warn",
-        "historyEnabled": false
+        "historyEnabled": false,
+        "prompts": {"token": "s3cr3t", "host": "https://example.com"},
+        "publicPrompts": ["host"]
     });
     let settings = settings_from_value(&value).expect("valid settings");
 
@@ -83,6 +87,10 @@ fn parses_full_settings_object_with_scalar_coercion() {
         UnresolvedPolicy::Warn
     );
     assert!(!settings.history_enabled);
+    assert_eq!(settings.prompts["token"], "s3cr3t");
+    assert_eq!(settings.public_prompts, ["host"]);
+    let debug = format!("{settings:?}");
+    assert!(!debug.contains("s3cr3t"), "debug: {debug}");
 }
 
 #[test]

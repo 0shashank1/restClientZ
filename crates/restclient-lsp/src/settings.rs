@@ -125,6 +125,11 @@ pub struct Settings {
     pub unresolved_variables: UnresolvedVariables,
     /// Whether sent requests are recorded in history.
     pub history_enabled: bool,
+    /// Values supplied for `# @prompt` variables.
+    #[serde(deserialize_with = "deserialize_string_map")]
+    pub prompts: BTreeMap<String, String>,
+    /// Prompt variable names whose values are not secret.
+    pub public_prompts: Vec<String>,
 }
 
 impl Default for Settings {
@@ -147,6 +152,8 @@ impl Default for Settings {
             auto_run_dependencies: true,
             unresolved_variables: UnresolvedVariables::Block,
             history_enabled: true,
+            prompts: BTreeMap::new(),
+            public_prompts: Vec::new(),
         }
     }
 }
@@ -171,6 +178,8 @@ impl fmt::Debug for Settings {
             .field("auto_run_dependencies", &self.auto_run_dependencies)
             .field("unresolved_variables", &self.unresolved_variables)
             .field("history_enabled", &self.history_enabled)
+            .field("prompts", &MaskedMap(&self.prompts))
+            .field("public_prompts", &self.public_prompts)
             .finish_non_exhaustive()
     }
 }
@@ -401,6 +410,8 @@ const KNOWN_KEYS: &[&str] = &[
     "autoRunDependencies",
     "unresolvedVariables",
     "historyEnabled",
+    "prompts",
+    "publicPrompts",
 ];
 
 /// Requests settings from the client. Call this outside the message loop.

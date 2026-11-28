@@ -135,7 +135,7 @@ Paths are resolved against the injected workspace root (callers pass the contain
 | `# @env <name>` | P0 | File-level environment override (e.g. `# @env staging`). |
 | `# @prompt <var> [description]` | P1 | Prompt-style variable; see the Zed limitation below. |
 
-`# @prompt` cannot collect free-form text in Zed: `window/showMessageRequest` only renders predefined buttons (`DECISIONS.md#D-010`). Provide the value through an environment, `.env`, or CLI stdin instead.
+`# @prompt` cannot collect free-form text in Zed: `window/showMessageRequest` only renders predefined buttons (`DECISIONS.md#D-010`). In the editor, provide values through the `prompts` setting, `publicPrompts` names, or `RESTCLIENT_PROMPT_<NAME>` process variables. From the CLI, use `restclient send --prompt NAME=VALUE` (repeatable), `--public-prompt NAME=VALUE`, or piped `NAME=VALUE` stdin lines. Values are secret by default (`D-080`).
 
 ---
 

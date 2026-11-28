@@ -83,6 +83,10 @@ All keys below belong inside `lsp.restclient-lsp.settings`.
 | `activeEnvironment` | string | none | P0 | Currently selected environment. Can also be changed by a code action or the `restclient.switchEnvironment` command. `# @env <name>` is parsed but not applied by the LSP (D-078). |
 | `autoRunDependencies` | boolean | `false` | P0 | Automatically run a named request referenced by a request variable when it has not been run yet. |
 | `unresolvedVariables` | `"block" \| "warn"` | `"block"` | P0 | Block sending when a variable cannot be resolved, or only warn. |
+| `prompts` | object of strings | `{}` | P1 | Non-interactive values for `# @prompt` variables; secret unless the name is in `publicPrompts`. |
+| `publicPrompts` | array of strings | `[]` | P1 | Prompt names whose values are intentionally non-secret. Only names are logged or shown. |
+
+Prompt values are highest-precedence resolver inputs. The LSP also accepts `RESTCLIENT_PROMPT_<NAME>` process variables (upper-case `<NAME>`, non-alphanumeric characters underscore-separated) when `prompts` has no value for that name. Zed cannot render a free-text LSP prompt (`D-010`), so these are the editor-side fallbacks. Prompt values are masked in logs, debug output and histories by default (`D-080`).
 
 The LSP offers one `Switch environment → <name>` code action per configured environment; `$shared` is a value layer and is not selectable. Only names reach the action title and arguments (D-076).
 
@@ -235,12 +239,14 @@ The CLI mirrors the LSP settings where relevant. Full command reference is in `R
 
 | Command | Key options |
 |---|---|
-| `restclient send <file>` | `--line N`, `--name NAME`, `--all`, `--env NAME`, `--format pretty\|raw\|json`, `--output PATH`, `--no-color`, `--fail-on-http-error` |
+| `restclient send <file>` | `--line N`, `--name NAME`, `--all`, `--env NAME`, `--prompt NAME=VALUE` (repeatable), `--public-prompt NAME=VALUE` (repeatable), `--format pretty\|raw\|json`, `--output PATH`, `--no-color`, `--fail-on-http-error` |
 | `restclient curl <file>` | `--line N` — print the request as cURL |
 | `restclient check <file>` | Parse and report diagnostics; nonzero exit on errors (CI-friendly) |
 | `restclient envs` | List available environments |
 
 `send` and `curl` accept `--settings PATH` to load a `settings.json` explicitly; otherwise the nearest ancestor `.zed/settings.json` of the request file is used (or the current workspace for `envs`). Environments are loaded in the precedence order from §1: Zed settings, then `.zed/restclient.env.json`, then workspace `.env`. `--env` overrides `activeEnvironment`. `.env` values are exposed to `$dotenv` and are shared by every environment.
+
+For `send`, prompt values may also arrive as piped `NAME=VALUE` stdin lines (one per line; comments and blank lines are ignored). Flags override stdin, and `--public-prompt` overrides a same-named secret value. Values from `--prompt` and stdin are secret. An absent prompt still fails by default under `unresolvedVariables: "block"`. `curl` does not accept prompt flags; use environments/settings for that command (`D-080`).
 
 `--line N` is **1-based** so Zed's `$ZED_ROW` can be passed through unchanged (`["send", "$ZED_FILE", "--line", "$ZED_ROW"]`); `--name` selects a `# @name`, and `--all` sends every request in document order. With `--output PATH`, a single response is written to that file and `--all` treats `PATH` as a directory, writing zero-padded `<index>-<name>.httpresp` files. `--no-color` is accepted for parity with editor tasks: CLI output is plain text, so colour is never emitted. Error diagnostics go to stderr; response output goes to stdout or `--output`.
 
