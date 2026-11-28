@@ -4,6 +4,7 @@
 
 mod common;
 
+use restclient_lsp::M6_COMMANDS;
 use serde_json::{json, Value};
 
 use common::Transcript;
@@ -27,6 +28,11 @@ async fn initialize_and_shutdown_over_stdio() {
     assert_eq!(capabilities["textDocumentSync"]["change"], 2);
     assert_eq!(capabilities["documentSymbolProvider"], true);
     assert_eq!(capabilities["foldingRangeProvider"], true);
+    assert_eq!(capabilities["codeLensProvider"]["resolveProvider"], false);
+    assert_eq!(
+        capabilities["executeCommandProvider"]["commands"],
+        json!(M6_COMMANDS)
+    );
 
     transcript.notify("initialized", json!({})).await;
     transcript.request(2, "shutdown", Value::Null).await;

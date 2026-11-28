@@ -10,17 +10,19 @@ use restclient_syntax::parse_document;
 use tower_lsp_server::{
     jsonrpc::Result,
     ls_types::{
-        DidChangeConfigurationParams, DidChangeTextDocumentParams, DidCloseTextDocumentParams,
-        DidOpenTextDocumentParams, DocumentSymbolParams, DocumentSymbolResponse, FoldingRange,
-        FoldingRangeParams, InitializeParams, InitializeResult, ServerInfo,
+        CodeLens, CodeLensParams, DidChangeConfigurationParams, DidChangeTextDocumentParams,
+        DidCloseTextDocumentParams, DidOpenTextDocumentParams, DocumentSymbolParams,
+        DocumentSymbolResponse, FoldingRange, FoldingRangeParams, InitializeParams,
+        InitializeResult, ServerInfo,
     },
     Client, LanguageServer,
 };
 
 use crate::{
-    base_capabilities, document_symbols, folding_ranges, has_settings, resolver_for,
-    settings_from_value, spawn_refresh, supports_configuration, workspace_root, Diagnostics,
-    DocumentSnapshot, DocumentStore, ExecutionService, SettingsStore, DEFAULT_MAX_RECORDS,
+    base_capabilities, document_symbols, folding_ranges, has_settings, request_code_lenses,
+    resolver_for, settings_from_value, spawn_refresh, supports_configuration, workspace_root,
+    Diagnostics, DocumentSnapshot, DocumentStore, ExecutionService, SettingsStore,
+    DEFAULT_MAX_RECORDS,
 };
 
 /// The language server backend.
@@ -140,6 +142,14 @@ impl LanguageServer for Backend {
         } else if self.settings.supports_configuration().await {
             spawn_refresh(self.client.clone(), self.settings.clone());
         }
+    }
+
+    async fn code_lens(&self, params: CodeLensParams) -> Result<Option<Vec<CodeLens>>> {
+        let Some(snapshot) = self.documents.snapshot(&params.text_document.uri) else {
+            return Ok(None);
+        };
+        let uri = params.text_document.uri.to_string();
+        Ok(Some(request_code_lenses(&snapshot, &uri)))
     }
 
     async fn document_symbol(

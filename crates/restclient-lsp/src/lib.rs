@@ -9,6 +9,8 @@
 
 #![forbid(unsafe_code)]
 
+mod code_lens;
+mod commands;
 mod diagnostics;
 mod documents;
 mod execution;
@@ -20,6 +22,10 @@ mod server;
 mod settings;
 mod symbols;
 
+pub use code_lens::request_code_lenses;
+pub use commands::{
+    request_id, CANCEL, COPY_AS_CURL, M6_COMMANDS, OPEN_LAST_RESPONSE, SEND, SEND_ALL,
+};
 pub use diagnostics::{compute_diagnostics, DiagnosticEvent, Diagnostics, DEBOUNCE};
 pub use documents::{DocumentSnapshot, DocumentStore};
 pub use execution::{ExecutionError, ExecutionRecord, ExecutionService, DEFAULT_MAX_RECORDS};
@@ -40,15 +46,15 @@ pub use settings::{
 pub use symbols::document_symbols;
 
 use tower_lsp_server::ls_types::{
-    FoldingRangeProviderCapability, OneOf, ServerCapabilities, TextDocumentSyncCapability,
-    TextDocumentSyncKind, TextDocumentSyncOptions,
+    CodeLensOptions, ExecuteCommandOptions, FoldingRangeProviderCapability, OneOf,
+    ServerCapabilities, TextDocumentSyncCapability, TextDocumentSyncKind, TextDocumentSyncOptions,
+    WorkDoneProgressOptions,
 };
 
-/// Capabilities implemented by the M5 base server.
+/// Capabilities implemented by the M5 base server plus M6 execution commands.
 ///
-/// Command, completion, hover and other providers are intentionally omitted
-/// until their implementing milestones so clients never advertise unsupported
-/// features.
+/// Completion, hover and other providers are intentionally omitted until their
+/// implementing milestones so clients never advertise unsupported features.
 #[must_use]
 pub fn base_capabilities() -> ServerCapabilities {
     ServerCapabilities {
@@ -61,6 +67,16 @@ pub fn base_capabilities() -> ServerCapabilities {
         )),
         document_symbol_provider: Some(OneOf::Left(true)),
         folding_range_provider: Some(FoldingRangeProviderCapability::Simple(true)),
+        code_lens_provider: Some(CodeLensOptions {
+            resolve_provider: Some(false),
+        }),
+        execute_command_provider: Some(ExecuteCommandOptions {
+            commands: M6_COMMANDS
+                .iter()
+                .map(|command| (*command).to_owned())
+                .collect(),
+            work_done_progress_options: WorkDoneProgressOptions::default(),
+        }),
         ..ServerCapabilities::default()
     }
 }
@@ -72,10 +88,10 @@ mod tests {
         TextDocumentSyncCapability, TextDocumentSyncKind, TextDocumentSyncOptions,
     };
 
-    use super::base_capabilities;
+    use super::{base_capabilities, M6_COMMANDS};
 
     #[test]
-    fn base_capabilities_advertise_only_m5_features() {
+    fn base_capabilities_advertise_execution_commands() {
         let caps = base_capabilities();
         assert!(matches!(
             &caps.text_document_sync,
@@ -92,6 +108,16 @@ mod tests {
         assert!(caps.completion_provider.is_none());
         assert!(caps.hover_provider.is_none());
         assert!(caps.code_action_provider.is_none());
-        assert!(caps.code_lens_provider.is_none());
+        assert_eq!(
+            caps.code_lens_provider
+                .and_then(|provider| provider.resolve_provider),
+            Some(false)
+        );
+        assert_eq!(
+            caps.execute_command_provider
+                .as_ref()
+                .map(|provider| provider.commands.clone()),
+            Some(M6_COMMANDS.iter().map(|id| (*id).to_owned()).collect())
+        );
     }
 }

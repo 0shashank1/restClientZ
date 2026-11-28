@@ -98,10 +98,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Typed `restclient` settings with secret-safe `Debug`, defaults for every §5.4 key, workspace-root capture and capability-gated background `workspace/configuration` fetch (M6-T1, D-057).
 - Off-loop `ExecutionService` over the `Transport` seam with per-id cancellation, a bounded response cache and value-free typed errors (M6-T2, D-058).
 - Native `ReqwestTransport` wired into `Backend`, settings-to-`SendOptions` mapping, workspace environment/dotenv loading behind a native system provider, and off-loop `didChangeConfiguration` refresh (M6-T3, D-059).
+- Code lens and command capabilities: four value-free lenses per request for Send/Copy as cURL/Cancel/Open Last Response, with UTF-16 ranges and stable argument shapes (M6-T4, D-060).
 
 ### Verified in M6 so far
 - Full workspace check, fmt, clippy `-D warnings`, tests, `deny check` and `audit` are green (300 locked crates, no vulnerabilities).
-- LSP coverage includes 28 unit tests, 12 settings tests, 6 mock-transport execution tests, 2 runtime tests and 12 in-process transcripts; no network is used in LSP tests.
+- LSP coverage includes 32 unit tests, 12 settings tests, 6 mock-transport execution tests, 2 runtime tests and 11 protocol/transcript tests; no network is used in LSP tests.
 
 ### Verified in M3
 - Clean clone of `078018c` passed check, fmt, clippy `-D warnings`, workspace tests (58 core), doc-tests, docs, root + fuzz `deny check` and `cargo audit`.

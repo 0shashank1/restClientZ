@@ -173,8 +173,9 @@ Gate: send from code lens opens .httpresp; message/terminal fallback verified; c
 - [x] M6-T3 Native transport and settings wiring.
   - Acceptance: `ReqwestTransport` used by the server; `followRedirect`/`timeoutMs`/`defaultHeaders`/`proxy`/`excludeHostsForProxy`/`rejectUnauthorized`/`maxBodyBytes` map into `SendOptions`; `Resolver` uses loaded environments plus an I/O-backed system provider; settings refresh on `workspace/didChangeConfiguration` without blocking; tests assert the mapping.
   - Evidence: `Backend::new` uses `ReqwestTransport`, `with_transport` injects mocks, `Settings::send_options` maps all eight keys, and `runtime.rs` loads env JSON/`.env` under Zed settings with a native `SystemProvider` (D-059). `preparer_for` supplies a fresh per-send preparer. 12 settings tests, 2 runtime integration tests, 1 resolver unit test and 4 configuration transcripts pass; full check/fmt/clippy/tests/deny/audit green.
-- [ ] M6-T4 Code lens and command capabilities.
+- [x] M6-T4 Code lens and command capabilities.
   - Acceptance: `codeLensProvider { resolveProvider: false }` and `executeCommandProvider` with the M6 command ids; one lens per request for Send, Copy as cURL, Cancel and Open Last Response, anchored on the request line with UTF-16 ranges; unit + transcript tests.
+  - Evidence: `commands.rs` defines the five advertised ids and deterministic cancel ids; `code_lens.rs` emits four value-free lenses per request from `LineIndex` ranges (D-060). 4 unit tests plus `tests/code_lens.rs` and updated `tests/initialize.rs` pass; full check/fmt/clippy/tests/deny/audit green.
 - [ ] M6-T5 `workspace/executeCommand` dispatch.
   - Acceptance: `restclient.send {uri,requestIndex|line}`, `sendAll`, `cancel`, `copyAsCurl`, `openLastResponse` dispatch to the execution service; invalid params and unknown commands return JSON-RPC errors; copy-as-cURL reuses `restclient-http::to_curl` with redaction; transcript tests. Switch-environment/clear-cookies/clear-history commands are deferred to M8.
 - [ ] M6-T6 `ResponsePresenter` document strategy.
