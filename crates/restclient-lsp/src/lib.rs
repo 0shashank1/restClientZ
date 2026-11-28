@@ -11,6 +11,7 @@
 
 mod diagnostics;
 mod documents;
+mod execution;
 mod folding;
 mod logging;
 mod position;
@@ -20,6 +21,7 @@ mod symbols;
 
 pub use diagnostics::{compute_diagnostics, DiagnosticEvent, Diagnostics, DEBOUNCE};
 pub use documents::{DocumentSnapshot, DocumentStore};
+pub use execution::{ExecutionError, ExecutionRecord, ExecutionService, DEFAULT_MAX_RECORDS};
 pub use folding::folding_ranges;
 pub use logging::{init_logging, log_filter, DEFAULT_LOG_FILTER};
 pub use position::{

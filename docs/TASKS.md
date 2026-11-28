@@ -167,8 +167,9 @@ Gate: send from code lens opens .httpresp; message/terminal fallback verified; c
 - [x] M6-T1 LSP settings and workspace context.
   - Acceptance: typed `Settings` parsed from `workspace/configuration` section `restclient` with defaults for every prompt.md §5.4 key; workspace root resolved from `initialize`; environments built without blocking the message loop; unit tests for JSON parsing/defaults; DECISIONS entry for the fetch/refresh behaviour.
   - Evidence: `src/settings.rs` adds typed `Settings` (all 17 §5.4 keys), secret-masking `Debug`, scalar coercion, `SettingsStore` with precomputed `EnvironmentSet`, root precedence (`rootUri` → `rootPath` → first folder) and capability-gated background fetch (D-057). `tests/settings_tests.rs` (10 tests) and `tests/settings_fetch.rs` (2 transcripts) pass; full check/fmt/clippy/tests/deny/audit green.
-- [ ] M6-T2 Off-loop execution service with an injected transport.
+- [x] M6-T2 Off-loop execution service with an injected transport.
   - Acceptance: `ExecutionService` prepares a parsed request via `RequestPreparer`, sends through `Transport` (mock in tests), keeps a bounded response record cache, owns cancellation tokens keyed by id, and returns typed errors; unit tests cover success, prepare/transport errors, cancellation and eviction; no network in tests.
+  - Evidence: `src/execution.rs` provides `send`, `cancel`, `record`/`last_record` and a bounded FIFO; errors carry only stable codes/kinds and `ExecutionRecord` has a secret-safe `Debug` (D-058). `tests/execution.rs` passes 6 tests with `MockTransport` and a slow cooperatively cancellable transport; full check/fmt/clippy/tests/deny/audit green.
 - [ ] M6-T3 Native transport and settings wiring.
   - Acceptance: `ReqwestTransport` used by the server; `followRedirect`/`timeoutMs`/`defaultHeaders`/`proxy`/`excludeHostsForProxy`/`rejectUnauthorized`/`maxBodyBytes` map into `SendOptions`; `Resolver` uses loaded environments plus an I/O-backed system provider; settings refresh on `workspace/didChangeConfiguration` without blocking; tests assert the mapping.
 - [ ] M6-T4 Code lens and command capabilities.
