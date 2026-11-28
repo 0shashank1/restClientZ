@@ -21,8 +21,9 @@ use tower_lsp_server::{
         CodeLens, CodeLensParams, CompletionParams, CompletionResponse,
         DidChangeConfigurationParams, DidChangeTextDocumentParams, DidCloseTextDocumentParams,
         DidOpenTextDocumentParams, DocumentSymbolParams, DocumentSymbolResponse,
-        ExecuteCommandParams, FoldingRange, FoldingRangeParams, InitializeParams, InitializeResult,
-        MessageType, ProgressToken, ServerInfo, ShowDocumentParams, Uri,
+        ExecuteCommandParams, FoldingRange, FoldingRangeParams, Hover, HoverParams,
+        InitializeParams, InitializeResult, MessageType, ProgressToken, ServerInfo,
+        ShowDocumentParams, Uri,
     },
     Bounded, Cancellable, Client, LanguageServer, OngoingProgress,
 };
@@ -31,7 +32,7 @@ use crate::{
     base_capabilities,
     commands::request_id,
     dispatch::{select_request, Selector},
-    document_symbols, folding_ranges, has_settings, parse_command, request_code_lenses,
+    document_symbols, folding_ranges, has_settings, hover_at, parse_command, request_code_lenses,
     request_label, resolver_for, settings_from_value, spawn_refresh, static_completions,
     supports_configuration, supports_work_done_progress, workspace_root, CommandRequest,
     CompletionVariables, Diagnostics, DocumentPresenter, DocumentSnapshot, DocumentStore,
@@ -345,6 +346,23 @@ impl LanguageServer for Backend {
         } else if self.settings.supports_configuration().await {
             spawn_refresh(self.client.clone(), self.settings.clone());
         }
+    }
+
+    async fn hover(&self, params: HoverParams) -> Result<Option<Hover>> {
+        let Some(snapshot) = self
+            .documents
+            .snapshot(&params.text_document_position_params.text_document.uri)
+        else {
+            return Ok(None);
+        };
+        let settings = self.settings.settings().await;
+        let records = self.execution.records();
+        Ok(hover_at(
+            &snapshot,
+            params.text_document_position_params.position,
+            &settings,
+            &records,
+        ))
     }
 
     async fn completion(&self, params: CompletionParams) -> Result<Option<CompletionResponse>> {

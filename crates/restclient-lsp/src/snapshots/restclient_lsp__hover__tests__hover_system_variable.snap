@@ -1,0 +1,5 @@
+---
+source: crates/restclient-lsp/src/hover.rs
+expression: documentation
+---
+**$guid** — random GUID

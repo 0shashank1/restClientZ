@@ -132,6 +132,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Golden completion transcript plus unit tests cover classification, filtering and multibyte position conversion.
 - `{{...}}` completion now offers file variables, active-environment/`$shared` names, system variables and `@name` request paths. Only names reach the provider, so no environment value appears in labels, docs or edits (M8-T2, D-073).
 - Added completion snapshots, a secret-leak golden transcript and a criterion benchmark (5k lines: ~180 µs p95, well under the 20 ms budget).
+- `hoverProvider` now resolves variables with secrets masked, documents common headers and system variables, and previews named requests with redacted response bodies; unresolved tokens return no hover (M8-T3, D-074).
+- Added hover snapshots and a golden transcript that sends through a scripted transport and asserts neither environment, response-body nor cookie secrets appear in hover payloads.
 
 ### Verified in M3
 - Clean clone of `078018c` passed check, fmt, clippy `-D warnings`, workspace tests (58 core), doc-tests, docs, root + fuzz `deny check` and `cargo audit`.

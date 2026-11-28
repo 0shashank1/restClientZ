@@ -1,0 +1,5 @@
+---
+source: crates/restclient-lsp/src/hover.rs
+expression: "contents(hover_at(&document, Position::new(2, 11), &Settings::default(), &[]))"
+---
+value: `https://example.test`

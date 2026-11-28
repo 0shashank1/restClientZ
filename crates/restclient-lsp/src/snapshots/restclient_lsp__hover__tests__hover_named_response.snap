@@ -1,0 +1,9 @@
+---
+source: crates/restclient-lsp/src/hover.rs
+expression: "contents(hover_at(&document, Position::new(1, 10), &Settings::default(),\n&[response_record()],))"
+---
+**login — last response**
+
+status 200 · 42 ms · 34 bytes
+
+body structure: `{"count":"***","token":"***"}`

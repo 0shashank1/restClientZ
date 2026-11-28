@@ -1,0 +1,7 @@
+---
+source: crates/restclient-lsp/src/hover.rs
+expression: "contents(hover_at(&document, Position::new(3, 2), &Settings::default(), &[]))"
+---
+**Content-Type**
+
+Describes the request body media type, optionally with a `charset`.

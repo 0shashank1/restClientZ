@@ -17,6 +17,7 @@ mod dispatch;
 mod documents;
 mod execution;
 mod folding;
+mod hover;
 mod logging;
 mod position;
 mod presenter;
@@ -35,6 +36,7 @@ pub use dispatch::{parse_command, select_request, CommandRequest, Selector};
 pub use documents::{DocumentSnapshot, DocumentStore};
 pub use execution::{ExecutionError, ExecutionRecord, ExecutionService, DEFAULT_MAX_RECORDS};
 pub use folding::folding_ranges;
+pub use hover::hover_at;
 pub use logging::{init_logging, log_filter, DEFAULT_LOG_FILTER};
 pub use position::{
     byte_span_to_lsp_range, byte_to_lsp_position, from_lsp_position, lsp_range_to_byte_span,
@@ -54,8 +56,8 @@ pub use symbols::document_symbols;
 
 use tower_lsp_server::ls_types::{
     CodeLensOptions, CompletionOptions, ExecuteCommandOptions, FoldingRangeProviderCapability,
-    OneOf, ServerCapabilities, TextDocumentSyncCapability, TextDocumentSyncKind,
-    TextDocumentSyncOptions, WorkDoneProgressOptions,
+    HoverProviderCapability, OneOf, ServerCapabilities, TextDocumentSyncCapability,
+    TextDocumentSyncKind, TextDocumentSyncOptions, WorkDoneProgressOptions,
 };
 
 /// Capabilities implemented by the M5/M6 server plus M8 static completion.
@@ -74,6 +76,7 @@ pub fn base_capabilities() -> ServerCapabilities {
         )),
         document_symbol_provider: Some(OneOf::Left(true)),
         folding_range_provider: Some(FoldingRangeProviderCapability::Simple(true)),
+        hover_provider: Some(HoverProviderCapability::Simple(true)),
         completion_provider: Some(CompletionOptions {
             trigger_characters: Some(
                 ["{", "$", ".", " ", ":"]
@@ -126,7 +129,7 @@ mod tests {
                 .and_then(|provider| provider.trigger_characters),
             Some(["{", "$", ".", " ", ":"].map(str::to_owned).to_vec())
         );
-        assert!(caps.hover_provider.is_none());
+        assert!(caps.hover_provider.is_some());
         assert!(caps.code_action_provider.is_none());
         assert_eq!(
             caps.code_lens_provider

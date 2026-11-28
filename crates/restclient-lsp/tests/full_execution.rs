@@ -335,7 +335,7 @@ async fn full_send_present_and_cancel_flow_is_redacted() {
         capabilities["completionProvider"]["triggerCharacters"],
         json!(["{", "$", ".", " ", ":"])
     );
-    assert!(capabilities["hoverProvider"].is_null());
+    assert_eq!(capabilities["hoverProvider"], true);
 
     configure_response_dir(&mut transcript, &directory).await;
     open_document(&mut transcript).await;

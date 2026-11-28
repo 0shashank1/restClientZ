@@ -238,8 +238,9 @@ Gate: golden tests + latency benchmarks.
   - Acceptance: completion offers file variables, active environment + `$shared` keys, system variables and `@name`-based request-variable paths (`{{login.response.body.$.token}}`); secret variable values never appear in labels/docs; snapshot tests for completion lists; completion p95 < 20 ms on a 5k-line document measured by a criterion benchmark (D-056-style benchmark harness).
   - Evidence: D-073; `SYSTEM_VARIABLES` (core) and secret-free `visible_variable_names()` (settings) feed `CompletionVariables`, which scans only names; interpolation items dedupe in stable order, convert ranges via `LineIndex` and append `}}` only when needed. Six unit tests, three `insta` snapshots, a golden secret-leak transcript and `completion_bench` (criterion `--quick`: ~180 µs p95, 204 µs mean; debug p95 test: 776.729 µs). Workspace check/fmt/clippy/tests (335 passed, 0 failed), root + fuzz deny and audit green.
 
-- [ ] M8-T3 Hover.
+- [x] M8-T3 Hover.
   - Acceptance: `hoverProvider` returns resolved variable values with secrets masked, documentation for common headers and system variables, and a response preview for named requests; missing/unresolved values produce no fabricated text; golden transcript + snapshots; no secret values in hover output.
+  - Evidence: D-074; `hover.rs` resolves `{{...}}` through `restclient-core`, masks with `ResolvedValue::masked()`, documents nine common headers plus `SYSTEM_VARIABLES`, and redacts response body scalars to `***`. Eight unit tests (five `insta` snapshots) and a golden transcript with scripted transport, secret environment, secret response body and cookie assert no secret appears. Workspace check/fmt/clippy/tests green (344 passed, 0 failed).
 
 - [ ] M8-T4 Definition, references and rename.
   - Acceptance: `definitionProvider`, `referencesProvider` and `renameProvider` (prepare: true) work for file variables and `@name` declarations; edits/ranges are UTF-16 converted through `LineIndex`; duplicate names are handled deterministically; golden transcripts for definition/references/rename and prepare failure.

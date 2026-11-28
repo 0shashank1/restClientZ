@@ -151,7 +151,7 @@ fn is_identifier(value: &str) -> bool {
             .all(|byte| byte.is_ascii_alphanumeric() || byte == b'_' || byte == b'-')
 }
 
-fn request_name(line: &str) -> Option<&str> {
+pub(crate) fn request_name(line: &str) -> Option<&str> {
     let rest = line.strip_prefix('#').or_else(|| line.strip_prefix("//"))?;
     let rest = rest.trim_start().strip_prefix('@')?.trim_start();
     let rest = rest.strip_prefix("name")?.trim_start();
@@ -163,7 +163,7 @@ fn request_name(line: &str) -> Option<&str> {
     }
 }
 
-fn is_header_name(name: &str) -> bool {
+pub(crate) fn is_header_name(name: &str) -> bool {
     !name.is_empty()
         && name
             .bytes()
