@@ -94,7 +94,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - 24 LSP unit tests plus 6 transcript tests cover protocol framing, sync, diagnostics, symbols, folding, malformed input and stderr-only logging.
 - Nightly fuzz smoke, WASM build, Zed UI, GitHub Actions and real proxy/TLS endpoints remain CI-only in this environment.
 
-### Added (M6 - LSP execution, in progress)
+### Added (M6 - LSP execution, complete)
 - Typed `restclient` settings with secret-safe `Debug`, defaults for every §5.4 key, workspace-root capture and capability-gated background `workspace/configuration` fetch (M6-T1, D-057).
 - Off-loop `ExecutionService` over the `Transport` seam with per-id cancellation, a bounded response cache and value-free typed errors (M6-T2, D-058).
 - Native `ReqwestTransport` wired into `Backend`, settings-to-`SendOptions` mapping, workspace environment/dotenv loading behind a native system provider, and off-loop `didChangeConfiguration` refresh (M6-T3, D-059).
@@ -105,9 +105,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `restclient.cancel {id}` now ends progress as `cancelled` and shows a fixed cancellation message; a slow-transport transcript proves the message loop stays responsive during an in-flight send (M6-T8, D-064).
 - A single golden transcript covers initialize → didOpen → codeLens → send → progress → showDocument/showMessage → cancel → shutdown and audits redaction of notifications and a real `.httpresp` file (M6-T9, D-065).
 
-### Verified in M6 so far
-- Full workspace check, fmt, clippy `-D warnings`, tests, `deny check` and `audit` are green (300 locked crates, no vulnerabilities).
+### Verified in M6
+- Clean clone at `be24600` with `CARGO_TARGET_DIR` under the repo passed check, fmt `--check`, clippy `-D warnings`, workspace tests (291 passed, 0 failed; 41 LSP unit + 43 LSP integration/protocol), docs, doc-tests, root + fuzz `deny check`, and `cargo audit` (300 locked crates, no vulnerabilities). Tagged locally `m6-done`.
 - LSP coverage includes 41 unit tests and 43 integration/protocol tests (including response-presentation, progress/message, cancellation and full end-to-end transcripts); no network is used in LSP tests.
+- Nightly fuzz smoke, WASM build, Zed UI, GitHub Actions and real proxy/TLS endpoints remain CI-only in this environment.
 
 ### Verified in M3
 - Clean clone of `078018c` passed check, fmt, clippy `-D warnings`, workspace tests (58 core), doc-tests, docs, root + fuzz `deny check` and `cargo audit`.

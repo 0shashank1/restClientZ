@@ -191,8 +191,9 @@ Gate: send from code lens opens .httpresp; message/terminal fallback verified; c
 - [x] M6-T9 Full execution transcripts and redaction.
   - Acceptance: scripted initialize → didOpen → codeLens → executeCommand send → progress → showDocument/showMessage → cancel → shutdown with golden JSON; no secret values in notifications, logs or response files; no stdout logging; full workspace verification.
   - Evidence: D-065; `tests/full_execution.rs` golden transcript asserts exact capability/lens/progress/message payloads, inspects the real `.httpresp` written by `DocumentPresenter`, and checks `top-secret` is absent from all notifications and the file; `tests/stdout.rs` covers protocol-only stdout. Workspace check/fmt/clippy/tests/deny/audit green (41 LSP unit + 43 LSP integration/protocol tests).
-- [ ] M6-GATE
+- [x] M6-GATE
   - Acceptance: all M6 tasks ticked; send from lens opens `.httpresp`; message/terminal fallback verified; cancel and progress tested; clean clone passes full suite, both deny checks and audit; docs/CHANGELOG/ARCHITECTURE current; local `m6-done` tag.
+  - Evidence: all M6-T0…T9 ticked. Lens→`.httpresp` and `message`/`terminal` fallback covered by D-062/D-063 and `tests/presenter.rs`/`tests/progress.rs`; cancel/progress by D-064 and `tests/progress.rs`; golden end-to-end by D-065. Clean clone at `be24600` with `CARGO_TARGET_DIR` under the repo passed check, fmt `--check`, clippy `-D warnings`, workspace tests (291 passed, 0 failed; 41 LSP unit + 43 LSP integration/protocol), docs, doc-tests, root + fuzz `deny check`, and `cargo audit` (300 locked crates, no vulnerabilities). CHANGELOG/ARCHITECTURE/STATE/HANDOFF refreshed; local tag `m6-done` created. Remaining CI-only: nightly fuzz smoke, WASM build, Zed UI, GitHub Actions.
 
 ## M7 - WASM binary management + release workflow
 Gate: fresh machine installs and runs LSP automatically on all OSes; checksum verification tested.

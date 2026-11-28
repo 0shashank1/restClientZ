@@ -1,29 +1,28 @@
 # HANDOFF
-Updated: 2026-11-28T08:42:00Z  |  By: OpenCode Agent (OpenCode CLI)  |  Commit: current HEAD (M6-T9)
+Updated: 2026-11-28T08:50:00Z  |  By: OpenCode Agent (OpenCode CLI)  |  Commit: current HEAD (M6-GATE, tagged `m6-done`)
 
 ## Where we are
-Milestone: M6 - LSP execution   Task: M6-T9 - full execution transcripts and redaction   Status: done and committed
-M0-M5 gates are closed and tagged locally (`m0-done`…`m5-done`). M6-T0…T9 are done; next task is M6-GATE.
+Milestone: M6 - LSP execution   Task: M6-GATE   Status: done and tagged locally (`m6-done`)
+M0-M6 gates are closed and tagged locally (`m0-done`…`m6-done`). Next task is M7 task expansion (M7-TN).
 
 ## What I just did (facts only)
-- Added `crates/restclient-lsp/tests/full_execution.rs`: one in-process golden transcript covering initialize → didChangeConfiguration → didOpen → codeLens → send → progress(create/begin/report/end) → showDocument + showMessage → cancel → shutdown, with exact JSON for deterministic fields (D-065).
-- The test injects the real `DocumentPresenter` plus a `FirstThenSlow` transport, writes a `.httpresp` under a process-scoped temp directory, and asserts the `top-secret` literal is absent from both that file and all wire events.
-- Split the test body into focused async helpers after clippy reported `too_many_lines` (255/100); no production code changed. Protocol-only stdout is still covered by the existing subprocess `tests/stdout.rs`.
-- Full workspace check, fmt `--check`, clippy `-D warnings`, tests (41 LSP unit + 43 LSP integration/protocol), `deny check` and `audit` are green.
+- Verified all M6-T0…T9 tasks are ticked; lens→`.httpresp`, `message`/`terminal` fallback, progress and cancellation each have transcript/ADR evidence (D-062…D-065).
+- Clean clone at `be24600` (CARGO_TARGET_DIR under the repo) passed check, fmt `--check`, clippy `-D warnings`, workspace tests (291 passed, 0 failed; 41 LSP unit + 43 LSP integration/protocol), docs, doc-tests, root + fuzz `deny check` and `cargo audit` (300 locked crates, no vulnerabilities).
+- Refreshed CHANGELOG (M6 section marked complete with gate evidence), TASKS (M6-GATE ticked with evidence), STATE and this HANDOFF. Created the local `m6-done` tag; nothing was pushed.
 
 ## Half-finished / uncommitted
-- None, tree clean.
+- None, tree clean. Local tag `m6-done` points at this gate commit; nothing pushed.
 
 ## Next 3 steps (concrete, in order)
-1. M6-GATE: run the clean-clone suite (check/fmt/clippy/tests/docs/doc-tests) plus root+fuzz `deny check` and `audit`, verify all M6 tasks ticked, update docs/CHANGELOG/ARCHITECTURE and tag `m6-done` locally (no push).
-2. M7: expand M7 tasks from `prompt.md` §11 in `docs/TASKS.md` with a `docs(tasks)` commit before starting work.
-3. Continue milestone order (M7 → M10) one task per commit, refreshing STATE/HANDOFF each session.
+1. Commit the M6-GATE docs update (`chore(gate): close M6 and tag m6-done`) as one atomic commit.
+2. M7-TN: read `prompt.md` §11 for M7, expand M7 into tasks in `docs/TASKS.md`, and commit as `docs(tasks): expand M7` before starting any M7 work.
+3. Begin M7-T1 once the expansion is committed; keep one task per commit and refresh STATE/HANDOFF each session.
 
 ## Gotchas learned this session
+- `/tmp` is a 7.7G tmpfs: a full clean-clone test build exhausted it during CLI linking ("No space left on device"). Set `CARGO_TARGET_DIR` under `/home` (the repo's `target/` works) for clean-checkout gate runs.
+- The fuzz crate has its own `Cargo.lock`; a milestone gate needs `cargo deny check` from both the repo root and `fuzz/`.
 - `Transcript::finish(self)` consumes the transcript; helper functions must take it by value or call it inline.
-- `handshake_with_capabilities` returns the initialize response; reusing it avoids a second initialize round trip in golden transcripts.
-- A scripted `DocumentPresenter` does not catch file leakage; the golden test uses the real presenter and inspects the written `.httpresp` on disk.
-- Clippy `too_many_lines` is denied workspace-wide; keep transcript test bodies under 100 lines via helpers.
+- Clippy `too_many_lines` is denied workspace-wide; split long transcript tests into focused async helpers.
 
 ## Unverified / assumptions
 - WASM build (`wasm32-wasip2` target missing), Zed dev-extension install/UI behaviour, GitHub Actions execution.
@@ -31,10 +30,11 @@ M0-M5 gates are closed and tagged locally (`m0-done`…`m5-done`). M6-T0…T9 ar
 - `NativeSystemProvider::local_offset_seconds` returns 0 (UTC), so `$localDatetime` follows UTC until a timezone source is pinned.
 - Diagnostics still use an empty environment set; execution uses settings-backed environments and dotenv.
 - Reopening a cached response writes a new `.httpresp` file rather than reusing the original path (D-062).
+- `window/workDoneProgress/cancel` notifications are unhandled; cancellation is via the `restclient.cancel {id}` lens/command (D-064).
 
 ## Open questions for the human
 - OQ-006: real repository URL placeholder remains in manifests/CHANGELOG links.
 - OQ-007: optional dedicated security contact for `docs/SECURITY.md`.
 
 ## State of the build
-cargo check: pass  clippy: pass  fmt: pass  tests: workspace suite green (41 LSP unit + 43 LSP integration/protocol tests)  wasm build: fail locally (target missing)  deny: pass (root)  audit: pass (300 locked crates, no vulnerabilities)  fuzz smoke: CI only
+cargo check: pass  clippy: pass  fmt: pass  tests: clean-clone suite green (291 passed, 0 failed; 41 LSP unit + 43 LSP integration/protocol)  docs: pass  doc-tests: pass  wasm build: fail locally (target missing)  deny: pass (root + fuzz)  audit: pass (300 locked crates, no vulnerabilities)  fuzz smoke: CI only

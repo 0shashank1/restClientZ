@@ -1,30 +1,31 @@
 # STATE (keep under 60 lines; overwrite fields, don't append history)
 Last updated: 2026-11-28T08:42:00Z by OpenCode Agent
-Current milestone: M6 - LSP execution (M0-M5 tagged `m0-done`…`m5-done`)
-Current task: M6-T9 - full execution transcripts and redaction done; next M6-GATE
-Last green commit: current HEAD (M6-T9; full suite green)
+Current milestone: M6 - LSP execution, gate closed and tagged `m6-done` (M0-M6 tagged)
+Current task: M6-GATE - done; next M7 task expansion (M7-TN)
+Last green commit: current HEAD (M6-GATE clean-clone suite green)
 Baseline: green for all locally runnable checks; wasm + Zed UI + GitHub Actions + nightly fuzz smoke unverified locally
 
-## Current task plan (M6-T9, all done)
-- Added `tests/full_execution.rs`: one golden in-process transcript initialize → didChangeConfiguration → didOpen → codeLens → send → progress → showDocument/showMessage → cancel → shutdown with exact JSON for deterministic fields (D-065).
-- Uses the real `DocumentPresenter` with a process-scoped absolute response dir; reads the generated `.httpresp` and asserts the `top-secret` literal is absent from the file and every wire event.
-- Protocol-only stdout remains covered by the existing subprocess `tests/stdout.rs`; no production code changed. D-065, TASKS, ARCHITECTURE, CHANGELOG and HANDOFF updated.
+## Current task plan (M6-GATE, all done)
+- Clean clone at `be24600` (CARGO_TARGET_DIR under repo) passed check, fmt `--check`, clippy `-D warnings`, workspace tests (291 passed, 0 failed; 41 LSP unit + 43 LSP integration/protocol), docs, doc-tests, root + fuzz `deny check` and `cargo audit` (300 locked crates).
+- Confirmed all M6 tasks ticked; lens→`.httpresp`, `message`/`terminal` fallback, progress and cancellation all have transcript evidence (D-062…D-065).
+- CHANGELOG/ARCHITECTURE/STATE/HANDOFF refreshed; local `m6-done` tag created. No push.
 
 ## Completed milestones / tasks
 - M0/M1/M2/M3 gates: done, tagged `m0-done`, `m1-done`, `m2-done`, `m3-done`.
 - M4: T0 `47448e2` … T9 `60d946f`, GATE `98b19b3`; tagged `m4-done` (merge `10cf13e` adds no content).
 - M5: T0 `666a99a`, T1 `34809dc`, T2 `713ff01`, T3 `36b9cc0`, T4 `0ea2588`, T5 `fb79a3f`, T6 `7e5b690`, T7 `f063b92`, GATE `0907484`; tagged `m5-done`.
 - M5-GATE verification: clean clone at `f063b92` passed check/fmt/clippy/tests/docs/doc-tests/root+fuzz deny/audit; 24 LSP unit tests + 6 LSP transcripts pass.
-- M6: T0 `41f2cb1`, T1 `2eab482`, T2 `e34a2ba`, T3 `3c40c8c`, T4 `ba1a401`, T5 `e5e3cae`, T6 `24ac23d`, T7 `ccc8b9f` (merged as `2a63376`), T8 `f1a8e62`, T9 current HEAD; next M6-GATE.
+- M6: T0 `41f2cb1`, T1 `2eab482`, T2 `e34a2ba`, T3 `3c40c8c`, T4 `ba1a401`, T5 `e5e3cae`, T6 `24ac23d`, T7 `ccc8b9f` (merged as `2a63376`), T8 `f1a8e62`, T9 `be24600`, GATE current HEAD; tagged `m6-done`. Next: M7 task expansion.
 
-## Last verification (actual results, 2026-11-28, M6-T9)
+## Last verification (actual results, 2026-11-28, M6-GATE clean clone at be24600)
 - `cargo check --workspace --all-targets` → clean.
 - `cargo fmt --all -- --check` → clean.
 - `cargo clippy --workspace --all-targets -- -D warnings` → clean.
-- `cargo test --workspace` → 0 failed; 41 LSP unit tests and 43 LSP integration/protocol tests (new golden transcript).
-- `cargo deny check` → advisories ok, bans ok, licenses ok, sources ok.
+- `cargo test --workspace` → 291 passed, 0 failed; 41 LSP unit + 43 LSP integration/protocol tests.
+- `cargo doc --workspace --no-deps` → clean, no warnings; `cargo test --workspace --doc` → 0 failed.
+- `cargo deny check` (root + fuzz) → advisories ok, bans ok, licenses ok, sources ok.
 - `cargo audit` → 1571 advisories, 300 locked crates, exit 0 (no vulnerabilities).
-- `cargo doc`/doc-tests/fuzz smoke/wasm build are milestone-gate or CI-only checks and were not rerun for this task.
+- Nightly fuzz smoke and WASM build are CI-only here (no nightly/target); first clean-clone attempt hit tmpfs "No space left on device" during linking, rerun with `CARGO_TARGET_DIR` under `/home` passed.
 
 ## Blockers
 - None for local Rust checks. Nightly fuzz smoke cannot run locally (no rustup/nightly/cargo-fuzz/C++ compiler); CI covers it.
