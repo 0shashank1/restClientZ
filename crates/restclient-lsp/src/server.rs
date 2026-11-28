@@ -18,11 +18,11 @@ use serde_json::{json, Value};
 use tower_lsp_server::{
     jsonrpc::{Error, Result},
     ls_types::{
-        CodeLens, CodeLensParams, DidChangeConfigurationParams, DidChangeTextDocumentParams,
-        DidCloseTextDocumentParams, DidOpenTextDocumentParams, DocumentSymbolParams,
-        DocumentSymbolResponse, ExecuteCommandParams, FoldingRange, FoldingRangeParams,
-        InitializeParams, InitializeResult, MessageType, ProgressToken, ServerInfo,
-        ShowDocumentParams, Uri,
+        CodeLens, CodeLensParams, CompletionParams, CompletionResponse,
+        DidChangeConfigurationParams, DidChangeTextDocumentParams, DidCloseTextDocumentParams,
+        DidOpenTextDocumentParams, DocumentSymbolParams, DocumentSymbolResponse,
+        ExecuteCommandParams, FoldingRange, FoldingRangeParams, InitializeParams, InitializeResult,
+        MessageType, ProgressToken, ServerInfo, ShowDocumentParams, Uri,
     },
     Bounded, Cancellable, Client, LanguageServer, OngoingProgress,
 };
@@ -32,10 +32,11 @@ use crate::{
     commands::request_id,
     dispatch::{select_request, Selector},
     document_symbols, folding_ranges, has_settings, parse_command, request_code_lenses,
-    request_label, resolver_for, settings_from_value, spawn_refresh, supports_configuration,
-    supports_work_done_progress, workspace_root, CommandRequest, Diagnostics, DocumentPresenter,
-    DocumentSnapshot, DocumentStore, ExecutionError, ExecutionRecord, ExecutionService,
-    Presentation, ResponsePresenter, SettingsStore, DEFAULT_MAX_RECORDS,
+    request_label, resolver_for, settings_from_value, spawn_refresh, static_completions,
+    supports_configuration, supports_work_done_progress, workspace_root, CommandRequest,
+    Diagnostics, DocumentPresenter, DocumentSnapshot, DocumentStore, ExecutionError,
+    ExecutionRecord, ExecutionService, Presentation, ResponsePresenter, SettingsStore,
+    DEFAULT_MAX_RECORDS,
 };
 
 type ProgressHandle = OngoingProgress<Bounded, Cancellable>;
@@ -344,6 +345,19 @@ impl LanguageServer for Backend {
         } else if self.settings.supports_configuration().await {
             spawn_refresh(self.client.clone(), self.settings.clone());
         }
+    }
+
+    async fn completion(&self, params: CompletionParams) -> Result<Option<CompletionResponse>> {
+        let Some(snapshot) = self
+            .documents
+            .snapshot(&params.text_document_position.text_document.uri)
+        else {
+            return Ok(None);
+        };
+        Ok(Some(static_completions(
+            &snapshot,
+            params.text_document_position.position,
+        )))
     }
 
     async fn code_lens(&self, params: CodeLensParams) -> Result<Option<Vec<CodeLens>>> {

@@ -4,7 +4,7 @@ Write `.http` / `.rest` files, send requests from the editor, and inspect respon
 
 Inspired by [Huachao/vscode-restclient](https://github.com/Huachao/vscode-restclient). This project is written from documented behaviour and does not copy its source code.
 
-> **Status: milestone M7 — WASM binary management.** The parser, HTTP executor, LSP features, CLI and automatic checksum-verified language-server download are implemented; the M7 gate is still pending. The "Available in" column tells you which milestone unlocked each step. Progress is tracked in [`docs/TASKS.md`](docs/TASKS.md) and [`docs/STATE.md`](docs/STATE.md).
+> **Status: milestone M8 — editor completion/navigation.** The parser, HTTP executor, LSP execution features, CLI and automatic checksum-verified language-server download are complete (M7 tagged `m7-done`); static completion for methods, headers and header values is available, with the rest of M8 in progress. The "Available in" column tells you which milestone unlocked each step. Progress is tracked in [`docs/TASKS.md`](docs/TASKS.md) and [`docs/STATE.md`](docs/STATE.md).
 
 ---
 
@@ -176,7 +176,7 @@ Secrets are redacted from logs, history and response files; file includes are co
 - **Automatic install needs network access and a supported platform.** x86_64/aarch64 macOS, Linux (glibc) and Windows are published; 32-bit x86 and other platforms have no release asset, so install manually or use `binary.path`. Zed does not report a libc flavour, so Linux auto-install always selects the glibc archive; musl archives are published for manual use only. The `example/restclientzed` repository is still a placeholder (`docs/OPEN_QUESTIONS.md#oq-006`), so in this checkout automatic download cannot succeed until the real repository is supplied; PATH/`binary.path` overrides still work.
 - **No `folds.scm` support in Zed:** request-block folding comes from the outline query and (from M5) LSP folding ranges. `folds.scm` is not used because Zed does not load it yet (`docs/DECISIONS.md#D-023`).
 - **Grammar highlighting gap:** the reused tree-sitter grammar recognises `#` comments only and requires a known HTTP verb. `//` comments and requests with an omitted/custom method are understood by the Rust parser but are not syntax-highlighted; outline and runnables are anchored on `###` separators so those requests still appear and can be sent (`docs/DECISIONS.md#D-017`).
-- **Completion and hover are not implemented yet** (`prompt.md` P1/P2); diagnostics, document symbols, folding, code lenses and request execution are available.
+- **Hover, navigation and code actions are not implemented yet** (`prompt.md` P1); completion currently covers HTTP methods, common header names and values — variable/`@name` completion arrives later in M8. Diagnostics, document symbols, folding, code lenses and request execution are available.
 
 ---
 

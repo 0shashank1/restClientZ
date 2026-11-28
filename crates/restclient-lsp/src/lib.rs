@@ -11,6 +11,7 @@
 
 mod code_lens;
 mod commands;
+mod completion;
 mod diagnostics;
 mod dispatch;
 mod documents;
@@ -28,6 +29,7 @@ pub use code_lens::request_code_lenses;
 pub use commands::{
     request_id, CANCEL, COPY_AS_CURL, M6_COMMANDS, OPEN_LAST_RESPONSE, SEND, SEND_ALL,
 };
+pub use completion::static_completions;
 pub use diagnostics::{compute_diagnostics, DiagnosticEvent, Diagnostics, DEBOUNCE};
 pub use dispatch::{parse_command, select_request, CommandRequest, Selector};
 pub use documents::{DocumentSnapshot, DocumentStore};
@@ -51,14 +53,14 @@ pub use settings::{
 pub use symbols::document_symbols;
 
 use tower_lsp_server::ls_types::{
-    CodeLensOptions, ExecuteCommandOptions, FoldingRangeProviderCapability, OneOf,
-    ServerCapabilities, TextDocumentSyncCapability, TextDocumentSyncKind, TextDocumentSyncOptions,
-    WorkDoneProgressOptions,
+    CodeLensOptions, CompletionOptions, ExecuteCommandOptions, FoldingRangeProviderCapability,
+    OneOf, ServerCapabilities, TextDocumentSyncCapability, TextDocumentSyncKind,
+    TextDocumentSyncOptions, WorkDoneProgressOptions,
 };
 
-/// Capabilities implemented by the M5 base server plus M6 execution commands.
+/// Capabilities implemented by the M5/M6 server plus M8 static completion.
 ///
-/// Completion, hover and other providers are intentionally omitted until their
+/// Hover, navigation and code actions are intentionally omitted until their
 /// implementing milestones so clients never advertise unsupported features.
 #[must_use]
 pub fn base_capabilities() -> ServerCapabilities {
@@ -72,6 +74,15 @@ pub fn base_capabilities() -> ServerCapabilities {
         )),
         document_symbol_provider: Some(OneOf::Left(true)),
         folding_range_provider: Some(FoldingRangeProviderCapability::Simple(true)),
+        completion_provider: Some(CompletionOptions {
+            trigger_characters: Some(
+                ["{", "$", ".", " ", ":"]
+                    .iter()
+                    .map(|character| (*character).to_owned())
+                    .collect(),
+            ),
+            ..CompletionOptions::default()
+        }),
         code_lens_provider: Some(CodeLensOptions {
             resolve_provider: Some(false),
         }),
@@ -110,7 +121,11 @@ mod tests {
         ));
         assert!(caps.document_symbol_provider.is_some());
         assert!(caps.folding_range_provider.is_some());
-        assert!(caps.completion_provider.is_none());
+        assert_eq!(
+            caps.completion_provider
+                .and_then(|provider| provider.trigger_characters),
+            Some(["{", "$", ".", " ", ":"].map(str::to_owned).to_vec())
+        );
         assert!(caps.hover_provider.is_none());
         assert!(caps.code_action_provider.is_none());
         assert_eq!(

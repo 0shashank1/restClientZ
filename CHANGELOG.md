@@ -127,6 +127,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Clean clone at `c4d46b5` passed check, fmt `--check`, clippy `-D warnings`, all 318 workspace tests, docs, doc-tests, root + fuzz `deny check`, `cargo audit` (306 locked crates, 1571 advisories; a transient crates.io yanked-check timeout on the first attempt cleared on retry), release.yml YAML parse and 4 Python packaging tests.
 - Tagged locally `m7-done` (not pushed). WASM build, Zed UI, GitHub Actions, cross compilation, nightly fuzz smoke and a real release download remain CI-only.
 
+### Added (M8 - completion, in progress)
+- `completionProvider` advertises `{`, `$`, `.`, ` ` and `:` triggers; HTTP method, common header and per-header value completions use fixed tables, UTF-16 text edits and no I/O (M8-T1, D-072).
+- Golden completion transcript plus unit tests cover classification, filtering and multibyte position conversion.
+
 ### Verified in M3
 - Clean clone of `078018c` passed check, fmt, clippy `-D warnings`, workspace tests (58 core), doc-tests, docs, root + fuzz `deny check` and `cargo audit`.
 - Cycle detection, precedence, typed diagnostics and masking are covered by unit tests, four `proptest` invariants and two fuzz targets; `restclient-core` remains pure and unsafe-free.

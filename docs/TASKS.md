@@ -230,8 +230,9 @@ Gate: golden tests + latency benchmarks.
 - [x] M8-TN Expand M8 from prompt.md §11 before starting (docs(tasks) commit).
   - Evidence: expanded into T1-T7 + GATE below from `prompt.md` §3.5, §5.4 and §11; task IDs are permanent.
 
-- [ ] M8-T1 Completion capabilities and static providers.
+- [x] M8-T1 Completion capabilities and static providers.
   - Acceptance: `completionProvider` advertises triggers `{`, `$`, `.`, ` `, `:`; completion for HTTP methods and common headers with values (MIME types, charsets, auth schemes) is derived from pure tables; results use UTF-16 ranges via `LineIndex`; unit tests + one golden LSP transcript; no I/O in provider logic.
+  - Evidence: D-072; `crates/restclient-lsp/src/completion.rs` classifies request/header/value context and returns filtered method/header/value items with UTF-16 `TextEdit`s; capability and full-execution transcript assertions updated. Five unit tests + one golden transcript (`tests/completion.rs`); workspace check/fmt/clippy/tests (324 passed, 0 failed) green; no new dependencies.
 
 - [ ] M8-T2 Variable and request-path completion.
   - Acceptance: completion offers file variables, active environment + `$shared` keys, system variables and `@name`-based request-variable paths (`{{login.response.body.$.token}}`); secret variable values never appear in labels/docs; snapshot tests for completion lists; completion p95 < 20 ms on a 5k-line document measured by a criterion benchmark (D-056-style benchmark harness).
