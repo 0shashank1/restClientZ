@@ -10,6 +10,10 @@
 use zed::settings::LspSettings;
 use zed_extension_api as zed;
 
+// T1 spike only; M7-T4 will wire this into download verification.
+#[cfg(test)]
+mod checksum;
+
 /// Zed extension implementation for REST Client.
 struct RestClientExtension;
 
