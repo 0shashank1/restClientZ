@@ -103,10 +103,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Response presentation via `ResponsePresenter`/`DocumentPresenter`: redacted `.httpresp` files under `responseDir`, sanitized labels, last-N rotation and `window/showDocument` reveal; `presentation: auto` now resolves to `document` and `maxResponses` defaults to 5 (M6-T6, D-062).
 - Capability-gated `window/workDoneProgress` around each send and a final value-free `window/showMessage` with status, time, size and response path; `presentation: message` writes the response but skips opening it, while `terminal` stays the tasks.json fallback (M6-T7, D-063).
 - `restclient.cancel {id}` now ends progress as `cancelled` and shows a fixed cancellation message; a slow-transport transcript proves the message loop stays responsive during an in-flight send (M6-T8, D-064).
+- A single golden transcript covers initialize → didOpen → codeLens → send → progress → showDocument/showMessage → cancel → shutdown and audits redaction of notifications and a real `.httpresp` file (M6-T9, D-065).
 
 ### Verified in M6 so far
 - Full workspace check, fmt, clippy `-D warnings`, tests, `deny check` and `audit` are green (300 locked crates, no vulnerabilities).
-- LSP coverage includes 41 unit tests and 42 integration/protocol tests (including response-presentation, progress/message and cancellation transcripts); no network is used in LSP tests.
+- LSP coverage includes 41 unit tests and 43 integration/protocol tests (including response-presentation, progress/message, cancellation and full end-to-end transcripts); no network is used in LSP tests.
 
 ### Verified in M3
 - Clean clone of `078018c` passed check, fmt, clippy `-D warnings`, workspace tests (58 core), doc-tests, docs, root + fuzz `deny check` and `cargo audit`.

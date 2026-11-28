@@ -188,8 +188,9 @@ Gate: send from code lens opens .httpresp; message/terminal fallback verified; c
 - [x] M6-T8 Cancellation.
   - Acceptance: `restclient.cancel {id}` cancels the in-flight token, ends progress as cancelled, emits a summary, and leaves the message loop responsive; tests with a deliberately slow mock transport.
   - Evidence: D-064; `tests/progress.rs` slow-transport transcript answers documentSymbol while the send runs, then asserts end(`cancelled`) + summary and no secret on the wire; workspace check/fmt/clippy/tests/deny/audit green (41 LSP unit + 42 LSP integration/protocol tests).
-- [ ] M6-T9 Full execution transcripts and redaction.
+- [x] M6-T9 Full execution transcripts and redaction.
   - Acceptance: scripted initialize → didOpen → codeLens → executeCommand send → progress → showDocument/showMessage → cancel → shutdown with golden JSON; no secret values in notifications, logs or response files; no stdout logging; full workspace verification.
+  - Evidence: D-065; `tests/full_execution.rs` golden transcript asserts exact capability/lens/progress/message payloads, inspects the real `.httpresp` written by `DocumentPresenter`, and checks `top-secret` is absent from all notifications and the file; `tests/stdout.rs` covers protocol-only stdout. Workspace check/fmt/clippy/tests/deny/audit green (41 LSP unit + 43 LSP integration/protocol tests).
 - [ ] M6-GATE
   - Acceptance: all M6 tasks ticked; send from lens opens `.httpresp`; message/terminal fallback verified; cancel and progress tested; clean clone passes full suite, both deny checks and audit; docs/CHANGELOG/ARCHITECTURE current; local `m6-done` tag.
 

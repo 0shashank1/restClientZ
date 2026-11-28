@@ -1,28 +1,27 @@
 # STATE (keep under 60 lines; overwrite fields, don't append history)
-Last updated: 2026-11-28T08:36:26Z by OpenCode Agent
+Last updated: 2026-11-28T08:42:00Z by OpenCode Agent
 Current milestone: M6 - LSP execution (M0-M5 tagged `m0-done`…`m5-done`)
-Current task: M6-T8 - cancellation done; next M6-T9 (full execution transcripts and redaction)
-Last green commit: current HEAD (M6-T8; full suite green)
+Current task: M6-T9 - full execution transcripts and redaction done; next M6-GATE
+Last green commit: current HEAD (M6-T9; full suite green)
 Baseline: green for all locally runnable checks; wasm + Zed UI + GitHub Actions + nightly fuzz smoke unverified locally
 
-## Current task plan (M6-T8, all done)
-- `spawn_send` now matches `ExecutionError::Send { kind: SendErrorKind::Cancelled }` before generic failures: progress ends as `cancelled` and a fixed `request cancelled` info message is shown (D-064).
-- Shared `SlowTransport` in the transcript helper, used by execute-command and new cancellation transcripts; no duplicated mock.
-- New `tests/progress.rs` transcript answers progress/create, answers a `documentSymbol` request while the send is in flight, cancels by id, and asserts begin→end(`cancelled`), the summary and no secret on the wire.
-- Full verification green; D-064, TASKS, ARCHITECTURE, CHANGELOG and HANDOFF updated.
+## Current task plan (M6-T9, all done)
+- Added `tests/full_execution.rs`: one golden in-process transcript initialize → didChangeConfiguration → didOpen → codeLens → send → progress → showDocument/showMessage → cancel → shutdown with exact JSON for deterministic fields (D-065).
+- Uses the real `DocumentPresenter` with a process-scoped absolute response dir; reads the generated `.httpresp` and asserts the `top-secret` literal is absent from the file and every wire event.
+- Protocol-only stdout remains covered by the existing subprocess `tests/stdout.rs`; no production code changed. D-065, TASKS, ARCHITECTURE, CHANGELOG and HANDOFF updated.
 
 ## Completed milestones / tasks
 - M0/M1/M2/M3 gates: done, tagged `m0-done`, `m1-done`, `m2-done`, `m3-done`.
 - M4: T0 `47448e2` … T9 `60d946f`, GATE `98b19b3`; tagged `m4-done` (merge `10cf13e` adds no content).
 - M5: T0 `666a99a`, T1 `34809dc`, T2 `713ff01`, T3 `36b9cc0`, T4 `0ea2588`, T5 `fb79a3f`, T6 `7e5b690`, T7 `f063b92`, GATE `0907484`; tagged `m5-done`.
 - M5-GATE verification: clean clone at `f063b92` passed check/fmt/clippy/tests/docs/doc-tests/root+fuzz deny/audit; 24 LSP unit tests + 6 LSP transcripts pass.
-- M6: T0 `41f2cb1`, T1 `2eab482`, T2 `e34a2ba`, T3 `3c40c8c`, T4 `ba1a401`, T5 `e5e3cae`, T6 `24ac23d`, T7 `ccc8b9f` (merged as `2a63376`), T8 current HEAD; next M6-T9.
+- M6: T0 `41f2cb1`, T1 `2eab482`, T2 `e34a2ba`, T3 `3c40c8c`, T4 `ba1a401`, T5 `e5e3cae`, T6 `24ac23d`, T7 `ccc8b9f` (merged as `2a63376`), T8 `f1a8e62`, T9 current HEAD; next M6-GATE.
 
-## Last verification (actual results, 2026-11-28, M6-T8)
+## Last verification (actual results, 2026-11-28, M6-T9)
 - `cargo check --workspace --all-targets` → clean.
 - `cargo fmt --all -- --check` → clean.
 - `cargo clippy --workspace --all-targets -- -D warnings` → clean.
-- `cargo test --workspace` → 0 failed; 41 LSP unit tests and 42 LSP integration/protocol tests (new cancellation transcript).
+- `cargo test --workspace` → 0 failed; 41 LSP unit tests and 43 LSP integration/protocol tests (new golden transcript).
 - `cargo deny check` → advisories ok, bans ok, licenses ok, sources ok.
 - `cargo audit` → 1571 advisories, 300 locked crates, exit 0 (no vulnerabilities).
 - `cargo doc`/doc-tests/fuzz smoke/wasm build are milestone-gate or CI-only checks and were not rerun for this task.
@@ -42,3 +41,4 @@ Baseline: green for all locally runnable checks; wasm + Zed UI + GitHub Actions 
 - Language name must be exactly `HTTP (REST Client)` (D-004); repository URL is still a placeholder (OQ-006).
 - LSP transcript helper `recv_until` answers progress/create and showDocument requests; use `recv_response_with_events` when asserting interleaved notifications.
 - `window/workDoneProgress/cancel` notifications are not handled; cancellation is via the `restclient.cancel {id}` lens/command (D-064).
+- Big LSP test functions trip clippy `too_many_lines` (100): split into focused async helpers like `tests/full_execution.rs`.
