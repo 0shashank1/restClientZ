@@ -10,6 +10,7 @@
 
 mod diagnostics;
 mod documents;
+mod folding;
 mod logging;
 mod position;
 mod server;
@@ -17,6 +18,7 @@ mod symbols;
 
 pub use diagnostics::{compute_diagnostics, DiagnosticEvent, Diagnostics, DEBOUNCE};
 pub use documents::{DocumentSnapshot, DocumentStore};
+pub use folding::folding_ranges;
 pub use logging::{init_logging, log_filter, DEFAULT_LOG_FILTER};
 pub use position::{
     byte_span_to_lsp_range, byte_to_lsp_position, from_lsp_position, lsp_range_to_byte_span,

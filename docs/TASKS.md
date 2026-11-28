@@ -150,8 +150,9 @@ Gate: LSP transcript tests pass for sync, diagnostics, symbols, folding.
 - [x] M5-T5 Document symbols (outline) for requests.
   - Acceptance: one `DocumentSymbol` per request, named from `# @name` or method/path, with selection/full ranges in UTF-16; unit tests.
   - Evidence: `symbols.rs` parses the snapshot and emits one `SymbolKind::METHOD` per request with `DocumentSymbolResponse::Nested`; named requests use `# @name` spans and unnamed ones use `METHOD /path`, with all ranges converted through `LineIndex`. Variable expressions stay literal and secret values never enter symbol names. Tests cover named/unnamed, emoji UTF-16 offsets, CRLF, file-variable exclusion, empty documents and redaction. Full check/fmt/clippy/tests/deny/audit green.
-- [ ] M5-T6 Folding ranges for request blocks.
+- [x] M5-T6 Folding ranges for request blocks.
   - Acceptance: one non-overlapping range per block from the separator line through the last block line; unit tests for CRLF/trailing blank lines.
+  - Evidence: `folding.rs` derives ranges from `split_blocks`, folding each `###` separator through the last non-blank block line; trailing blank lines are excluded, leading regions without a separator and single-line blocks are skipped, and line numbers come from the shared `LineIndex` (CRLF-safe). `Backend::folding_range` exposes them over LSP. Six unit tests cover non-overlap, CRLF, trailing blank lines, missing separators and empty documents. Full check/fmt/clippy/tests/deny/audit green.
 - [ ] M5-T7 LSP transcript integration tests over the in-process transport.
   - Acceptance: scripted initialize → didOpen → incremental didChange → diagnostics → documentSymbol → foldingRange → shutdown with golden assertions; malformed message and no stdout logging verified.
 - [ ] M5-GATE

@@ -9,13 +9,13 @@ use tower_lsp_server::{
     jsonrpc::Result,
     ls_types::{
         DidChangeTextDocumentParams, DidCloseTextDocumentParams, DidOpenTextDocumentParams,
-        DocumentSymbolParams, DocumentSymbolResponse, InitializeParams, InitializeResult,
-        ServerInfo,
+        DocumentSymbolParams, DocumentSymbolResponse, FoldingRange, FoldingRangeParams,
+        InitializeParams, InitializeResult, ServerInfo,
     },
     Client, LanguageServer,
 };
 
-use crate::{base_capabilities, document_symbols, Diagnostics, DocumentStore};
+use crate::{base_capabilities, document_symbols, folding_ranges, Diagnostics, DocumentStore};
 
 /// The language server backend.
 #[derive(Debug)]
@@ -87,6 +87,13 @@ impl LanguageServer for Backend {
         Ok(Some(DocumentSymbolResponse::Nested(document_symbols(
             &snapshot,
         ))))
+    }
+
+    async fn folding_range(&self, params: FoldingRangeParams) -> Result<Option<Vec<FoldingRange>>> {
+        let Some(snapshot) = self.documents.snapshot(&params.text_document.uri) else {
+            return Ok(None);
+        };
+        Ok(Some(folding_ranges(&snapshot)))
     }
 
     async fn shutdown(&self) -> Result<()> {
