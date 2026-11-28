@@ -133,7 +133,24 @@ Gate: integration tests vs local server pass; CLI works from tasks.json.
 
 ## M5 - LSP base
 Gate: LSP transcript tests pass for sync, diagnostics, symbols, folding.
-- [ ] M5-TN Expand M5 from prompt.md §11 before starting (docs(tasks) commit).
+- [x] M5-T0 Expand M5 from prompt.md §11 before starting (docs(tasks) commit).
+  - Evidence: split into T1-T7 + gate, each one focused session/commit. Base covers the pinned LSP stack, server skeleton, incremental document state, diagnostics, symbols, folding and transcript tests; command execution, completion, hover and code actions stay in M6/M8.
+- [ ] M5-T1 Verify and pin LSP dependencies; record the stack and in-memory transcript approach in DECISIONS.md.
+  - Acceptance: exact tower-lsp-server/ls-types versions and licenses verified against docs.rs/crates.io; no new unpinned dependency; deny.toml allow-list covers the graph; decision recorded.
+- [ ] M5-T2 LSP server skeleton: stdio transport, initialization/shutdown, capabilities and stderr-only logging.
+  - Acceptance: `initialize` returns incremental sync, document-symbol and folding capabilities; `shutdown`/`exit` work; malformed JSON does not crash; all logs go to stderr; unit tests.
+- [ ] M5-T3 Document store with incremental text sync and UTF-16 mapping.
+  - Acceptance: `didOpen`/`didChange`/`didClose` maintain versioned text; incremental ranges apply in order without panics on out-of-bounds edits; UTF-16 conversion uses `LineIndex`; unit tests with emoji and CRLF.
+- [ ] M5-T4 Diagnostics publishing with ~150 ms debounce.
+  - Acceptance: syntax diagnostics from `parse_document_with_diagnostics` and typed unresolved-variable diagnostics are mapped to LSP ranges/codes/severities; stale versions are discarded; `didClose` clears diagnostics; secret values never appear in messages; unit tests.
+- [ ] M5-T5 Document symbols (outline) for requests.
+  - Acceptance: one `DocumentSymbol` per request, named from `# @name` or method/path, with selection/full ranges in UTF-16; unit tests.
+- [ ] M5-T6 Folding ranges for request blocks.
+  - Acceptance: one non-overlapping range per block from the separator line through the last block line; unit tests for CRLF/trailing blank lines.
+- [ ] M5-T7 LSP transcript integration tests over the in-process transport.
+  - Acceptance: scripted initialize → didOpen → incremental didChange → diagnostics → documentSymbol → foldingRange → shutdown with golden assertions; malformed message and no stdout logging verified.
+- [ ] M5-GATE
+  - Acceptance: all M5 tasks ticked; transcript tests pass; clean clone passes full suite, both deny checks and audit; docs/CHANGELOG/ARCHITECTURE current; local `m5-done` tag.
 
 ## M6 - LSP execution
 Gate: send from code lens opens .httpresp; message/terminal fallback verified; cancel and progress tested.

@@ -1,20 +1,21 @@
 # STATE (keep under 60 lines; overwrite fields, don't append history)
-Last updated: 2026-11-27T21:29:00Z by OpenCode Agent
-Current milestone: M4 - HTTP executor + CLI send (GATE DONE; M0-M3 tagged `m0-done`…`m3-done`)
-Current task: M4-GATE - done; next M5-TN expansion (do not start M5 without its docs(tasks) commit)
-Last green commit: current HEAD (M4-GATE; clean-clone verified at 60d946f)
+Last updated: 2026-11-28T06:07:12Z by OpenCode Agent
+Current milestone: M5 - LSP base (M0-M4 tagged `m0-done`…`m4-done`)
+Current task: M5-T0 - expansion done; next M5-T1 (verify/pin LSP dependencies)
+Last green commit: 10cf13e (merge of M4 gate; baseline check/fmt/clippy/tests green)
 Baseline: green for all locally runnable checks; wasm + Zed UI + GitHub Actions + nightly fuzz smoke unverified locally
 
-## Current task plan (M4-GATE, all done)
-- Confirmed M4-T0…T9 ticked; 6 wiremock CLI e2e tests pass at `60d946f`, including tasks.json-style absolute path + 1-based `$ZED_ROW` argv.
-- Verified redaction via HTTP formatter/cURL snapshots and CLI e2e assertions; response files contain masked sensitive headers and cURL output masks URL/header/body secrets.
-- Ran the full suite from a clean `git clone .`; recorded evidence in TASKS.md and CHANGELOG.
-- Refreshed ARCHITECTURE/HANDOFF and prepared local `m4-done` tag after the gate commit.
+## Current task plan (M5-T0, all done)
+- Replaced the M5 placeholder with T1-T7 + gate: dependencies, skeleton, document sync, diagnostics, symbols, folding, transcripts.
+- Kept code lens, commands, completion, hover, navigation and code actions in M6/M8 per `prompt.md` §11.
+- Baseline suite re-run at merge commit `10cf13e`: check/fmt/clippy/tests green; the merge contains no content changes over `98b19b3`.
+- Next: verify tower-lsp-server 0.23.0 / ls-types 0.0.2 APIs and licenses, then record D-054.
 
 ## Completed milestones / tasks
 - M0/M1/M2/M3 gates: done, tagged `m0-done`, `m1-done`, `m2-done`, `m3-done`.
-- M4: T0 `47448e2`, T1 `fb22e67`, T2 `d06f11b`, T3 `ef911a3`, T4 `b348538`, T5 `b8cbfb6`, T6 `9ce44cf`, T7 `5913353`, T8 `ca4203d`, T9 `60d946f`, GATE at current HEAD; tagged `m4-done`.
-- Next: M5-TN — expand M5 from `prompt.md` §11 in a `docs(tasks)` commit before starting M5.
+- M4: T0 `47448e2` … T9 `60d946f`, GATE `98b19b3`; tagged `m4-done` (merge `10cf13e` adds no content).
+- M5: T0 expansion done in current HEAD; next M5-T1.
+- Baseline at `10cf13e`: check/fmt/clippy green; workspace tests 0 failed (19 CLI unit + 6 CLI e2e + 54 core unit + 4 core proptest + 35 http unit + 11 transport integration + 5 format integration + 3 curl integration + 64 syntax + 3 snapshot + 2 syntax proptest + 1 boundary).
 
 ## Last verification (actual results, 2026-11-28, M4-GATE clean clone at 60d946f)
 - `cargo check --workspace --all-targets` → clean.
