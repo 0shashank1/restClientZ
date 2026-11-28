@@ -1,8 +1,9 @@
 //! Native REST Client language server library.
 //!
-//! M5 owns only the language-server base: incremental document sync,
-//! diagnostics, document symbols and folding ranges. Request execution,
-//! commands and richer editor features are added in later milestones.
+//! M5 owns the language-server base: incremental document sync, diagnostics,
+//! document symbols and folding ranges. M6 adds typed settings, request
+//! execution, commands and response presentation. Richer editor features are
+//! added in later milestones.
 //!
 //! Logs go to stderr via `tracing`; stdout is reserved for LSP messages.
 
@@ -14,6 +15,7 @@ mod folding;
 mod logging;
 mod position;
 mod server;
+mod settings;
 mod symbols;
 
 pub use diagnostics::{compute_diagnostics, DiagnosticEvent, Diagnostics, DEBOUNCE};
@@ -25,6 +27,10 @@ pub use position::{
     to_lsp_position,
 };
 pub use server::Backend;
+pub use settings::{
+    fetch_settings, settings_from_value, supports_configuration, workspace_root, Presentation,
+    Settings, SettingsError, SettingsStore, UnresolvedVariables,
+};
 pub use symbols::document_symbols;
 
 use tower_lsp_server::ls_types::{

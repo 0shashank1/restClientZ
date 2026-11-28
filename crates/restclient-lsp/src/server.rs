@@ -15,13 +15,18 @@ use tower_lsp_server::{
     Client, LanguageServer,
 };
 
-use crate::{base_capabilities, document_symbols, folding_ranges, Diagnostics, DocumentStore};
+use crate::{
+    base_capabilities, document_symbols, fetch_settings, folding_ranges, supports_configuration,
+    workspace_root, Diagnostics, DocumentStore, SettingsStore,
+};
 
 /// The language server backend.
 #[derive(Debug)]
 pub struct Backend {
     documents: Arc<DocumentStore>,
     diagnostics: Diagnostics,
+    client: Client,
+    settings: SettingsStore,
 }
 
 impl Backend {
@@ -29,10 +34,12 @@ impl Backend {
     #[must_use]
     pub fn new(client: Client) -> Self {
         let documents = Arc::new(DocumentStore::new());
-        let diagnostics = Diagnostics::spawn(client, Arc::clone(&documents));
+        let diagnostics = Diagnostics::spawn(client.clone(), Arc::clone(&documents));
         Self {
             documents,
             diagnostics,
+            client,
+            settings: SettingsStore::new(),
         }
     }
 
@@ -41,12 +48,33 @@ impl Backend {
     pub fn documents(&self) -> &Arc<DocumentStore> {
         &self.documents
     }
+
+    /// Returns the shared settings store used by execution features.
+    #[must_use]
+    pub fn settings(&self) -> &SettingsStore {
+        &self.settings
+    }
 }
 
 #[allow(clippy::unused_async_trait_impl)] // LanguageServer requires async methods even when trivial
 impl LanguageServer for Backend {
-    async fn initialize(&self, _params: InitializeParams) -> Result<InitializeResult> {
+    async fn initialize(&self, params: InitializeParams) -> Result<InitializeResult> {
         tracing::info!("initializing restclient-lsp");
+        self.settings
+            .set_workspace_root(workspace_root(&params))
+            .await;
+        if supports_configuration(&params) {
+            let client = self.client.clone();
+            let settings = self.settings.clone();
+            tokio::spawn(async move {
+                match fetch_settings(&client).await {
+                    Ok(loaded) => settings.replace(loaded).await,
+                    Err(error) => tracing::warn!(
+                        "could not load restclient settings; using defaults: {error}"
+                    ),
+                }
+            });
+        }
         Ok(InitializeResult {
             capabilities: base_capabilities(),
             server_info: Some(ServerInfo {

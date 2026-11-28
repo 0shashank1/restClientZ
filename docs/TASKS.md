@@ -164,8 +164,9 @@ Gate: LSP transcript tests pass for sync, diagnostics, symbols, folding.
 Gate: send from code lens opens .httpresp; message/terminal fallback verified; cancel and progress tested.
 - [x] M6-T0 Expand M6 from prompt.md §11 before starting (docs(tasks) commit).
   - Evidence: expanded into T1 (settings/workspace context), T2 (mock-transport execution service), T3 (native transport wiring), T4 (code lens/commands), T5 (executeCommand dispatch), T6 (document presenter), T7 (progress/message fallback), T8 (cancellation), T9 (full transcripts) and GATE, each with acceptance criteria. Committed as `docs(tasks): expand M6`.
-- [ ] M6-T1 LSP settings and workspace context.
+- [x] M6-T1 LSP settings and workspace context.
   - Acceptance: typed `Settings` parsed from `workspace/configuration` section `restclient` with defaults for every prompt.md §5.4 key; workspace root resolved from `initialize`; environments built without blocking the message loop; unit tests for JSON parsing/defaults; DECISIONS entry for the fetch/refresh behaviour.
+  - Evidence: `src/settings.rs` adds typed `Settings` (all 17 §5.4 keys), secret-masking `Debug`, scalar coercion, `SettingsStore` with precomputed `EnvironmentSet`, root precedence (`rootUri` → `rootPath` → first folder) and capability-gated background fetch (D-057). `tests/settings_tests.rs` (10 tests) and `tests/settings_fetch.rs` (2 transcripts) pass; full check/fmt/clippy/tests/deny/audit green.
 - [ ] M6-T2 Off-loop execution service with an injected transport.
   - Acceptance: `ExecutionService` prepares a parsed request via `RequestPreparer`, sends through `Transport` (mock in tests), keeps a bounded response record cache, owns cancellation tokens keyed by id, and returns typed errors; unit tests cover success, prepare/transport errors, cancellation and eviction; no network in tests.
 - [ ] M6-T3 Native transport and settings wiring.

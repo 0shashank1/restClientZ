@@ -48,15 +48,31 @@ impl Transcript {
 
     /// Performs the initialize/initialized handshake and returns its response.
     pub async fn handshake(&mut self) -> Value {
+        self.handshake_with_capabilities(json!({})).await
+    }
+
+    /// Handshake with explicit client capabilities and a workspace root.
+    pub async fn handshake_with_capabilities(&mut self, capabilities: Value) -> Value {
         self.request(
             1,
             "initialize",
-            json!({"processId": null, "rootUri": null, "capabilities": {}, "trace": "off"}),
+            json!({
+                "processId": null,
+                "rootUri": "file:///workspace",
+                "capabilities": capabilities,
+                "trace": "off"
+            }),
         )
         .await;
         let response = self.recv().await;
         self.notify("initialized", json!({})).await;
         response
+    }
+
+    /// Sends a successful response to a server-to-client request.
+    pub async fn respond(&mut self, id: Value, result: Value) {
+        self.send(json!({"jsonrpc": "2.0", "id": id, "result": result}))
+            .await;
     }
 
     /// Sends a JSON-RPC notification.
