@@ -3,26 +3,41 @@
 //! stdout is reserved for the LSP message stream. All diagnostics use
 //! `tracing`, which is configured to write to stderr in [`crate::init_logging`].
 
+use std::sync::Arc;
+
 use tower_lsp_server::{
     jsonrpc::Result,
-    ls_types::{InitializeParams, InitializeResult, ServerInfo},
+    ls_types::{
+        DidChangeTextDocumentParams, DidCloseTextDocumentParams, DidOpenTextDocumentParams,
+        InitializeParams, InitializeResult, ServerInfo,
+    },
     Client, LanguageServer,
 };
 
-use crate::base_capabilities;
+use crate::{base_capabilities, DocumentStore};
 
 /// The language server backend.
 #[derive(Debug)]
 pub struct Backend {
     #[allow(dead_code)] // client notifications are added by M5-T4
     client: Client,
+    documents: Arc<DocumentStore>,
 }
 
 impl Backend {
     /// Creates a backend bound to the given protocol client.
     #[must_use]
     pub fn new(client: Client) -> Self {
-        Self { client }
+        Self {
+            client,
+            documents: Arc::new(DocumentStore::new()),
+        }
+    }
+
+    /// Returns the shared document store used by diagnostics and features.
+    #[must_use]
+    pub fn documents(&self) -> &Arc<DocumentStore> {
+        &self.documents
     }
 }
 
@@ -38,6 +53,18 @@ impl LanguageServer for Backend {
             }),
             offset_encoding: None,
         })
+    }
+
+    async fn did_open(&self, params: DidOpenTextDocumentParams) {
+        self.documents.open(&params);
+    }
+
+    async fn did_change(&self, params: DidChangeTextDocumentParams) {
+        let _ = self.documents.change(&params);
+    }
+
+    async fn did_close(&self, params: DidCloseTextDocumentParams) {
+        let _ = self.documents.close(&params);
     }
 
     async fn shutdown(&self) -> Result<()> {

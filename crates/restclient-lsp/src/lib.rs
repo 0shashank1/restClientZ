@@ -8,10 +8,17 @@
 
 #![forbid(unsafe_code)]
 
+mod documents;
 mod logging;
+mod position;
 mod server;
 
+pub use documents::{DocumentSnapshot, DocumentStore};
 pub use logging::{init_logging, log_filter, DEFAULT_LOG_FILTER};
+pub use position::{
+    byte_span_to_lsp_range, byte_to_lsp_position, from_lsp_position, lsp_range_to_byte_span,
+    to_lsp_position,
+};
 pub use server::Backend;
 
 use tower_lsp_server::ls_types::{

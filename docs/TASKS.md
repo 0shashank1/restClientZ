@@ -141,8 +141,9 @@ Gate: LSP transcript tests pass for sync, diagnostics, symbols, folding.
 - [x] M5-T2 LSP server skeleton: stdio transport, initialization/shutdown, capabilities and stderr-only logging.
   - Acceptance: `initialize` returns incremental sync, document-symbol and folding capabilities; `shutdown`/`exit` work; malformed JSON does not crash; all logs go to stderr; unit tests.
   - Evidence: `Backend` implements `LanguageServer` with `initialize`/`shutdown`; `base_capabilities()` tested for only M5 features, and `tests/initialize.rs` drives initialize → initialized → shutdown → exit over a framed in-memory stdio transcript. `main.rs` uses the tokio stdio transport; `logging.rs` installs an `EnvFilter` writer pinned to stderr with `RESTCLIENT_LOG` (default `info`) and unit-tested default. Malformed JSON framing/no stdout logging are covered by the M5-T7 transcript. Full check/fmt/clippy/tests/deny/audit green.
-- [ ] M5-T3 Document store with incremental text sync and UTF-16 mapping.
+- [x] M5-T3 Document store with incremental text sync and UTF-16 mapping.
   - Acceptance: `didOpen`/`didChange`/`didClose` maintain versioned text; incremental ranges apply in order without panics on out-of-bounds edits; UTF-16 conversion uses `LineIndex`; unit tests with emoji and CRLF.
+  - Evidence: `DocumentStore` handles open/change/close with an `RwLock`-backed map and per-change version updates; `DocumentSnapshot` carries cloned text plus `LineIndex`, and `position.rs` wraps byte↔UTF-16 conversions with tests for emoji and CRLF. Backend wires all three notifications. Out-of-bounds, reversed and surrogate-split edits are tested to clamp instead of panicking. Full check/fmt/clippy/tests/deny/audit green.
 - [ ] M5-T4 Diagnostics publishing with ~150 ms debounce.
   - Acceptance: syntax diagnostics from `parse_document_with_diagnostics` and typed unresolved-variable diagnostics are mapped to LSP ranges/codes/severities; stale versions are discarded; `didClose` clears diagnostics; secret values never appear in messages; unit tests.
 - [ ] M5-T5 Document symbols (outline) for requests.
