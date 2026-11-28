@@ -534,3 +534,11 @@ Verified (2026-11-28) — Zed API, read from the pinned `zed_extension_api 0.7.0
 - Evidence: https://docs.rs/zed_extension_api/0.7.0/zed_extension_api/ (functions above) and local crate `wit/since_v0.0.6/*.wit`.
 Verified (2026-11-28) — `sha2`: crates.io API 0.11.2 reports license `MIT OR Apache-2.0` (both already in `deny.toml` allow-list), `rust-version = 1.88` (matches workspace MSRV), published 2026-11-25, repository RustCrypto/hashes. The spike `src/checksum.rs` unit test computes the standard SHA-256 vectors for `"abc"` and `""` and passes with `default-features = false`.
 Status: accepted.
+
+## D-067 Platform → asset naming contract (2026-11-28, by OpenCode Agent)
+Context: M7-T2 needed a single source of truth for mapping Zed's `(Os, Architecture)` pair to the release asset name, archive type and checksum file, shared by the extension and `release.yml`.
+Decision: add `src/platform.rs` with a pure `asset_target(os, arch) -> Option<AssetTarget>` returning the triple, extension and `DownloadedFileType`; `asset_name(version, target)` renders `restclient-lsp-<version>-<triple>.<ext>` exactly as prompt.md §5.6, and `RELEASE_TRIPLES` lists all eight published targets plus the fixed `CHECKSUMS_ASSET = "SHA256SUMS"`. macOS and Windows map to their native archives (`tar.gz`/`zip`); Linux always maps to the `gnu` triple because Zed reports no libc flavour; 32-bit `X86` returns `None`. The modules are `#[cfg(test)]`-gated until M7-T3/T4 call them.
+Alternatives: querying `worktree.shell_env()` for libc hints (rejected: fragile and not guaranteed inside the sandbox); publishing only gnu assets (rejected: prompt.md §7 asks for musl too); letting `release.yml` invent names (rejected: drift risk).
+Consequences: musl archives remain published for manual/PATH installs but automatic selection cannot choose them — a documented known limitation for M7-T7. Unsupported 32-bit platforms get a value-free error from the extension instead of a bad download.
+Verified (2026-11-28): `cargo test -p restclient-ext` passes 4 unit tests covering all six supported platform pairs, all eight release triples, the checksum asset name and rejection of `X86`; the constants are plain data so `release.yml` can mirror them verbatim.
+Status: accepted.

@@ -10,9 +10,11 @@
 use zed::settings::LspSettings;
 use zed_extension_api as zed;
 
-// T1 spike only; M7-T4 will wire this into download verification.
+// T1/T2 pure helpers; M7-T3/T4 will wire them into the extension hooks.
 #[cfg(test)]
 mod checksum;
+#[cfg(test)]
+mod platform;
 
 /// Zed extension implementation for REST Client.
 struct RestClientExtension;
