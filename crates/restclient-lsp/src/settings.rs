@@ -195,6 +195,19 @@ impl Settings {
         names.into_iter().collect()
     }
 
+    /// Returns configured, switchable environment names in sorted order.
+    ///
+    /// `$shared` is a value layer rather than a selectable environment, and
+    /// no variable values are returned, so this is safe for code-action titles.
+    #[must_use]
+    pub fn environment_names(&self) -> Vec<String> {
+        self.environments
+            .keys()
+            .filter(|name| name.as_str() != SHARED)
+            .cloned()
+            .collect()
+    }
+
     /// Builds the pure environment set described by these settings.
     #[must_use]
     pub fn environment_set(&self) -> EnvironmentSet {
@@ -464,6 +477,11 @@ impl SettingsStore {
     /// Returns secret-free variable names for interpolation completion.
     pub async fn visible_variable_names(&self) -> Vec<String> {
         self.inner.read().await.settings.visible_variable_names()
+    }
+
+    /// Returns configured switchable environment names without values.
+    pub async fn environment_names(&self) -> Vec<String> {
+        self.inner.read().await.settings.environment_names()
     }
 
     /// Returns the workspace root captured at initialization, if any.

@@ -211,6 +211,21 @@ fn visible_variable_names_exclude_values_and_inactive_environments() {
 }
 
 #[test]
+fn environment_names_are_sorted_and_value_free() {
+    let value = json!({
+        "environments": {
+            "prod": {"token": "prod-secret"},
+            "$shared": {"region": "shared-secret"},
+            "dev": {"token": "dev-secret"}
+        }
+    });
+    let settings = settings_from_value(&value).expect("valid settings");
+
+    assert_eq!(settings.environment_names(), vec!["dev", "prod"]);
+    assert!(!format!("{:?}", settings.environment_names()).contains("secret"));
+}
+
+#[test]
 fn debug_output_never_contains_setting_values() {
     let value = json!({
         "defaultHeaders": {"Authorization": "Bearer top-secret"},

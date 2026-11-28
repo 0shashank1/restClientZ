@@ -328,6 +328,10 @@ async fn full_send_present_and_cancel_flow_is_redacted() {
         json!({"resolveProvider": false})
     );
     assert_eq!(
+        capabilities["codeActionProvider"],
+        json!({"codeActionKinds": ["", "refactor.extract"], "resolveProvider": false})
+    );
+    assert_eq!(
         capabilities["executeCommandProvider"]["commands"],
         json!([SEND, SEND_ALL, CANCEL, COPY_AS_CURL, OPEN_LAST_RESPONSE])
     );

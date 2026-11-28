@@ -18,19 +18,20 @@ use serde_json::{json, Value};
 use tower_lsp_server::{
     jsonrpc::{Error, Result},
     ls_types::{
-        CodeLens, CodeLensParams, CompletionParams, CompletionResponse,
-        DidChangeConfigurationParams, DidChangeTextDocumentParams, DidCloseTextDocumentParams,
-        DidOpenTextDocumentParams, DocumentSymbolParams, DocumentSymbolResponse,
-        ExecuteCommandParams, FoldingRange, FoldingRangeParams, GotoDefinitionParams,
-        GotoDefinitionResponse, Hover, HoverParams, InitializeParams, InitializeResult, Location,
-        MessageType, PrepareRenameResponse, ProgressToken, ReferenceParams, RenameParams,
-        ServerInfo, ShowDocumentParams, TextDocumentPositionParams, Uri, WorkspaceEdit,
+        CodeActionParams, CodeActionResponse, CodeLens, CodeLensParams, CompletionParams,
+        CompletionResponse, DidChangeConfigurationParams, DidChangeTextDocumentParams,
+        DidCloseTextDocumentParams, DidOpenTextDocumentParams, DocumentSymbolParams,
+        DocumentSymbolResponse, ExecuteCommandParams, FoldingRange, FoldingRangeParams,
+        GotoDefinitionParams, GotoDefinitionResponse, Hover, HoverParams, InitializeParams,
+        InitializeResult, Location, MessageType, PrepareRenameResponse, ProgressToken,
+        ReferenceParams, RenameParams, ServerInfo, ShowDocumentParams, TextDocumentPositionParams,
+        Uri, WorkspaceEdit,
     },
     Bounded, Cancellable, Client, LanguageServer, OngoingProgress,
 };
 
 use crate::{
-    base_capabilities,
+    base_capabilities, code_actions_at,
     commands::request_id,
     definition_at,
     dispatch::{select_request, Selector},
@@ -419,6 +420,20 @@ impl LanguageServer for Backend {
             params.text_document_position.position,
             &params.new_name,
         ))
+    }
+
+    async fn code_action(&self, params: CodeActionParams) -> Result<Option<CodeActionResponse>> {
+        let uri = &params.text_document.uri;
+        let Some(snapshot) = self.documents.snapshot(uri) else {
+            return Ok(None);
+        };
+        let environment_names = self.settings.environment_names().await;
+        Ok(Some(code_actions_at(
+            &snapshot,
+            uri,
+            params.range,
+            &environment_names,
+        )))
     }
 
     async fn completion(&self, params: CompletionParams) -> Result<Option<CompletionResponse>> {

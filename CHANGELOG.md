@@ -136,6 +136,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added hover snapshots and a golden transcript that sends through a scripted transport and asserts neither environment, response-body nor cookie secrets appear in hover payloads.
 - `definitionProvider`, `referencesProvider` and `renameProvider` (`prepareProvider: true`) now navigate and rename file variables and `@name` requests with UTF-16 ranges, deterministic duplicate handling and value-free payloads (M8-T4, D-075).
 - Added navigation unit tests and a golden transcript covering prepare failure, invalid rename and secret-free responses.
+- `codeActionProvider` now exposes the send/copy-as-cURL/cancel/open-last-response commands, `Switch environment → <name>` actions and `Extract to file variable`, with dispatch-compatible arguments and deterministic UTF-16 edits (M8-T5, D-076).
+- Added code-action unit tests and a golden transcript asserting that no environment or file-variable secret reaches a title, argument or response. "Convert cURL to request" remains deferred to M9 cURL import.
 
 ### Verified in M3
 - Clean clone of `078018c` passed check, fmt, clippy `-D warnings`, workspace tests (58 core), doc-tests, docs, root + fuzz `deny check` and `cargo audit`.

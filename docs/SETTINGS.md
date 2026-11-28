@@ -82,6 +82,8 @@ All keys below belong inside `lsp.restclient-lsp.settings`.
 | `autoRunDependencies` | boolean | `false` | P0 | Automatically run a named request referenced by a request variable when it has not been run yet. |
 | `unresolvedVariables` | `"block" \| "warn"` | `"block"` | P0 | Block sending when a variable cannot be resolved, or only warn. |
 
+The LSP offers one `Switch environment → <name>` code action per configured environment; `$shared` is a value layer and is not selectable. Only names reach the action title and arguments (D-076).
+
 Core exposes this as `UnresolvedPolicy`: `block` returns a typed `Unresolved` error, while `warn` substitutes an empty string during interpolation. Diagnostics stay strict in both modes; cycles, invalid paths and `NotYetExecuted` remain hard errors (D-046).
 
 ### 3.4 Response presentation

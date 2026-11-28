@@ -36,6 +36,10 @@ For each row, record `platform`, `Zed version`, `commit`, and `pass/fail` with a
 | 2.9 | Trigger completion after `{`, `$`, `.`, `:`, space | Methods, headers, variables offered | not run |
 | 2.10 | Hover a sensitive variable | Value is masked | not run |
 | 2.11 | Fold a request block | Only the folded block collapses | not run |
+| 2.12 | Open the code-action menu on a request | Send, Copy as cURL, Cancel and Open Last Response appear | not run |
+| 2.13 | Configure two environments and open the code-action menu | One `Switch environment → <name>` action per environment, with no values | not run |
+| 2.14 | Select a header value and choose Extract to file variable | New file variable is declared and the selection becomes `{{name}}` | not run |
+| 2.15 | Inspect code-action responses with secrets configured | No secret value appears in any title, argument or edit other than the deliberate selection | not run |
 
 ## 3. Sending and responses
 

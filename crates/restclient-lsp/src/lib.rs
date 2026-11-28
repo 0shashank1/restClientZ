@@ -9,6 +9,7 @@
 
 #![forbid(unsafe_code)]
 
+mod code_actions;
 mod code_lens;
 mod commands;
 mod completion;
@@ -27,9 +28,11 @@ mod server;
 mod settings;
 mod symbols;
 
+pub use code_actions::code_actions_at;
 pub use code_lens::request_code_lenses;
 pub use commands::{
     request_id, CANCEL, COPY_AS_CURL, M6_COMMANDS, OPEN_LAST_RESPONSE, SEND, SEND_ALL,
+    SWITCH_ENVIRONMENT,
 };
 pub use completion::{static_completions, CompletionVariables};
 pub use diagnostics::{compute_diagnostics, DiagnosticEvent, Diagnostics, DEBOUNCE};
@@ -57,16 +60,14 @@ pub use settings::{
 pub use symbols::document_symbols;
 
 use tower_lsp_server::ls_types::{
-    CodeLensOptions, CompletionOptions, ExecuteCommandOptions, FoldingRangeProviderCapability,
+    CodeActionKind, CodeActionOptions, CodeActionProviderCapability, CodeLensOptions,
+    CompletionOptions, ExecuteCommandOptions, FoldingRangeProviderCapability,
     HoverProviderCapability, OneOf, RenameOptions, ServerCapabilities, TextDocumentSyncCapability,
     TextDocumentSyncKind, TextDocumentSyncOptions, WorkDoneProgressOptions,
 };
 
-/// Capabilities implemented by the M5/M6 server plus M8 completion, hover and
-/// navigation.
-///
-/// Code actions are intentionally omitted until M8-T5 so clients never
-/// advertise unsupported features.
+/// Capabilities implemented by the M5/M6 server plus M8 completion, hover,
+/// navigation and code actions.
 #[must_use]
 pub fn base_capabilities() -> ServerCapabilities {
     ServerCapabilities {
@@ -85,6 +86,15 @@ pub fn base_capabilities() -> ServerCapabilities {
         rename_provider: Some(OneOf::Right(RenameOptions {
             prepare_provider: Some(true),
             work_done_progress_options: WorkDoneProgressOptions::default(),
+        })),
+        code_action_provider: Some(CodeActionProviderCapability::Options(CodeActionOptions {
+            // The empty kind covers command-style actions that carry no kind.
+            code_action_kinds: Some(vec![
+                CodeActionKind::EMPTY,
+                CodeActionKind::REFACTOR_EXTRACT,
+            ]),
+            resolve_provider: Some(false),
+            ..CodeActionOptions::default()
         })),
         completion_provider: Some(CompletionOptions {
             trigger_characters: Some(
@@ -113,8 +123,8 @@ pub fn base_capabilities() -> ServerCapabilities {
 #[allow(clippy::expect_used, clippy::panic)] // fixed protocol fixtures must fail loudly
 mod tests {
     use tower_lsp_server::ls_types::{
-        OneOf, RenameOptions, TextDocumentSyncCapability, TextDocumentSyncKind,
-        TextDocumentSyncOptions,
+        CodeActionKind, CodeActionProviderCapability, OneOf, RenameOptions,
+        TextDocumentSyncCapability, TextDocumentSyncKind, TextDocumentSyncOptions,
     };
 
     use super::{base_capabilities, M6_COMMANDS};
@@ -149,7 +159,18 @@ mod tests {
                 ..
             }))
         ));
-        assert!(caps.code_action_provider.is_none());
+        let Some(CodeActionProviderCapability::Options(code_actions)) = &caps.code_action_provider
+        else {
+            panic!("expected code action options");
+        };
+        assert_eq!(
+            code_actions.code_action_kinds,
+            Some(vec![
+                CodeActionKind::EMPTY,
+                CodeActionKind::REFACTOR_EXTRACT
+            ])
+        );
+        assert_eq!(code_actions.resolve_provider, Some(false));
         assert_eq!(
             caps.code_lens_provider
                 .and_then(|provider| provider.resolve_provider),

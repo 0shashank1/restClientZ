@@ -10,6 +10,8 @@ pub const CANCEL: &str = "restclient.cancel";
 pub const COPY_AS_CURL: &str = "restclient.copyAsCurl";
 /// Opens the most recent response document for a request.
 pub const OPEN_LAST_RESPONSE: &str = "restclient.openLastResponse";
+/// Switches the active environment by name.
+pub const SWITCH_ENVIRONMENT: &str = "restclient.switchEnvironment";
 
 /// Commands advertised by the M6 server.
 ///
