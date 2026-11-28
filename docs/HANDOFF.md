@@ -1,41 +1,42 @@
 # HANDOFF
-Updated: 2026-11-28T09:05:00Z  |  By: OpenCode Agent (OpenCode CLI)  |  Commit: current HEAD (M6-T5)
+Updated: 2026-11-28T08:13:49Z  |  By: OpenCode Agent (OpenCode CLI)  |  Commit: current HEAD (M6-T6)
 
 ## Where we are
-Milestone: M6 - LSP execution   Task: M6-T5 - executeCommand dispatch   Status: done
-M0-M5 gates are closed and tagged locally (`m0-done`…`m5-done`). M6-T0…T5 are done; next task is M6-T6 (`ResponsePresenter` document strategy).
+Milestone: M6 - LSP execution   Task: M6-T6 - ResponsePresenter document strategy   Status: done
+M0-M5 gates are closed and tagged locally (`m0-done`…`m5-done`). M6-T0…T6 are done; next task is M6-T7 (progress, final summary and message fallback).
 
 ## What I just did (facts only)
-- Added `dispatch.rs`: typed `CommandRequest`/`Selector`, validation of the five lens argument shapes, and fixed `-32601`/`-32602` errors with no echoed values (D-061).
-- `Backend::execute_command` spawns sends through `ExecutionService` off-loop, dispatches cancel, returns redacted `to_curl` output as the command result, and reports cached responses as `{id, found, status}`.
-- Test transcripts can inject a `SharedTransport` (`Transcript::start_with_transport`) and expose the live `ExecutionService`; 5 new transcripts and 5 unit tests cover the full dispatch surface.
-- Full workspace check, fmt `--check`, clippy `-D warnings`, tests, `deny check` and `audit` are green.
+- Added `presenter.rs` with the `ResponsePresenter` seam and `DocumentPresenter`, writing redacted `.httpresp` files via `format_httpresp` under `responseDir` with sanitized labels, nanosecond filenames and last-N rotation (D-062).
+- Changed `Presentation::Auto` to the default resolving to `Document`, and aligned `maxResponses` with the documented default of 5.
+- `Backend::with_services` injects a presenter for transcripts; sends and `openLastResponse` call `window/showDocument` (`external: false`, `takeFocus: true`), while `message`/`terminal` skip writing until M6-T7. No `.gitignore` file is touched.
+- 4 new unit tests and 2 `tests/presenter.rs` transcripts pass; full workspace check, fmt, clippy `-D warnings`, tests, `deny check` and `audit` are green.
 
 ## Half-finished / uncommitted
-- No half-done feature work. M6-T6 and later M6 tasks are not started.
+- No half-done feature work beyond the uncommitted M6-T6 diff; M6-T7 and later tasks are not started.
 
 ## Next 3 steps (concrete, in order)
-1. M6-T6: add a `ResponsePresenter` trait and `.httpresp` writer under `responseDir` with `<name-or-line>-<timestamp>` filenames, last-N rotation, `format_httpresp` layout and secret-safe output; call `window/showDocument` (`external: false`, `takeFocus: true`, D-008) from `openLastResponse` and after sends.
-2. M6-T7: wrap sends in `window/workDoneProgress` create/update/end and emit the final `window/showMessage` summary; `presentation=message` skips document opening.
+1. M6-T7: wrap sends in `window/workDoneProgress` create/update/end and emit a final `window/showMessage` with status, time and size; make `presentation=message` show the summary plus response path instead of opening a document, and leave `terminal` to the existing M1 tasks.json flow.
+2. M6-T8: use the existing cancellation ids to end progress as cancelled, emit the summary and keep the loop responsive with a slow scripted transport.
 3. Keep one task per commit with the full AGENTS.md §5 verification suite.
 
 ## Gotchas learned this session
-- LSP lenses send 1-based `line` but `requestIndex` is 0-based; the second request in `### one\nGET ...\n\n### two\nGET ...` is line 5, not line 4.
-- `RequestPreparer` is not `Clone`, so `sendAll` builds a fresh preparer per request through `Backend::preparer_for` (consistent with D-059).
-- Clippy denies `similar_names` (`preparer` vs `prepared`), `manual_let_else` for slice destructuring, and `needless_pass_by_value` for the error mapper; use `prepared_curl`, `let [Value::Object(object)] = ... else`, and `&ExecutionError`.
-- `LspService::new` takes `FnOnce(Client)`, so an `Option<SharedTransport>` can be moved into the initializer; `map_or_else` cannot move `Client` into both closures — use `match`.
-- `json!` borrows its values, so an `id` used in both a result and a later assertion does not need a clone.
+- Clippy denies a redundant `|entry| entry.file_name()` closure; use `files.sort_by_key(fs::DirEntry::file_name)`.
+- `Uri::from_file_path` in `ls-types 0.0.6` returns `Option<Uri>`, not `Result`; use `let Some(uri) = ... else`.
+- `Timing` is `#[non_exhaustive]`; mutate `Timing::default()` fields instead of a struct literal with `..Default::default()`.
+- In the named-request fixture `### login\n# @name login\nGET /one...\n\n### other\nGET /two...`, the second request starts on 1-based line 6, so its label is `L6`.
+- In the `openLastResponse` transcript the server awaits `window/showDocument` before returning the command result, so read the server-to-client request first, answer it, then read the result.
+- Millisecond response filenames can collide; nanosecond timestamps plus a no-collision unit test close that gap.
 
 ## Unverified / assumptions
 - WASM build (`wasm32-wasip2` target missing), Zed dev-extension install/UI behaviour, GitHub Actions execution.
 - Nightly fuzz smoke (no nightly/cargo-fuzz/C++ compiler locally); real proxy/TLS endpoints.
 - `NativeSystemProvider::local_offset_seconds` returns 0 (UTC), so `$localDatetime` follows UTC until a timezone source is pinned.
 - Diagnostics still use an empty environment set; execution uses settings-backed environments and dotenv.
-- Zed may not surface `executeCommand` results; copy-as-cURL currently returns the redacted command as the JSON-RPC result instead of `window/showDocument`/`showMessage` (D-061).
+- Reopening a cached response writes a new `.httpresp` file rather than reusing the original path (D-062).
 
 ## Open questions for the human
 - OQ-006: real repository URL placeholder remains in manifests/CHANGELOG links.
 - OQ-007: optional dedicated security contact for `docs/SECURITY.md`.
 
 ## State of the build
-cargo check: pass  clippy: pass  fmt: pass  tests: workspace suite green (37 LSP unit + 5 execute-command transcripts + all other crates)  wasm build: fail locally (target missing)  deny: pass (root)  audit: pass (300 locked crates, no vulnerabilities)  fuzz smoke: CI only
+cargo check: pass  clippy: pass  fmt: pass  tests: workspace suite green (41 LSP unit + 38 LSP integration/protocol tests)  wasm build: fail locally (target missing)  deny: pass (root)  audit: pass (300 locked crates, no vulnerabilities)  fuzz smoke: CI only

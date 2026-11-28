@@ -3,7 +3,7 @@
 //! stdout is reserved for the LSP message stream. All diagnostics use
 //! `tracing`, which is configured to write to stderr in [`crate::init_logging`].
 
-use std::{str::FromStr, sync::Arc};
+use std::{path::PathBuf, str::FromStr, sync::Arc};
 
 use restclient_http::{to_curl, RequestPreparer, ReqwestTransport, SharedTransport};
 use restclient_syntax::{parse_document, RequestBlock};
@@ -14,17 +14,20 @@ use tower_lsp_server::{
         CodeLens, CodeLensParams, DidChangeConfigurationParams, DidChangeTextDocumentParams,
         DidCloseTextDocumentParams, DidOpenTextDocumentParams, DocumentSymbolParams,
         DocumentSymbolResponse, ExecuteCommandParams, FoldingRange, FoldingRangeParams,
-        InitializeParams, InitializeResult, ServerInfo, Uri,
+        InitializeParams, InitializeResult, ServerInfo, ShowDocumentParams, Uri,
     },
     Client, LanguageServer,
 };
 
 use crate::{
-    base_capabilities, commands::request_id, dispatch::select_request, document_symbols,
-    folding_ranges, has_settings, parse_command, request_code_lenses, resolver_for,
-    settings_from_value, spawn_refresh, supports_configuration, workspace_root, CommandRequest,
-    Diagnostics, DocumentSnapshot, DocumentStore, ExecutionError, ExecutionService, SettingsStore,
-    DEFAULT_MAX_RECORDS,
+    base_capabilities,
+    commands::request_id,
+    dispatch::{select_request, Selector},
+    document_symbols, folding_ranges, has_settings, parse_command, request_code_lenses,
+    request_label, resolver_for, settings_from_value, spawn_refresh, supports_configuration,
+    workspace_root, CommandRequest, Diagnostics, DocumentPresenter, DocumentSnapshot,
+    DocumentStore, ExecutionError, ExecutionRecord, ExecutionService, Presentation,
+    ResponsePresenter, SettingsStore, DEFAULT_MAX_RECORDS,
 };
 
 /// The language server backend.
@@ -35,18 +38,33 @@ pub struct Backend {
     client: Client,
     settings: SettingsStore,
     execution: ExecutionService,
+    presenter: Option<Arc<dyn ResponsePresenter>>,
 }
 
 impl Backend {
     /// Creates a backend bound to the given protocol client with the native transport.
     #[must_use]
     pub fn new(client: Client) -> Self {
-        Self::with_transport(client, Arc::new(ReqwestTransport::new()))
+        Self::with_services(
+            client,
+            Arc::new(ReqwestTransport::new()),
+            Some(Arc::new(DocumentPresenter)),
+        )
     }
 
     /// Creates a backend with an injected transport for transcript tests.
     #[must_use]
     pub fn with_transport(client: Client, transport: SharedTransport) -> Self {
+        Self::with_services(client, transport, None)
+    }
+
+    /// Creates a backend with injected transport and presentation strategies.
+    #[must_use]
+    pub fn with_services(
+        client: Client,
+        transport: SharedTransport,
+        presenter: Option<Arc<dyn ResponsePresenter>>,
+    ) -> Self {
         let documents = Arc::new(DocumentStore::new());
         let diagnostics = Diagnostics::spawn(client.clone(), Arc::clone(&documents));
         Self {
@@ -55,6 +73,7 @@ impl Backend {
             client,
             settings: SettingsStore::new(),
             execution: ExecutionService::new(transport, DEFAULT_MAX_RECORDS),
+            presenter,
         }
     }
 
@@ -89,11 +108,18 @@ impl Backend {
 
     /// Spawns one send so the protocol loop never waits on network I/O.
     async fn spawn_send(&self, snapshot: &DocumentSnapshot, id: String, block: RequestBlock) {
+        let label = request_label(snapshot, &block);
         let preparer = self.preparer_for(snapshot).await;
         let service = self.execution.clone();
+        let presenter = self.presenter.clone();
+        let settings = self.settings.clone();
+        let client = self.client.clone();
         tokio::spawn(async move {
-            if let Err(error) = service.send(&id, &preparer, &block).await {
-                tracing::warn!("request execution failed: {error}");
+            match service.send(&id, &preparer, &block).await {
+                Ok(record) => {
+                    present_record(presenter, settings, client, &record, &label).await;
+                }
+                Err(error) => tracing::warn!("request execution failed: {error}"),
             }
         });
     }
@@ -118,6 +144,49 @@ fn execution_error(error: &ExecutionError) -> Error {
         }
         ExecutionError::NotRunning { .. } => Error::invalid_params("request is not running"),
     }
+}
+
+/// Writes a response through the selected strategy and asks the editor to reveal it.
+///
+/// Returns the written path when presentation succeeded. Only the `document`
+/// (and resolved `auto`) strategy writes during M6-T6; message and terminal
+/// fallbacks arrive in M6-T7.
+async fn present_record(
+    presenter: Option<Arc<dyn ResponsePresenter>>,
+    settings_store: SettingsStore,
+    client: Client,
+    record: &ExecutionRecord,
+    label: &str,
+) -> Option<PathBuf> {
+    let presenter = presenter?;
+    let settings = settings_store.settings().await;
+    if settings.presentation.resolve() != Presentation::Document {
+        return None;
+    }
+    let root = settings_store.workspace_root().await.unwrap_or_default();
+    let path = match presenter.write_response(&root, &settings, record, label) {
+        Ok(path) => path,
+        Err(error) => {
+            tracing::warn!("response presentation failed: {error}");
+            return None;
+        }
+    };
+    let Some(uri) = Uri::from_file_path(&path) else {
+        return Some(path);
+    };
+    if client
+        .show_document(ShowDocumentParams {
+            uri,
+            external: Some(false),
+            take_focus: Some(true),
+            selection: None,
+        })
+        .await
+        .is_err()
+    {
+        tracing::warn!("client did not accept window/showDocument");
+    }
+    Some(path)
 }
 
 #[allow(clippy::unused_async_trait_impl)] // LanguageServer requires async methods even when trivial
@@ -234,6 +303,27 @@ impl LanguageServer for Backend {
             CommandRequest::OpenLastResponse { uri, index } => {
                 let id = request_id(&uri, index);
                 let record = self.execution.record(&id);
+                if let Some(record) = &record {
+                    let label = self
+                        .open_snapshot(&uri)
+                        .ok()
+                        .and_then(|snapshot| {
+                            select_request(&snapshot, Selector::Index(index))
+                                .ok()
+                                .map(|(_, block)| request_label(&snapshot, &block))
+                        })
+                        .unwrap_or_else(|| {
+                            record.name.clone().unwrap_or_else(|| "request".to_owned())
+                        });
+                    present_record(
+                        self.presenter.clone(),
+                        self.settings.clone(),
+                        self.client.clone(),
+                        record,
+                        &label,
+                    )
+                    .await;
+                }
                 Ok(Some(json!({
                     "id": id,
                     "found": record.is_some(),

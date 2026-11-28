@@ -24,12 +24,13 @@ fn defaults_cover_every_documented_key() {
     assert!(settings.remember_cookies);
     assert!(settings.environments.is_empty());
     assert_eq!(settings.active_environment, None);
-    assert_eq!(settings.presentation, Presentation::Document);
+    assert_eq!(settings.presentation, Presentation::Auto);
+    assert_eq!(settings.presentation.resolve(), Presentation::Document);
     assert_eq!(
         settings.response_dir.to_string_lossy(),
         ".restclient/responses"
     );
-    assert_eq!(settings.max_responses, 20);
+    assert_eq!(settings.max_responses, 5);
     assert_eq!(settings.max_body_bytes, None);
     assert!(settings.reject_unauthorized);
     assert_eq!(settings.certificates, Vec::<std::path::PathBuf>::new());
@@ -100,6 +101,11 @@ fn accepts_zed_shape_and_configuration_array() {
     let wrapped = json!({"restclient": {"presentation": "terminal"}});
     let settings = settings_from_value(&wrapped).expect("wrapped settings");
     assert_eq!(settings.presentation, Presentation::Terminal);
+
+    let auto = json!({"presentation": "auto"});
+    let settings = settings_from_value(&auto).expect("auto settings");
+    assert_eq!(settings.presentation, Presentation::Auto);
+    assert_eq!(settings.presentation.resolve(), Presentation::Document);
 }
 
 #[test]

@@ -18,6 +18,7 @@ mod execution;
 mod folding;
 mod logging;
 mod position;
+mod presenter;
 mod runtime;
 mod server;
 mod settings;
@@ -37,6 +38,7 @@ pub use position::{
     byte_span_to_lsp_range, byte_to_lsp_position, from_lsp_position, lsp_range_to_byte_span,
     to_lsp_position,
 };
+pub use presenter::{request_label, DocumentPresenter, PresentError, ResponsePresenter};
 pub use runtime::{
     load_workspace_environment, resolver_for, NativeSystemProvider, WorkspaceEnvironment,
 };
@@ -44,6 +46,7 @@ pub use server::Backend;
 pub use settings::{
     fetch_settings, has_settings, settings_from_value, spawn_refresh, supports_configuration,
     workspace_root, Presentation, Settings, SettingsError, SettingsStore, UnresolvedVariables,
+    DEFAULT_RESPONSE_FILES,
 };
 pub use symbols::document_symbols;
 

@@ -11,10 +11,10 @@
 //! tower-lsp-server keeps its `LanguageServerCodec` private, so these helpers
 //! frame `Content-Length` messages over a tokio duplex stream by hand.
 
-use std::time::Duration;
+use std::{sync::Arc, time::Duration};
 
 use restclient_http::SharedTransport;
-use restclient_lsp::{Backend, ExecutionService, SettingsStore};
+use restclient_lsp::{Backend, ExecutionService, ResponsePresenter, SettingsStore};
 use serde_json::{json, Value};
 use tokio::{
     io::{split, AsyncReadExt, AsyncWriteExt, DuplexStream},
@@ -36,25 +36,40 @@ impl Transcript {
     /// Starts a server with the production `Backend`.
     #[must_use]
     pub fn start() -> Self {
-        Self::start_inner(None)
+        Self::start_inner(None, None)
     }
 
     /// Starts a server with an injected transport; no network is used.
     #[must_use]
     pub fn start_with_transport(transport: SharedTransport) -> Self {
-        Self::start_inner(Some(transport))
+        Self::start_inner(Some(transport), None)
     }
 
-    fn start_inner(transport: Option<SharedTransport>) -> Self {
+    /// Starts a server with injected transport and presentation strategies.
+    #[must_use]
+    pub fn start_with_services(
+        transport: SharedTransport,
+        presenter: Arc<dyn ResponsePresenter>,
+    ) -> Self {
+        Self::start_inner(Some(transport), Some(presenter))
+    }
+
+    fn start_inner(
+        transport: Option<SharedTransport>,
+        presenter: Option<Arc<dyn ResponsePresenter>>,
+    ) -> Self {
         let (client_io, server_io) = tokio::io::duplex(64 * 1024);
         let (server_read, server_write) = split(server_io);
         let (client_read, client_write) = split(client_io);
         let (settings_tx, settings_rx) = std::sync::mpsc::sync_channel(1);
         let (execution_tx, execution_rx) = std::sync::mpsc::sync_channel(1);
         let (service, socket) = LspService::new(move |client| {
-            let backend = match transport {
-                Some(transport) => Backend::with_transport(client, transport),
-                None => Backend::new(client),
+            let backend = match (transport, presenter) {
+                (Some(transport), Some(presenter)) => {
+                    Backend::with_services(client, transport, Some(presenter))
+                }
+                (Some(transport), None) => Backend::with_transport(client, transport),
+                (None, _) => Backend::new(client),
             };
             settings_tx
                 .send(backend.settings().clone())

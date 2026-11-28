@@ -7,7 +7,7 @@
 
 use std::{collections::BTreeMap, fmt, path::PathBuf, sync::Arc, time::Duration};
 
-use restclient_core::{Environment, EnvironmentSet, UnresolvedPolicy, DEFAULT_MAX_RESPONSES, MASK};
+use restclient_core::{Environment, EnvironmentSet, UnresolvedPolicy, MASK};
 use restclient_http::{ProxyConfig, SendOptions};
 use serde::{de::Error as _, Deserialize, Deserializer};
 use serde_json::Value;
@@ -21,18 +21,34 @@ use tower_lsp_server::{
 /// Name of the shared environment in `restclient-core`.
 pub(crate) const SHARED: &str = "$shared";
 
-/// How an unanswered request is presented to the user.
+/// Default number of `.httpresp` files retained per request (prompt.md §4).
+pub const DEFAULT_RESPONSE_FILES: usize = 5;
+
+/// How a completed request is presented to the user.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Deserialize)]
 #[serde(rename_all = "camelCase")]
 #[non_exhaustive]
 pub enum Presentation {
-    /// Write a `.httpresp` document and reveal it (the default).
+    /// Pick the first available strategy; currently resolves to [`Self::Document`].
     #[default]
+    Auto,
+    /// Write a `.httpresp` document and reveal it.
     Document,
     /// Show a summary in `window/showMessage`.
     Message,
     /// Run the CLI from `tasks.json` (configured in Zed, not by the server).
     Terminal,
+}
+
+impl Presentation {
+    /// Resolves `auto` to the preferred concrete strategy.
+    #[must_use]
+    pub const fn resolve(self) -> Self {
+        match self {
+            Self::Auto => Self::Document,
+            other => other,
+        }
+    }
 }
 
 /// How unresolved variables are treated during execution.
@@ -116,9 +132,9 @@ impl Default for Settings {
             remember_cookies: true,
             environments: BTreeMap::new(),
             active_environment: None,
-            presentation: Presentation::Document,
+            presentation: Presentation::Auto,
             response_dir: PathBuf::from(".restclient/responses"),
-            max_responses: DEFAULT_MAX_RESPONSES,
+            max_responses: DEFAULT_RESPONSE_FILES,
             max_body_bytes: None,
             reject_unauthorized: true,
             certificates: Vec::new(),
