@@ -1,21 +1,21 @@
 # STATE (keep under 60 lines; overwrite fields, don't append history)
-Last updated: 2026-11-28T06:07:12Z by OpenCode Agent
+Last updated: 2026-11-28T06:15:00Z by OpenCode Agent
 Current milestone: M5 - LSP base (M0-M4 tagged `m0-done`…`m4-done`)
-Current task: M5-T0 - expansion done; next M5-T1 (verify/pin LSP dependencies)
-Last green commit: 10cf13e (merge of M4 gate; baseline check/fmt/clippy/tests green)
+Current task: M5-T1 - dependencies/spike done; next M5-T2 (server skeleton)
+Last green commit: current HEAD (M5-T1; workspace check/fmt/clippy/tests/deny/audit green)
 Baseline: green for all locally runnable checks; wasm + Zed UI + GitHub Actions + nightly fuzz smoke unverified locally
 
-## Current task plan (M5-T0, all done)
-- Replaced the M5 placeholder with T1-T7 + gate: dependencies, skeleton, document sync, diagnostics, symbols, folding, transcripts.
-- Kept code lens, commands, completion, hover, navigation and code actions in M6/M8 per `prompt.md` §11.
-- Baseline suite re-run at merge commit `10cf13e`: check/fmt/clippy/tests green; the merge contains no content changes over `98b19b3`.
-- Next: verify tower-lsp-server 0.23.0 / ls-types 0.0.2 APIs and licenses, then record D-054.
+## Current task plan (M5-T1, all done)
+- Kept the pinned `tower-lsp-server = "=0.23.0"` stack and verified its `LspService`/`Server`/`ClientSocket` API on docs.rs plus a passing in-memory spike test.
+- Cargo resolves `ls-types v0.0.6` (MIT) through the server crate's `^0.0` requirement; license and API facts are recorded in D-054.
+- Added the LSP crate `[lib]` target and existing pinned dependencies; `base_capabilities()` advertises only incremental sync, document symbols and folding.
+- Full check/fmt/clippy/tests/deny/audit green; next M5-T2 server skeleton and stderr logging.
 
 ## Completed milestones / tasks
 - M0/M1/M2/M3 gates: done, tagged `m0-done`, `m1-done`, `m2-done`, `m3-done`.
 - M4: T0 `47448e2` … T9 `60d946f`, GATE `98b19b3`; tagged `m4-done` (merge `10cf13e` adds no content).
-- M5: T0 expansion done in current HEAD; next M5-T1.
-- Baseline at `10cf13e`: check/fmt/clippy green; workspace tests 0 failed (19 CLI unit + 6 CLI e2e + 54 core unit + 4 core proptest + 35 http unit + 11 transport integration + 5 format integration + 3 curl integration + 64 syntax + 3 snapshot + 2 syntax proptest + 1 boundary).
+- M5: T0 `666a99a`, T1 current HEAD; next M5-T2.
+- M5-T1 verification: check/fmt/clippy/tests green, `deny check` green, `audit` green with 300 locked crates/no vulnerabilities; LSP spike test passes.
 
 ## Last verification (actual results, 2026-11-28, M4-GATE clean clone at 60d946f)
 - `cargo check --workspace --all-targets` → clean.

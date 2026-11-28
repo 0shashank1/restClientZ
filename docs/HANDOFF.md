@@ -1,33 +1,35 @@
 # HANDOFF
-Updated: 2026-11-28T06:07:12Z  |  By: OpenCode Agent (OpenCode CLI)  |  Commit: current HEAD (M5-T0)
+Updated: 2026-11-28T06:15:00Z  |  By: OpenCode Agent (OpenCode CLI)  |  Commit: current HEAD (M5-T1)
 
 ## Where we are
-Milestone: M5 - LSP base   Task: M5-T0 - task expansion   Status: done
-M0-M4 gates are closed and tagged. M5 is expanded into T1-T7 + gate; next step is M5-T1.
+Milestone: M5 - LSP base   Task: M5-T1 - dependency verification/spike   Status: done
+M0-M4 gates are closed and tagged. M5-T0 expanded the milestone; M5-T1 pinned/verified the stack; next step is M5-T2.
 
 ## What I just did (facts only)
-- Confirmed the tree was clean at merge commit `10cf13e`; the merge of the M4 gate contains no content changes over `98b19b3`.
-- Re-ran the baseline suite at `10cf13e`: check, fmt, clippy `-D warnings` and workspace tests green (0 failed).
-- Read `prompt.md` §5.4/§11 and replaced the M5 placeholder with M5-T0…T7 + M5-GATE in `docs/TASKS.md`.
-- Confirmed the workspace already pins `tower-lsp-server = "=0.23.0"` (verified on docs.rs: MIT OR Apache-2.0, published 2026-10-27, rust-version 1.85) and that it re-exports `ls-types 0.0.2` (MIT). Its docs show `LspService::new`, `Server::new`, `LanguageServer`, and a `ClientSocket` loopback suitable for in-memory transcript tests.
-- Updated `docs/STATE.md` and this handoff for the new milestone.
+- Kept the M0 pin `tower-lsp-server = "=0.23.0"` after checking docs.rs and `cargo info`: MIT OR Apache-2.0, rust-version 1.85, published 2026-10-27, default `runtime-tokio`.
+- Verified `LspService::new`, `Server::new`, `ClientSocket`, `LanguageServer`, `TextDocumentSyncCapability`, `OneOf` and `FoldingRangeProviderCapability` against docs.rs/crate source, then proved them with a passing in-memory spike test.
+- `cargo tree -p restclient-lsp` resolves `ls-types v0.0.6` (MIT, `cargo info`) through the server crate's `^0.0` requirement.
+- Added `crates/restclient-lsp/src/lib.rs` with `base_capabilities()` and the API spike; added the `[lib]` target and existing pinned dependencies to `crates/restclient-lsp/Cargo.toml`.
+- Recorded D-054 with the stack choice, alternatives, in-memory transcript approach and verification evidence.
+- Full workspace check, fmt, clippy `-D warnings`, tests, `deny check` and `audit` are green (300 locked crates, no vulnerabilities).
 
 ## Half-finished / uncommitted
-- None after the M5-T0 docs commit; no LSP code has been written yet.
+- No half-done feature work. The crate currently contains only the dependency/capabilities spike; the real server skeleton starts in M5-T2.
 
 ## Next 3 steps (concrete, in order)
-1. M5-T1: verify the exact tower-lsp-server 0.23.0 / ls-types 0.0.2 APIs and licenses needed for sync/symbols/folding/transcripts, add LSP crate dependencies, and record D-054.
-2. M5-T2: implement the server skeleton (stdio, initialize/shutdown, stderr tracing).
-3. Continue M5-T3…T7 in order, verifying and committing each task separately.
+1. M5-T2: replace the spike stub with the real `Backend`, stdio entry point, initialize/shutdown handling and `RESTCLIENT_LOG` stderr tracing.
+2. M5-T3: implement the document store with incremental UTF-16-aware text sync and unit tests.
+3. Continue M5-T4…T7 in order, verifying and committing each task separately.
 
 ## Gotchas learned this session
-- The workspace already pins tower-lsp-server 0.23.0 from M0; no new version choice is needed unless the spike proves it unusable.
-- tower-lsp-server re-exports protocol types as `tower_lsp_server::ls_types` (not `lsp_types`); `LanguageServerCodec` is private, so transcript tests must frame `Content-Length` messages themselves or use a duplex stream with a small helper.
+- tower-lsp-server 0.23.0 re-exports protocol types as `tower_lsp_server::ls_types`; it resolves `ls-types 0.0.6`, not the 0.0.2 shown on older docs.rs pages.
+- `LanguageServerCodec` is private, so transcript tests must frame `Content-Length: N\r\n\r\n{json}` themselves.
 - `Server::new(stdin, stdout, socket)` accepts any tokio `AsyncRead`/`AsyncWrite`; `tokio::io::duplex` plus `tokio::io::split` supports in-process transcript tests.
+- Clippy's `unused_async_trait_impl` lint fires on trivial `LanguageServer` futures in test stubs; the current test module allows it locally.
 
 ## Unverified / assumptions
-- The full LSP dependency graph has not yet been added to the workspace lockfile or checked with `cargo deny`.
-- No LSP code, settings mapping or diagnostics behaviour is implemented yet.
+- No real LSP message transcript has been run yet; only the in-process API construction spike.
+- No document store, diagnostics, symbols or folding implementation exists yet.
 - WASM build, Zed UI, GitHub Actions, nightly fuzz smoke and real proxy/TLS endpoints remain CI-only locally.
 
 ## Open questions for the human
@@ -35,4 +37,4 @@ M0-M4 gates are closed and tagged. M5 is expanded into T1-T7 + gate; next step i
 - OQ-007: optional dedicated security contact for `docs/SECURITY.md`.
 
 ## State of the build
-cargo check: pass  clippy: pass  fmt: pass  tests: workspace suite green (19 CLI unit + 6 CLI e2e + 54 core unit + 4 core proptest + 35 http unit + 11 transport integration + 5 format integration + 3 curl integration + 64 syntax + 3 snapshot + 2 syntax proptest + 1 boundary)  wasm build: fail locally (target missing)  deny: not yet re-run after LSP deps  audit: last green at 281 locked crates  fuzz smoke: CI only
+cargo check: pass  clippy: pass  fmt: pass  tests: workspace suite green (19 CLI unit + 6 CLI e2e + 54 core unit + 4 core proptest + 35 http unit + 11 transport integration + 5 format integration + 3 curl integration + 64 syntax + 3 snapshot + 2 syntax proptest + 1 boundary + 1 LSP spike)  wasm build: fail locally (target missing)  deny: pass  audit: pass (300 locked crates, no vulnerabilities)  fuzz smoke: CI only

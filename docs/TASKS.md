@@ -135,8 +135,9 @@ Gate: integration tests vs local server pass; CLI works from tasks.json.
 Gate: LSP transcript tests pass for sync, diagnostics, symbols, folding.
 - [x] M5-T0 Expand M5 from prompt.md §11 before starting (docs(tasks) commit).
   - Evidence: split into T1-T7 + gate, each one focused session/commit. Base covers the pinned LSP stack, server skeleton, incremental document state, diagnostics, symbols, folding and transcript tests; command execution, completion, hover and code actions stay in M6/M8.
-- [ ] M5-T1 Verify and pin LSP dependencies; record the stack and in-memory transcript approach in DECISIONS.md.
+- [x] M5-T1 Verify and pin LSP dependencies; record the stack and in-memory transcript approach in DECISIONS.md.
   - Acceptance: exact tower-lsp-server/ls-types versions and licenses verified against docs.rs/crates.io; no new unpinned dependency; deny.toml allow-list covers the graph; decision recorded.
+  - Evidence: kept the M0 pin `tower-lsp-server = "=0.23.0"` (MIT OR Apache-2.0, rust-version 1.85, default `runtime-tokio`) and verified its `LspService`/`Server`/loopback API on docs.rs and in a passing in-memory spike test. Cargo resolves `ls-types v0.0.6` (MIT) through its `^0.0` requirement. `base_capabilities()` compiles with incremental sync, document symbols and folding; transcript tests will frame LSP messages manually because `LanguageServerCodec` is private. Added a `[lib]` target and the existing pinned dependencies to `crates/restclient-lsp/Cargo.toml`; D-054 records the choice. Full check/fmt/clippy/tests/deny/audit (300 locked crates) green.
 - [ ] M5-T2 LSP server skeleton: stdio transport, initialization/shutdown, capabilities and stderr-only logging.
   - Acceptance: `initialize` returns incremental sync, document-symbol and folding capabilities; `shutdown`/`exit` work; malformed JSON does not crash; all logs go to stderr; unit tests.
 - [ ] M5-T3 Document store with incremental text sync and UTF-16 mapping.
