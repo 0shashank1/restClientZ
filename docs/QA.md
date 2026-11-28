@@ -40,6 +40,9 @@ For each row, record `platform`, `Zed version`, `commit`, and `pass/fail` with a
 | 2.13 | Configure two environments and open the code-action menu | One `Switch environment → <name>` action per environment, with no values | not run |
 | 2.14 | Select a header value and choose Extract to file variable | New file variable is declared and the selection becomes `{{name}}` | not run |
 | 2.15 | Inspect code-action responses with secrets configured | No secret value appears in any title, argument or edit other than the deliberate selection | not run |
+| 2.16 | Run `restclient.switchEnvironment` with a configured name | Active environment changes without reload; no value appears in the result | not run |
+| 2.17 | Run `restclient.clearCookies` and `restclient.clearHistory` | Both return `{"cleared": true}`; cached records are gone | not run |
+| 2.18 | Run switch with an unknown name or stale arguments | Fixed `-32602` error contains no rejected value | not run |
 
 ## 3. Sending and responses
 

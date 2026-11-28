@@ -138,6 +138,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added navigation unit tests and a golden transcript covering prepare failure, invalid rename and secret-free responses.
 - `codeActionProvider` now exposes the send/copy-as-cURL/cancel/open-last-response commands, `Switch environment → <name>` actions and `Extract to file variable`, with dispatch-compatible arguments and deterministic UTF-16 edits (M8-T5, D-076).
 - Added code-action unit tests and a golden transcript asserting that no environment or file-variable secret reaches a title, argument or response. "Convert cURL to request" remains deferred to M9 cURL import.
+- `workspace/executeCommand` now handles `restclient.switchEnvironment`, `restclient.clearCookies` and `restclient.clearHistory`, with all eight command IDs advertised (M8-T6, D-077).
+- Environment switching updates settings and derived variables without restart; stale arguments and unknown environments return fixed errors. Added dispatch, settings, cookie-jar and golden transcript coverage with no secret values in results.
 
 ### Verified in M3
 - Clean clone of `078018c` passed check, fmt, clippy `-D warnings`, workspace tests (58 core), doc-tests, docs, root + fuzz `deny check` and `cargo audit`.

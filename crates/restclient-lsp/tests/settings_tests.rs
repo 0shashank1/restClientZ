@@ -272,6 +272,45 @@ async fn store_replaces_settings_and_rebuilds_environments() {
     );
 }
 
+#[tokio::test]
+async fn store_switches_environment_without_replacing_settings() {
+    let store = SettingsStore::new();
+    let value = json!({
+        "environments": {
+            "$shared": {"region": "shared-secret"},
+            "dev": {"token": "dev-secret", "host": "http://dev.test"},
+            "prod": {"token": "prod-secret"}
+        },
+        "activeEnvironment": "dev",
+        "maxBodyBytes": 4096
+    });
+    store
+        .replace(settings_from_value(&value).expect("valid settings"))
+        .await;
+
+    assert!(store.switch_environment("prod").await);
+    assert_eq!(
+        store.settings().await.active_environment.as_deref(),
+        Some("prod")
+    );
+    assert_eq!(store.settings().await.max_body_bytes, Some(4096));
+    assert_eq!(
+        store.environment_set().await.lookup("token"),
+        Some("prod-secret")
+    );
+    assert_eq!(
+        store.visible_variable_names().await,
+        vec!["region", "token"]
+    );
+
+    assert!(!store.switch_environment("missing").await);
+    assert!(!store.switch_environment("$shared").await);
+    assert_eq!(
+        store.settings().await.active_environment.as_deref(),
+        Some("prod")
+    );
+}
+
 fn init_params(value: Value) -> InitializeParams {
     serde_json::from_value(value).expect("valid initialize params")
 }

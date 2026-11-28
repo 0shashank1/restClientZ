@@ -18,7 +18,8 @@ use std::{
 use async_trait::async_trait;
 use restclient_http::{PreparedRequest, RawResponse, SendError, SendOptions, Transport};
 use restclient_lsp::{
-    request_id, DocumentPresenter, CANCEL, COPY_AS_CURL, OPEN_LAST_RESPONSE, SEND, SEND_ALL,
+    request_id, DocumentPresenter, CANCEL, CLEAR_COOKIES, CLEAR_HISTORY, COPY_AS_CURL,
+    OPEN_LAST_RESPONSE, SEND, SEND_ALL, SWITCH_ENVIRONMENT,
 };
 use serde_json::{json, Value};
 
@@ -333,7 +334,16 @@ async fn full_send_present_and_cancel_flow_is_redacted() {
     );
     assert_eq!(
         capabilities["executeCommandProvider"]["commands"],
-        json!([SEND, SEND_ALL, CANCEL, COPY_AS_CURL, OPEN_LAST_RESPONSE])
+        json!([
+            SEND,
+            SEND_ALL,
+            CANCEL,
+            COPY_AS_CURL,
+            OPEN_LAST_RESPONSE,
+            SWITCH_ENVIRONMENT,
+            CLEAR_COOKIES,
+            CLEAR_HISTORY
+        ])
     );
     assert_eq!(
         capabilities["completionProvider"]["triggerCharacters"],

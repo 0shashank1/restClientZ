@@ -8,11 +8,13 @@ use std::{
     str::FromStr,
     sync::{
         atomic::{AtomicBool, Ordering},
-        Arc,
+        Arc, Mutex,
     },
 };
 
-use restclient_http::{to_curl, RequestPreparer, ReqwestTransport, SendErrorKind, SharedTransport};
+use restclient_http::{
+    to_curl, CookieJar, RequestPreparer, ReqwestTransport, SendErrorKind, SharedTransport,
+};
 use restclient_syntax::{parse_document, RequestBlock};
 use serde_json::{json, Value};
 use tower_lsp_server::{
@@ -54,6 +56,7 @@ pub struct Backend {
     settings: SettingsStore,
     execution: ExecutionService,
     presenter: Option<Arc<dyn ResponsePresenter>>,
+    cookie_jar: Option<Arc<Mutex<CookieJar>>>,
     progress_supported: Arc<AtomicBool>,
 }
 
@@ -61,11 +64,11 @@ impl Backend {
     /// Creates a backend bound to the given protocol client with the native transport.
     #[must_use]
     pub fn new(client: Client) -> Self {
-        Self::with_services(
-            client,
-            Arc::new(ReqwestTransport::new()),
-            Some(Arc::new(DocumentPresenter)),
-        )
+        let cookie_jar = Arc::new(Mutex::new(CookieJar::new()));
+        let transport = Arc::new(ReqwestTransport::with_cookie_jar(Arc::clone(&cookie_jar)));
+        let mut backend = Self::with_services(client, transport, Some(Arc::new(DocumentPresenter)));
+        backend.cookie_jar = Some(cookie_jar);
+        backend
     }
 
     /// Creates a backend with an injected transport for transcript tests.
@@ -90,6 +93,7 @@ impl Backend {
             settings: SettingsStore::new(),
             execution: ExecutionService::new(transport, DEFAULT_MAX_RECORDS),
             presenter,
+            cookie_jar: None,
             progress_supported: Arc::new(AtomicBool::new(false)),
         }
     }
@@ -194,6 +198,23 @@ fn execution_error(error: &ExecutionError) -> Error {
             Error::invalid_params("request is already running")
         }
         ExecutionError::NotRunning { .. } => Error::invalid_params("request is not running"),
+    }
+}
+
+/// Clears the native transport's shared cookie jar, if this backend owns one.
+///
+/// Injected transports have no native jar, so clearing is a fixed no-op for
+/// them. A poisoned lock is ignored rather than surfaced as a value-bearing
+/// error.
+fn clear_cookie_jar(jar: Option<&Arc<Mutex<CookieJar>>>) -> bool {
+    let Some(jar) = jar else {
+        return true;
+    };
+    if let Ok(mut jar) = jar.lock() {
+        jar.clear();
+        true
+    } else {
+        false
     }
 }
 
@@ -537,6 +558,20 @@ impl LanguageServer for Backend {
                     "status": record.map(|record| record.response.status),
                 })))
             }
+            CommandRequest::SwitchEnvironment { name } => {
+                if !self.settings.switch_environment(&name).await {
+                    return Err(Error::invalid_params("unknown environment"));
+                }
+                Ok(Some(json!({"switched": true})))
+            }
+            CommandRequest::ClearCookies => {
+                clear_cookie_jar(self.cookie_jar.as_ref());
+                Ok(Some(json!({"cleared": true})))
+            }
+            CommandRequest::ClearHistory => {
+                self.execution.clear_records();
+                Ok(Some(json!({"cleared": true})))
+            }
         }
     }
 
@@ -562,5 +597,40 @@ impl LanguageServer for Backend {
     async fn shutdown(&self) -> Result<()> {
         tracing::info!("shutting down restclient-lsp");
         Ok(())
+    }
+}
+
+#[cfg(test)]
+#[allow(clippy::expect_used, clippy::panic, clippy::unwrap_used)]
+mod tests {
+    use std::sync::{Arc, Mutex};
+
+    use restclient_http::CookieJar;
+
+    use super::clear_cookie_jar;
+
+    #[test]
+    fn clearing_the_native_cookie_jar_drops_stored_cookies() {
+        let jar = Arc::new(Mutex::new(CookieJar::new()));
+        jar.lock()
+            .expect("unpoisoned jar")
+            .store_response_header("session=secret-value; Path=/", "https://example.test/api")
+            .expect("valid cookie");
+        assert!(jar
+            .lock()
+            .expect("unpoisoned jar")
+            .request_header("https://example.test/api")
+            .expect("valid url")
+            .is_some());
+
+        assert!(clear_cookie_jar(Some(&jar)));
+
+        assert!(jar
+            .lock()
+            .expect("unpoisoned jar")
+            .request_header("https://example.test/api")
+            .expect("valid url")
+            .is_none());
+        assert!(clear_cookie_jar(None));
     }
 }

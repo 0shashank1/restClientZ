@@ -71,14 +71,16 @@ All keys below belong inside `lsp.restclient-lsp.settings`.
 | Setting | Type | Default | Status | Description |
 |---|---|---|---|---|
 | `rememberCookies` | boolean | `true` | P0 | Persist a cookie jar per workspace. Per-request override: `# @no-cookie-jar`. |
-| `historyEnabled` | boolean | not specified | P1 | Record bounded request history with secret redaction. |
+| `historyEnabled` | boolean | `true` | P1 | Record bounded request history with secret redaction. |
+
+`restclient.clearCookies` empties the native cookie jar and `restclient.clearHistory` drops cached response records; both commands take no arguments and return `{"cleared": true}`. Clearing history does not delete already-written `.httpresp` files.
 
 ### 3.3 Variables and environments
 
 | Setting | Type | Default | Status | Description |
 |---|---|---|---|---|
 | `environments` | object | `{}` | P0 | Named environments; `$shared` is merged into each one. |
-| `activeEnvironment` | string | none | P0 | Currently selected environment. Can also be changed by a code action or `# @env <name>`. |
+| `activeEnvironment` | string | none | P0 | Currently selected environment. Can also be changed by a code action, the `restclient.switchEnvironment` command, or `# @env <name>`. |
 | `autoRunDependencies` | boolean | `false` | P0 | Automatically run a named request referenced by a request variable when it has not been run yet. |
 | `unresolvedVariables` | `"block" \| "warn"` | `"block"` | P0 | Block sending when a variable cannot be resolved, or only warn. |
 

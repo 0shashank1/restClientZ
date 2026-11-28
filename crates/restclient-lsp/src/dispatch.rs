@@ -11,7 +11,10 @@ use serde_json::Value;
 use tower_lsp_server::{jsonrpc::Error, ls_types::Uri};
 
 use crate::{
-    commands::{CANCEL, COPY_AS_CURL, OPEN_LAST_RESPONSE, SEND, SEND_ALL},
+    commands::{
+        CANCEL, CLEAR_COOKIES, CLEAR_HISTORY, COPY_AS_CURL, OPEN_LAST_RESPONSE, SEND, SEND_ALL,
+        SWITCH_ENVIRONMENT,
+    },
     DocumentSnapshot,
 };
 
@@ -59,6 +62,15 @@ pub enum CommandRequest {
         /// Zero-based request index from the lens arguments.
         index: usize,
     },
+    /// Selects one configured environment by name.
+    SwitchEnvironment {
+        /// Environment name; no variable values are ever included.
+        name: String,
+    },
+    /// Clears the shared native cookie jar.
+    ClearCookies,
+    /// Clears cached response records.
+    ClearHistory,
 }
 
 /// Parses one command and its arguments.
@@ -68,40 +80,71 @@ pub enum CommandRequest {
 /// Returns a fixed `-32601` error for unknown or unadvertised commands and a
 /// fixed `-32602` error for malformed arguments. Neither includes user values.
 pub fn parse_command(command: &str, arguments: &[Value]) -> Result<CommandRequest, Error> {
-    let [Value::Object(object)] = arguments else {
-        return Err(Error::invalid_params("expected one arguments object"));
-    };
-
     match command {
-        SEND | COPY_AS_CURL => {
-            let uri = parse_uri(object)?;
-            let selector = parse_selector(object)?;
-            if command == SEND {
-                Ok(CommandRequest::Send { uri, selector })
+        CLEAR_COOKIES | CLEAR_HISTORY => {
+            if !arguments.is_empty() {
+                return Err(Error::invalid_params("expected no arguments"));
+            }
+            if command == CLEAR_COOKIES {
+                Ok(CommandRequest::ClearCookies)
             } else {
-                Ok(CommandRequest::CopyAsCurl { uri, selector })
+                Ok(CommandRequest::ClearHistory)
             }
         }
-        SEND_ALL => Ok(CommandRequest::SendAll {
-            uri: parse_uri(object)?,
-        }),
-        CANCEL => {
-            let Some(id) = object.get("id").and_then(Value::as_str) else {
-                return Err(Error::invalid_params("id must be a non-empty string"));
+        SWITCH_ENVIRONMENT => {
+            let [Value::Object(object)] = arguments else {
+                return Err(Error::invalid_params("expected one arguments object"));
             };
-            if id.is_empty() {
-                return Err(Error::invalid_params("id must be a non-empty string"));
+            if object.len() != 1 {
+                return Err(Error::invalid_params("expected only a name"));
             }
-            Ok(CommandRequest::Cancel { id: id.to_owned() })
+            let Some(name) = object.get("name").and_then(Value::as_str) else {
+                return Err(Error::invalid_params("name must be a non-empty string"));
+            };
+            if name.is_empty() {
+                return Err(Error::invalid_params("name must be a non-empty string"));
+            }
+            Ok(CommandRequest::SwitchEnvironment {
+                name: name.to_owned(),
+            })
         }
-        OPEN_LAST_RESPONSE => {
-            let uri = parse_uri(object)?;
-            let index = object
-                .get("requestIndex")
-                .and_then(Value::as_u64)
-                .and_then(|value| usize::try_from(value).ok())
-                .ok_or_else(|| Error::invalid_params("requestIndex must be a usize"))?;
-            Ok(CommandRequest::OpenLastResponse { uri, index })
+        SEND | SEND_ALL | CANCEL | COPY_AS_CURL | OPEN_LAST_RESPONSE => {
+            let [Value::Object(object)] = arguments else {
+                return Err(Error::invalid_params("expected one arguments object"));
+            };
+            match command {
+                SEND | COPY_AS_CURL => {
+                    let uri = parse_uri(object)?;
+                    let selector = parse_selector(object)?;
+                    if command == SEND {
+                        Ok(CommandRequest::Send { uri, selector })
+                    } else {
+                        Ok(CommandRequest::CopyAsCurl { uri, selector })
+                    }
+                }
+                SEND_ALL => Ok(CommandRequest::SendAll {
+                    uri: parse_uri(object)?,
+                }),
+                CANCEL => {
+                    let Some(id) = object.get("id").and_then(Value::as_str) else {
+                        return Err(Error::invalid_params("id must be a non-empty string"));
+                    };
+                    if id.is_empty() {
+                        return Err(Error::invalid_params("id must be a non-empty string"));
+                    }
+                    Ok(CommandRequest::Cancel { id: id.to_owned() })
+                }
+                OPEN_LAST_RESPONSE => {
+                    let uri = parse_uri(object)?;
+                    let index = object
+                        .get("requestIndex")
+                        .and_then(Value::as_u64)
+                        .and_then(|value| usize::try_from(value).ok())
+                        .ok_or_else(|| Error::invalid_params("requestIndex must be a usize"))?;
+                    Ok(CommandRequest::OpenLastResponse { uri, index })
+                }
+                _ => Err(Error::method_not_found()),
+            }
         }
         _ => Err(Error::method_not_found()),
     }
@@ -178,7 +221,10 @@ mod tests {
 
     use super::{parse_command, select_request, CommandRequest, Selector};
     use crate::{
-        commands::{CANCEL, COPY_AS_CURL, OPEN_LAST_RESPONSE, SEND, SEND_ALL},
+        commands::{
+            CANCEL, CLEAR_COOKIES, CLEAR_HISTORY, COPY_AS_CURL, OPEN_LAST_RESPONSE, SEND, SEND_ALL,
+            SWITCH_ENVIRONMENT,
+        },
         DocumentSnapshot, DocumentStore,
     };
 
@@ -243,6 +289,20 @@ mod tests {
                 index: 1
             })
         );
+        assert_eq!(
+            parse_command(SWITCH_ENVIRONMENT, &[json!({"name": "dev"})]),
+            Ok(CommandRequest::SwitchEnvironment {
+                name: "dev".to_owned()
+            })
+        );
+        assert_eq!(
+            parse_command(CLEAR_COOKIES, &[]),
+            Ok(CommandRequest::ClearCookies)
+        );
+        assert_eq!(
+            parse_command(CLEAR_HISTORY, &[]),
+            Ok(CommandRequest::ClearHistory)
+        );
     }
 
     #[test]
@@ -261,23 +321,32 @@ mod tests {
             (SEND_ALL, vec![]),
             (SEND_ALL, vec![json!({"uri": URI}), json!({})]),
             (OPEN_LAST_RESPONSE, vec![json!({"uri": URI})]),
+            (SWITCH_ENVIRONMENT, vec![]),
+            (SWITCH_ENVIRONMENT, vec![json!({})]),
+            (SWITCH_ENVIRONMENT, vec![json!({"name": ""})]),
+            (SWITCH_ENVIRONMENT, vec![json!({"name": 1})]),
+            (
+                SWITCH_ENVIRONMENT,
+                vec![json!({"name": "dev-secret", "uri": URI})],
+            ),
+            (CLEAR_COOKIES, vec![json!({})]),
+            (CLEAR_HISTORY, vec![json!({"uri": URI})]),
         ];
         for (command, arguments) in cases {
             let error = parse_command(command, &arguments).expect_err("invalid arguments");
             assert_eq!(error.code.code(), -32602, "{command} {arguments:?}");
             assert!(!error.message.contains(URI));
+            assert!(!error.message.contains("dev-secret"));
         }
     }
 
     #[test]
-    fn unknown_and_unadvertised_commands_are_method_not_found() {
-        for command in [
-            "restclient.switchEnvironment",
-            "restclient.clearCookies",
-            "nope",
+    fn unknown_commands_are_method_not_found() {
+        for (command, arguments) in [
+            ("nope", vec![json!({"uri": URI, "line": 1})]),
+            ("restclient.unknown", vec![]),
         ] {
-            let error =
-                parse_command(command, &[json!({"uri": URI, "line": 1})]).expect_err("unknown");
+            let error = parse_command(command, &arguments).expect_err("unknown");
             assert_eq!(error.code.code(), -32601);
             assert!(!error.message.contains(command));
         }

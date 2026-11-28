@@ -4,7 +4,7 @@
 
 mod common;
 
-use restclient_lsp::M6_COMMANDS;
+use restclient_lsp::M8_COMMANDS;
 use serde_json::{json, Value};
 
 use common::Transcript;
@@ -35,7 +35,7 @@ async fn initialize_and_shutdown_over_stdio() {
     );
     assert_eq!(
         capabilities["executeCommandProvider"]["commands"],
-        json!(M6_COMMANDS)
+        json!(M8_COMMANDS)
     );
 
     transcript.notify("initialized", json!({})).await;

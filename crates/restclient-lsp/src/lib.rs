@@ -31,8 +31,8 @@ mod symbols;
 pub use code_actions::code_actions_at;
 pub use code_lens::request_code_lenses;
 pub use commands::{
-    request_id, CANCEL, COPY_AS_CURL, M6_COMMANDS, OPEN_LAST_RESPONSE, SEND, SEND_ALL,
-    SWITCH_ENVIRONMENT,
+    request_id, CANCEL, CLEAR_COOKIES, CLEAR_HISTORY, COPY_AS_CURL, M6_COMMANDS, M8_COMMANDS,
+    OPEN_LAST_RESPONSE, SEND, SEND_ALL, SWITCH_ENVIRONMENT,
 };
 pub use completion::{static_completions, CompletionVariables};
 pub use diagnostics::{compute_diagnostics, DiagnosticEvent, Diagnostics, DEBOUNCE};
@@ -109,7 +109,7 @@ pub fn base_capabilities() -> ServerCapabilities {
             resolve_provider: Some(false),
         }),
         execute_command_provider: Some(ExecuteCommandOptions {
-            commands: M6_COMMANDS
+            commands: M8_COMMANDS
                 .iter()
                 .map(|command| (*command).to_owned())
                 .collect(),
@@ -127,7 +127,7 @@ mod tests {
         TextDocumentSyncCapability, TextDocumentSyncKind, TextDocumentSyncOptions,
     };
 
-    use super::{base_capabilities, M6_COMMANDS};
+    use super::{base_capabilities, M8_COMMANDS};
 
     #[test]
     fn base_capabilities_advertise_execution_commands() {
@@ -180,7 +180,7 @@ mod tests {
             caps.execute_command_provider
                 .as_ref()
                 .map(|provider| provider.commands.clone()),
-            Some(M6_COMMANDS.iter().map(|id| (*id).to_owned()).collect())
+            Some(M8_COMMANDS.iter().map(|id| (*id).to_owned()).collect())
         );
     }
 }

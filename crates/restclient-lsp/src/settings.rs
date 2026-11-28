@@ -511,6 +511,22 @@ impl SettingsStore {
         state.settings = settings;
         state.environments = environments;
     }
+
+    /// Activates a configured environment without replacing other settings.
+    ///
+    /// Returns `false` for unknown names and for `$shared`, which is a value
+    /// layer rather than a selectable environment. Both `Settings` and the
+    /// derived `EnvironmentSet` are updated under one write lock so later
+    /// reads cannot observe a half-applied switch.
+    pub async fn switch_environment(&self, name: &str) -> bool {
+        let mut state = self.inner.write().await;
+        if name == SHARED || !state.settings.environments.contains_key(name) {
+            return false;
+        }
+        state.settings.active_environment = Some(name.to_owned());
+        state.environments = state.settings.environment_set();
+        true
+    }
 }
 
 /// Extracts the workspace root from `initialize` parameters.

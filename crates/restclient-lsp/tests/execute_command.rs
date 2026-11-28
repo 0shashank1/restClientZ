@@ -222,7 +222,7 @@ async fn invalid_arguments_unknown_commands_and_cancel_errors_are_value_free() {
         .request(
             3,
             "workspace/executeCommand",
-            json!({"command": "restclient.switchEnvironment", "arguments": [{}]}),
+            json!({"command": "restclient.unknown", "arguments": [{}]}),
         )
         .await;
     let answer = transcript.recv_response(3).await;
@@ -230,7 +230,7 @@ async fn invalid_arguments_unknown_commands_and_cancel_errors_are_value_free() {
     assert!(!answer["error"]["message"]
         .as_str()
         .expect("error message")
-        .contains("switchEnvironment"));
+        .contains("unknown"));
 
     transcript
         .request(
