@@ -218,8 +218,9 @@ Gate: fresh machine installs and runs LSP automatically on all OSes; checksum ve
 - [x] M7-T6 Release workflow and asset contract.
   - Acceptance: `.github/workflows/release.yml` triggers on `v*` tags, builds `restclient-lsp` (and `restclient`) for every M7-T2 target triple with all GitHub Actions pinned by SHA, packages `restclient-lsp-<version>-<target-triple>.{tar.gz|zip}`, generates `SHA256SUMS` covering those assets, and uploads both to the GitHub release; workflow YAML validated locally; names match the extension's contract byte-for-byte.
   - Evidence: D-071; workflow has create/build/checksums jobs using only SHA-pinned actions plus preinstalled `gh`; `scripts/package_release.py` owns naming/packaging/checksums with 4 passing Python tests; PyYAML parse clean; new Rust test asserts the workflow mirrors all eight triples and name template. Workspace check/fmt/clippy/tests (318 passed, 0 failed) green. GitHub Actions execution and cross compilation are CI-only.
-- [ ] M7-T7 User documentation for automatic install.
+- [x] M7-T7 User documentation for automatic install.
   - Acceptance: README install section describes automatic download/verification and the `binary.path` override; SETTINGS and ARCHITECTURE updated; known limitations (targets without release assets, offline/PATH fallback, first-run network access) documented in README; CHANGELOG entry added.
+  - Evidence: README §Step-by-step 1 now documents the four-step resolution order, pre-extraction SHA-256 verification, cache marker and first-run network access; known limitations cover unsupported 32-bit x86, glibc-only auto-install, offline/PATH fallback and the OQ-006 placeholder. SETTINGS §2 records the resolution order and settings forwarding; ARCHITECTURE and CHANGELOG record D-067…D-071. Workspace check/fmt/clippy/tests (318 passed, 0 failed) green; docs-only change, no new dependencies.
 - [ ] M7-GATE
   - Acceptance: all M7 tasks ticked; WASM build and fresh-machine install verified in CI (locally unverifiable target recorded); clean clone passes full suite, root + fuzz deny checks and audit; docs/CHANGELOG/ARCHITECTURE current; local `m7-done` tag.
 

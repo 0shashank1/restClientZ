@@ -1,23 +1,23 @@
 # STATE (keep under 60 lines; overwrite fields, don't append history)
 Last updated: 2026-11-28T08:42:00Z by OpenCode Agent
 Current milestone: M7 - WASM binary management (M0-M6 tagged `m0-done`…`m6-done`)
-Current task: M7-T6 - done; next M7-T7 (user documentation)
-Last green commit: current HEAD (M7-T6; full suite green)
+Current task: M7-GATE - clean-clone verification and local tag (in progress)
+Last green commit: current HEAD (M7-T7; full suite green)
 Baseline: green for all locally runnable checks; wasm + Zed UI + GitHub Actions + nightly fuzz smoke unverified locally
 
-## Current task plan (M7-T6, all done)
-- `.github/workflows/release.yml` (D-071) creates a release, builds 8 targets, uploads exact D-067 assets and a combined `SHA256SUMS`; all actions are SHA-pinned and releases use preinstalled `gh`.
-- `scripts/package_release.py` owns naming/packaging/checksums with 4 Python tests; `src/platform.rs` test asserts the workflow mirrors the contract.
-- PyYAML parse, Python tests, workspace check/fmt/clippy/tests (318 passed, 0 failed) green. GitHub Actions/cross builds remain CI-only.
+## Current task plan (M7-T7, all done)
+- README §1 documents the four-step binary resolution (setting → PATH → verified cache → checksummed auto-install), first-run network access and unsupported/offline fallbacks.
+- SETTINGS §2 records `binary.path` status/order and settings forwarding; ARCHITECTURE and CHANGELOG cover D-067…D-071 and the release contract.
+- Docs-only change; workspace check/fmt/clippy/tests (318 passed, 0 failed) green.
 
 ## Completed milestones / tasks
 - M0/M1/M2/M3 gates: done, tagged `m0-done`, `m1-done`, `m2-done`, `m3-done`.
 - M4: T0 `47448e2` … T9 `60d946f`, GATE `98b19b3`; tagged `m4-done` (merge `10cf13e` adds no content).
 - M5: T0 `666a99a`, T1 `34809dc`, T2 `713ff01`, T3 `36b9cc0`, T4 `0ea2588`, T5 `fb79a3f`, T6 `7e5b690`, T7 `f063b92`, GATE `0907484`; tagged `m5-done`.
 - M5-GATE verification: clean clone at `f063b92` passed check/fmt/clippy/tests/docs/doc-tests/root+fuzz deny/audit; 24 LSP unit tests + 6 LSP transcripts pass.
-- M6: T0 `41f2cb1`, T1 `2eab482`, T2 `e34a2ba`, T3 `3c40c8c`, T4 `ba1a401`, T5 `e5e3cae`, T6 `24ac23d`, T7 `ccc8b9f` (merged as `2a63376`), T8 `f1a8e62`, T9 `be24600`, GATE `ef91661`; tagged `m6-done`. M7-T0 `213b457`, T1 `ddb0a37`, T2 `0a5c7f3`, T3 `bdcc471`, T4 `99a0ead`, T5 `9f4d77a`, T6 current HEAD; next M7-T7.
+- M6: T0 `41f2cb1`, T1 `2eab482`, T2 `e34a2ba`, T3 `3c40c8c`, T4 `ba1a401`, T5 `e5e3cae`, T6 `24ac23d`, T7 `ccc8b9f` (merged as `2a63376`), T8 `f1a8e62`, T9 `be24600`, GATE `ef91661`; tagged `m6-done`. M7-T0 `213b457`, T1 `ddb0a37`, T2 `0a5c7f3`, T3 `bdcc471`, T4 `99a0ead`, T5 `9f4d77a`, T6 `7acfdda`, T7 `8cb9f5b`; gate in progress.
 
-## Last verification (actual results, 2026-11-28, M7-T6 working tree)
+## Last verification (actual results, 2026-11-28, M7-T7 working tree)
 - `cargo check --workspace --all-targets` → clean.
 - `cargo fmt --all -- --check` → clean.
 - `cargo clippy --workspace --all-targets -- -D warnings` → clean.

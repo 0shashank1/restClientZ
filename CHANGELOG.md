@@ -110,6 +110,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - LSP coverage includes 41 unit tests and 43 integration/protocol tests (including response-presentation, progress/message, cancellation and full end-to-end transcripts); no network is used in LSP tests.
 - Nightly fuzz smoke, WASM build, Zed UI, GitHub Actions and real proxy/TLS endpoints remain CI-only in this environment.
 
+### Added (M7 - WASM binary management)
+- Automatic `restclient-lsp` resolution: `binary.path` → `PATH` → verified cache → latest stable GitHub release, with Zed installation-status transitions (D-067/D-068).
+- SHA-256 verification against the exact `SHA256SUMS` archive line **before** extraction; only verified binaries are cached and marked, stale versions are removed and failures use fixed value-free messages (D-069).
+- Zed settings are forwarded from both extension hooks under the `restclient` configuration section; values are never logged or embedded in command arguments (D-070).
+- `.github/workflows/release.yml` builds eight targets (macOS, glibc/musl Linux, Windows), packages exact asset names and uploads one `SHA256SUMS`; `scripts/package_release.py` provides stdlib-only naming/packaging/checksums with local tests (D-071).
+- README, SETTINGS and ARCHITECTURE now document automatic install, overrides, first-run network access and unsupported-platform/offline limitations.
+
+### Verified in M7
+- Workspace check, fmt `--check`, clippy `-D warnings` and tests (318 passed, 0 failed; 41 LSP unit + 43 LSP integration/protocol + 27 extension tests) at M7-T6.
+- `release.yml` parses as YAML; 4 Python packaging tests cover all eight asset names, tar/zip layout and GNU `SHA256SUMS` format; a Rust test asserts the workflow mirrors the extension's asset contract.
+- Dependency checks (root + fuzz `deny check`, `cargo audit`) were last green at M7-T1 with 306 locked crates; no new dependencies were added afterwards.
+- WASM build (`wasm32-wasip2` target missing locally), Zed dev-extension UI, GitHub Actions execution, cross compilation, nightly fuzz smoke and a real release download remain CI-only in this environment. The OQ-006 repository placeholder blocks automatic install until the real repository is supplied.
+
 ### Verified in M3
 - Clean clone of `078018c` passed check, fmt, clippy `-D warnings`, workspace tests (58 core), doc-tests, docs, root + fuzz `deny check` and `cargo audit`.
 - Cycle detection, precedence, typed diagnostics and masking are covered by unit tests, four `proptest` invariants and two fuzz targets; `restclient-core` remains pure and unsafe-free.

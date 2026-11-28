@@ -40,9 +40,13 @@ Zed forwards this object to the LSP through `workspace/configuration` (`prompt.m
 |---|---|---|---|---|
 | `code_lens` | `"off" \| "on" \| "menu"` | `"off"` | Verified (`D-003`) | Enables LSP code lenses (`Send Request`, `Copy as cURL`, etc.) above requests. Use `"on"` to show them inline, or `"menu"` to place them in the code-action menu. Runnables and code actions remain available when off. |
 | `file_types` | object | none | P0 | Map the language to file suffixes: `"HTTP (REST Client)": ["http", "rest"]`. |
-| `lsp.restclient-lsp.settings.binary.path` | string | none | M0 | Override the path to the `restclient-lsp` binary. Resolution order: this setting → `worktree.which("restclient-lsp")` → (M7) cached download. |
+| `lsp.restclient-lsp.settings.binary.path` | string | none | M7 | Override the path to the `restclient-lsp` binary. Resolution order: this setting → `worktree.which("restclient-lsp")` → verified cache → checksummed download of the latest stable release. |
 
 `code_lens` is a **string**, not a boolean — `true` is not valid in current Zed (`D-003`).
+
+**Binary resolution (M7, D-067…D-069):** a non-empty `binary.path` always wins; otherwise a binary found on the workspace `PATH` is used; otherwise the extension reuses a cached binary carrying `.sha256-verified`; otherwise it downloads the release archive and its `SHA256SUMS`, verifies the archive before extraction, and caches the verified binary. Set `binary.path` or install the binary on `PATH` to work offline or on a platform without a release asset. The first automatic install requires network access. Linux auto-install selects the glibc archive because Zed does not report a libc flavour (`docs/OPEN_QUESTIONS.md#oq-006` still tracks the placeholder repository).
+
+The settings object under `lsp.restclient-lsp.settings` is forwarded to the native server both as initialization options and through `workspace/configuration` under the `restclient` section (`D-070`); values are never logged or passed as command arguments.
 
 ---
 

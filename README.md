@@ -4,7 +4,7 @@ Write `.http` / `.rest` files, send requests from the editor, and inspect respon
 
 Inspired by [Huachao/vscode-restclient](https://github.com/Huachao/vscode-restclient). This project is written from documented behaviour and does not copy its source code.
 
-> **Status: milestone M0 — scaffold and verified Zed facts.** The workspace, extension manifest, crate stubs, licenses and CI exist. The parser, HTTP executor, LSP features and CLI commands are not implemented yet. The usage steps below describe the target workflow; the "Available in" column tells you which milestone unlocks each step. Progress is tracked in [`docs/TASKS.md`](docs/TASKS.md) and [`docs/STATE.md`](docs/STATE.md).
+> **Status: milestone M7 — WASM binary management.** The parser, HTTP executor, LSP features, CLI and automatic checksum-verified language-server download are implemented; the M7 gate is still pending. The "Available in" column tells you which milestone unlocked each step. Progress is tracked in [`docs/TASKS.md`](docs/TASKS.md) and [`docs/STATE.md`](docs/STATE.md).
 
 ---
 
@@ -40,16 +40,23 @@ Priority definitions and the explicit non-goals (no webview, no pre-request scri
 
 ## Step-by-step
 
-### 1. Install the language server (Available in: M0 manual install, M7 automatic)
+### 1. Install the language server (Available in: M7 automatic; manual override always available)
 
-Until automatic download lands in M7, install the native binaries on your `PATH`:
+The extension resolves `restclient-lsp` in this order:
+
+1. `lsp.restclient-lsp.settings.binary.path` — an explicit absolute path (works offline and bypasses the download).
+2. `worktree.which("restclient-lsp")` — a binary already on your `PATH`.
+3. A previously downloaded binary in the extension's work directory that carries the `.sha256-verified` marker.
+4. The latest stable GitHub release asset matching your OS and CPU (`docs/DECISIONS.md#D-067`).
+
+For step 4, Zed downloads the release's `SHA256SUMS` and the archive, verifies the archive's SHA-256 **before** extraction, extracts it, makes the binary executable and caches it with the marker. Progress is reported through Zed's language-server installation status; stale version directories are removed. Only `restclient-lsp` is resolved from the cache — the CLI is also shipped in the archive but must be installed separately if you want it:
 
 ```sh
-cargo install --path crates/restclient-lsp   # restclient-lsp
-cargo install --path crates/restclient-cli   # restclient
+cargo install --path crates/restclient-lsp   # restclient-lsp (manual alternative)
+cargo install --path crates/restclient-cli   # restclient CLI
 ```
 
-Alternatively, set `lsp.restclient-lsp.settings.binary.path` in Zed settings to an absolute path to the binary.
+Automatic install needs network access on first use; later sessions reuse the verified cache.
 
 ### 2. Install the extension (Available in: M0)
 
@@ -166,17 +173,18 @@ Secrets are redacted from logs, history and response files; file includes are co
 - **`@prompt` cannot collect free-form text in Zed.** Provide values through settings, `.env`, or CLI stdin (`docs/DECISIONS.md#D-010`).
 - **"Copy as cURL" opens a scratch document** rather than writing to the clipboard; the CLI prints to stdout (`docs/DECISIONS.md#D-011`).
 - **No status-bar environment picker.** Use a code action, setting, or directive (`prompt.md` §5.4).
-- **Automatic LSP download/checksum verification arrives in M7.** Until then, install the binary manually.
+- **Automatic install needs network access and a supported platform.** x86_64/aarch64 macOS, Linux (glibc) and Windows are published; 32-bit x86 and other platforms have no release asset, so install manually or use `binary.path`. Zed does not report a libc flavour, so Linux auto-install always selects the glibc archive; musl archives are published for manual use only. The `example/restclientzed` repository is still a placeholder (`docs/OPEN_QUESTIONS.md#oq-006`), so in this checkout automatic download cannot succeed until the real repository is supplied; PATH/`binary.path` overrides still work.
 - **No `folds.scm` support in Zed:** request-block folding comes from the outline query and (from M5) LSP folding ranges. `folds.scm` is not used because Zed does not load it yet (`docs/DECISIONS.md#D-023`).
 - **Grammar highlighting gap:** the reused tree-sitter grammar recognises `#` comments only and requires a known HTTP verb. `//` comments and requests with an omitted/custom method are understood by the Rust parser but are not syntax-highlighted; outline and runnables are anchored on `###` separators so those requests still appear and can be sent (`docs/DECISIONS.md#D-017`).
-- **M0 scaffold only:** parsing, execution, diagnostics and completion are not implemented yet.
+- **Completion and hover are not implemented yet** (`prompt.md` P1/P2); diagnostics, document symbols, folding, code lenses and request execution are available.
 
 ---
 
 ## Repository layout
 
 ```text
-extension.toml, src/lib.rs     Zed WASM extension (language registration + LSP lookup)
+extension.toml, src/           Zed WASM extension (language registration, LSP resolution,
+                               checksummed download, settings forwarding)
 languages/                     Tree-sitter grammars and editor queries (M1)
 crates/restclient-syntax/      Pure .http parser, AST, spans, diagnostics (M2)
 crates/restclient-core/        Pure variables, environments, response store (M3)
@@ -185,7 +193,8 @@ crates/restclient-lsp/         Native language server (M5+)
 crates/restclient-cli/         restclient CLI (M4+)
 tests/fixtures/                .http corpora and snapshots
 docs/                          This documentation set
-.github/workflows/             ci.yml, audit.yml
+.github/workflows/             ci.yml, audit.yml, release.yml
+scripts/                       Release packaging + SHA256SUMS generator and tests
 ```
 
 ---
